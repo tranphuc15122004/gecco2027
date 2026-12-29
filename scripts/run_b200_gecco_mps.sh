@@ -17,6 +17,7 @@ VENV_PATH="${VENV_PATH:-}"
 DTYPE="${DTYPE:-fp16}"                    # User Plan B default: fp16 (override DTYPE=bf16 if needed)
 MAX_WORKERS="${MAX_WORKERS:-4}"           # Auto-capped below using free GPU VRAM
 USE_MPS="${USE_MPS:-1}"                   # 1 = try NVIDIA MPS; graceful fallback if unavailable
+MPS_THREAD_PCT="${MPS_THREAD_PCT:-100}"   # 100 = dynamic SM sharing + full burst on tail jobs
 BATCH_SIZE="${BATCH_SIZE:-16}"            # Verified via pre-flight bs=BATCH_SIZE vs bs=1 check
 CONF_BANK_MODE="${CONF_BANK_MODE:-extended48}"
 GPU_ID="${GPU_ID:-0}"
@@ -24,6 +25,22 @@ EVAL_WORKERS="${EVAL_WORKERS:-8}"
 VRAM_PER_WORKER_GIB="${VRAM_PER_WORKER_GIB:-26}"
 VRAM_HEADROOM_GIB="${VRAM_HEADROOM_GIB:-16}"
 RUN_PARITY_CHECK="${RUN_PARITY_CHECK:-1}"
+MODELS_DIR="${MODELS_DIR:-/workspace/storage-shared/nlp/users/phuctd8/models}"
+
+if [[ -z "${LLADA_MODEL:-}" ]]; then
+    if [[ -f "${MODELS_DIR}/LLaDA-8B-Instruct/config.json" ]]; then
+        LLADA_MODEL="${MODELS_DIR}/LLaDA-8B-Instruct"
+    else
+        LLADA_MODEL="GSAI-ML/LLaDA-8B-Instruct"
+    fi
+fi
+if [[ -z "${DREAM_MODEL:-}" ]]; then
+    if [[ -f "${MODELS_DIR}/Dream-v0-Instruct-7B/config.json" ]]; then
+        DREAM_MODEL="${MODELS_DIR}/Dream-v0-Instruct-7B"
+    else
+        DREAM_MODEL="Dream-org/Dream-v0-Instruct-7B"
+    fi
+fi
 
 if [[ -n "${VENV_PATH}" ]]; then
     if [[ -f "${VENV_PATH}/bin/activate" ]]; then
@@ -89,8 +106,10 @@ echo "  DTYPE          = ${DTYPE} (unquantized — no bitsandbytes)"
 echo "  GPU_ID         = ${GPU_ID}"
 echo "  BATCH_SIZE     = ${BATCH_SIZE}"
 echo "  CONF_BANK_MODE = ${CONF_BANK_MODE}"
-echo "  USE_MPS        = ${USE_MPS}"
+echo "  USE_MPS        = ${USE_MPS} (MPS_THREAD_PCT=${MPS_THREAD_PCT}%)"
 echo "  REQ_WORKERS    = ${MAX_WORKERS}"
+echo "  LLADA_MODEL    = ${LLADA_MODEL}"
+echo "  DREAM_MODEL    = ${DREAM_MODEL}"
 echo "================================================================="
 
 # -----------------------------------------------------------------------------
@@ -137,19 +156,26 @@ echo "[VRAM OK] Free=${FREE_GIB} GiB -> running up to MAX_WORKERS=${MAX_WORKERS}
 # Stage 1: Sequential HF Pre-Download + Mandatory Pre-Flight NaN & Parity Gate
 # -----------------------------------------------------------------------------
 echo ""
-echo "=== STAGE 1: Sequential Model Pre-Fetch ==="
-python3 - <<'PY'
+echo "=== STAGE 1: Model Resolution / Pre-Fetch ==="
+LLADA_MODEL="${LLADA_MODEL}" DREAM_MODEL="${DREAM_MODEL}" python3 - <<'PY'
+import os
+from pathlib import Path
 from huggingface_hub import snapshot_download
-for repo_id in ("GSAI-ML/LLaDA-8B-Instruct", "Dream-org/Dream-v0-Instruct-7B"):
-    print(f"[PREFETCH] {repo_id} ...", flush=True)
-    path = snapshot_download(repo_id=repo_id)
-    print(f"[PREFETCH] OK -> {path}", flush=True)
+
+for label, target in (("LLaDA", os.environ["LLADA_MODEL"]), ("Dream", os.environ["DREAM_MODEL"])):
+    p = Path(target)
+    if p.is_dir() and (p / "config.json").is_file():
+        print(f"[LOCAL OK] {label} -> {p}", flush=True)
+    else:
+        print(f"[PREFETCH] {label} ({target}) ...", flush=True)
+        path = snapshot_download(repo_id=target)
+        print(f"[PREFETCH] OK -> {path}", flush=True)
 PY
 
 echo ""
 echo "=== STAGE 1b: Pre-Flight R2 Calibration Gate (DTYPE=${DTYPE}) ==="
 PREFLIGHT_OK=1
-for ENTRY in "llada:GSAI-ML/LLaDA-8B-Instruct" "dream:Dream-org/Dream-v0-Instruct-7B"; do
+for ENTRY in "llada:${LLADA_MODEL}" "dream:${DREAM_MODEL}"; do
     MTAG="${ENTRY%%:*}"
     MODEL_ID="${ENTRY#*:}"
     echo "[PREFLIGHT] Testing ${MTAG} (${MODEL_ID}) on 4 sudoku_hard tasks in ${DTYPE}..."
@@ -194,15 +220,16 @@ fi
 if [[ "${RUN_PARITY_CHECK}" -eq 1 && "${BATCH_SIZE}" -gt 1 ]]; then
     echo ""
     echo "=== STAGE 1c: Quick Batch-Size Parity Check (bs=1 vs bs=${BATCH_SIZE}) ==="
-    BS_CHK="${BATCH_SIZE}" python3 - "${DTYPE}" <<'PY'
+    BS_CHK="${BATCH_SIZE}" LLADA_MODEL="${LLADA_MODEL}" python3 - "${DTYPE}" <<'PY'
 import os, sys, time
 from pilots.idea_d.dllm_backend import MaskedDiffusionBackend
 from pilots.idea_d.tasks import load_domain_tasks
 
 dtype = sys.argv[1]
 bs = int(os.environ["BS_CHK"])
+model_ref = os.environ["LLADA_MODEL"]
 task = load_domain_tasks("sudoku_hard", n_tasks=1, split_tag="dev", seed=0)[0]
-b = MaskedDiffusionBackend("GSAI-ML/LLaDA-8B-Instruct", dtype=dtype, load_in_4bit=False)
+b = MaskedDiffusionBackend(model_ref, dtype=dtype, load_in_4bit=False)
 n = min(bs, 4)
 t0 = time.perf_counter()
 r1 = b.generate_batch_same_prompt(task.prompt, gen_len=64, steps=20, order_temps=[0.0]*n, seeds=[2000+i for i in range(n)], order_biases=[None]*n, score_modes=["confidence"]*n, batch_size=1)
@@ -222,7 +249,7 @@ if [[ "${USE_MPS}" -eq 1 && "${MAX_WORKERS}" -gt 1 ]]; then
     if command -v nvidia-cuda-mps-control >/dev/null 2>&1; then
         if pgrep -x nvidia-cuda-mps-control >/dev/null 2>&1; then
             echo "[MPS] Existing MPS daemon detected — reusing without shutting it down on exit."
-            export CUDA_MPS_ACTIVE_THREAD_PERCENTAGE=$(( 100 / MAX_WORKERS ))
+            export CUDA_MPS_ACTIVE_THREAD_PERCENTAGE="${MPS_THREAD_PCT}"
         else
             MPS_PIPE_DIR="$(mktemp -d /tmp/gecco_mps_pipe.XXXXXX)"
             MPS_LOG_DIR="$(mktemp -d /tmp/gecco_mps_log.XXXXXX)"
@@ -230,7 +257,7 @@ if [[ "${USE_MPS}" -eq 1 && "${MAX_WORKERS}" -gt 1 ]]; then
             export CUDA_MPS_LOG_DIRECTORY="${MPS_LOG_DIR}"
             if nvidia-cuda-mps-control -d >/dev/null 2>&1; then
                 STARTED_MPS=1
-                export CUDA_MPS_ACTIVE_THREAD_PERCENTAGE=$(( 100 / MAX_WORKERS ))
+                export CUDA_MPS_ACTIVE_THREAD_PERCENTAGE="${MPS_THREAD_PCT}"
                 echo "[MPS] Started private MPS daemon (pipe=${MPS_PIPE_DIR}, active_thread_pct=${CUDA_MPS_ACTIVE_THREAD_PERCENTAGE}%)."
             else
                 echo "[MPS] Could not start MPS daemon (container/permission limit); falling back to standard multi-process GPU sharing."
@@ -250,18 +277,18 @@ fi
 # Format: mtag|model_id|domain|split_tag|bank_mode|ose_draws
 # -----------------------------------------------------------------------------
 JOBS=(
-    "llada|GSAI-ML/LLaDA-8B-Instruct|gsm8k|dev|extended48|12"
-    "dream|Dream-org/Dream-v0-Instruct-7B|gsm8k|dev|extended48|12"
-    "llada|GSAI-ML/LLaDA-8B-Instruct|gsm8k|confirmatory|${CONF_BANK_MODE}|4"
-    "dream|Dream-org/Dream-v0-Instruct-7B|gsm8k|confirmatory|${CONF_BANK_MODE}|4"
-    "llada|GSAI-ML/LLaDA-8B-Instruct|sudoku_hard|dev|extended48|12"
-    "dream|Dream-org/Dream-v0-Instruct-7B|sudoku_hard|dev|extended48|12"
-    "llada|GSAI-ML/LLaDA-8B-Instruct|sudoku_hard|confirmatory|${CONF_BANK_MODE}|4"
-    "dream|Dream-org/Dream-v0-Instruct-7B|sudoku_hard|confirmatory|${CONF_BANK_MODE}|4"
-    "llada|GSAI-ML/LLaDA-8B-Instruct|countdown3|dev|extended48|12"
-    "dream|Dream-org/Dream-v0-Instruct-7B|countdown3|dev|extended48|12"
-    "llada|GSAI-ML/LLaDA-8B-Instruct|countdown3|confirmatory|${CONF_BANK_MODE}|4"
-    "dream|Dream-org/Dream-v0-Instruct-7B|countdown3|confirmatory|${CONF_BANK_MODE}|4"
+    "llada|${LLADA_MODEL}|gsm8k|dev|extended48|12"
+    "dream|${DREAM_MODEL}|gsm8k|dev|extended48|12"
+    "llada|${LLADA_MODEL}|gsm8k|confirmatory|${CONF_BANK_MODE}|4"
+    "dream|${DREAM_MODEL}|gsm8k|confirmatory|${CONF_BANK_MODE}|4"
+    "llada|${LLADA_MODEL}|sudoku_hard|dev|extended48|12"
+    "dream|${DREAM_MODEL}|sudoku_hard|dev|extended48|12"
+    "llada|${LLADA_MODEL}|sudoku_hard|confirmatory|${CONF_BANK_MODE}|4"
+    "dream|${DREAM_MODEL}|sudoku_hard|confirmatory|${CONF_BANK_MODE}|4"
+    "llada|${LLADA_MODEL}|countdown3|dev|extended48|12"
+    "dream|${DREAM_MODEL}|countdown3|dev|extended48|12"
+    "llada|${LLADA_MODEL}|countdown3|confirmatory|${CONF_BANK_MODE}|4"
+    "dream|${DREAM_MODEL}|countdown3|confirmatory|${CONF_BANK_MODE}|4"
 )
 
 expected_bank_file() {

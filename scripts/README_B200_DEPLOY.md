@@ -22,13 +22,15 @@ nvidia-smi --query-gpu=index,name,memory.used,memory.free,memory.total --format=
 
 > **Lưu ý an toàn:** Script tự đọc VRAM trống của `GPU_ID` (mặc định `0`), dành riêng **`26 GiB`/worker + `16 GiB` headroom** để không bao giờ làm OOM các dịch vụ `textsum_book` đang chạy chung.
 
-## 3. Khởi chạy trong `tmux` (mặc định `DTYPE=fp16`, MPS 4 worker song song)
+## 3. Khởi chạy trong `tmux` (100% offline từ `/workspace/storage-shared/nlp/users/phuctd8/models/`)
+
+Script tự động nhận diện `LLaDA-8B-Instruct` và `Dream-v0-Instruct-7B` trong `MODELS_DIR` (mặc định `/workspace/storage-shared/nlp/users/phuctd8/models`), **không cần internet/proxy/HF token**.
 
 ```bash
 tmux new -s gecco_b200
 source <duong_dan>/diffu_venv/bin/activate
 cd /workspace/storage-shared/nlp/users/phuctd8/temp/gecco2027-main
-DTYPE=fp16 MAX_WORKERS=4 BATCH_SIZE=16 GPU_ID=0 bash scripts/run_b200_gecco_mps.sh
+DTYPE=fp16 MAX_WORKERS=6 BATCH_SIZE=32 GPU_ID=0 bash scripts/run_b200_gecco_mps.sh
 ```
 
 *(Tách màn hình: nhấn `Ctrl+B` rồi `D`; quay lại: `tmux attach -t gecco_b200`.)*
@@ -64,8 +66,11 @@ Khi thấy dòng `[SUCCESS] Plan-B FP16 Complete!`, tải duy nhất file **`b20
 | `DTYPE` | `fp16` | `fp16` hoặc `bf16` |
 | `VENV_PATH` | *(trống)* | Đường dẫn `diffu_venv` nếu chưa `source activate` |
 | `GPU_ID` | `0` | Chỉ số GPU B200 muốn dùng |
-| `MAX_WORKERS` | `4` | Số worker song song tối đa (tự cap theo VRAM trống) |
-| `BATCH_SIZE` | `16` | Batch size trên mỗi worker |
+| `MAX_WORKERS` | `4` | Số worker song song tối đa (khuyên dùng `6` trên B200 180 GB trống; tự cap theo VRAM trống) |
+| `BATCH_SIZE` | `16` | Batch size mỗi worker (khuyên dùng `32` trên B200) |
 | `USE_MPS` | `1` | `1` = dùng NVIDIA MPS; `0` = tắt MPS |
+| `MPS_THREAD_PCT` | `100` | `100` = chia SM động & chạy hết công suất ở các job cuối |
+| `MODELS_DIR` | `/workspace/storage-shared/nlp/users/phuctd8/models` | Thư mục chứa model local (`LLaDA-8B-Instruct`, `Dream-v0-Instruct-7B`) |
+| `LLADA_MODEL` / `DREAM_MODEL` | *(tự động)* | Ghi đè đường dẫn model cụ thể nếu cần |
 | `CONF_BANK_MODE` | `extended48` | `extended48` (hoặc `factorial24` nếu muốn nhanh hơn ~2× phần confirmatory) |
 | `EVAL_WORKERS` | `8` | Số CPU core cho `eval_mo_evoteam_v3` |
