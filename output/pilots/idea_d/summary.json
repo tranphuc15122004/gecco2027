@@ -1,0 +1,163 @@
+{
+  "idea_id": "idea_d_dllm_evo",
+  "highest_green_rung": "R5",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T20:48:09.072354+00:00",
+    "python_version": "3.13.18",
+    "cpu_count": 2,
+    "git_sha": "nogit",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.56,
+    "bf16_supported": false
+  },
+  "dtype": "nf4",
+  "seeds": [
+    0,
+    1
+  ],
+  "wall_clock_seconds": 3464.008,
+  "primary_metrics": {
+    "d1_maskcross": {
+      "total_tasks": 64,
+      "parent_a_acc": 0.2656,
+      "parent_b_acc": 0.3125,
+      "either_parent_acc": 0.4531,
+      "wrong_parent_pairs_total": 35,
+      "identical_wrong_pairs": 4,
+      "mean_disagree_frac": 0.1611,
+      "mean_masked_frac": 0.1052,
+      "maskcross_rescue_rate": 0.0888,
+      "random_span_rescue_rate": 0.0,
+      "mutation_rescue_rate": 0.1102,
+      "ose_matched_nfe_rescue_rate": 0.0576,
+      "mean_dual_inheritance_on_rescue": 0.25,
+      "per_task_type": {
+        "countdown": {
+          "total_tasks": 32,
+          "either_parent_acc": 0.1875,
+          "wrong_parent_pairs": 26,
+          "identical_wrong_pairs": 3,
+          "maskcross_rescue_rate": 0.0,
+          "random_span_rescue_rate": 0.0,
+          "mutation_rescue_rate": 0.0357,
+          "ose_matched_nfe_rescue_rate": 0.0,
+          "mean_dual_inheritance_on_rescue": 0.0
+        },
+        "sudoku": {
+          "total_tasks": 32,
+          "either_parent_acc": 0.7188,
+          "wrong_parent_pairs": 9,
+          "identical_wrong_pairs": 1,
+          "maskcross_rescue_rate": 0.35,
+          "random_span_rescue_rate": 0.0,
+          "mutation_rescue_rate": 0.325,
+          "ose_matched_nfe_rescue_rate": 0.225,
+          "mean_dual_inheritance_on_rescue": 0.25
+        }
+      }
+    },
+    "d2_evoteam": {
+      "mean_single_order_acc": 0.388,
+      "best_single_order_acc": 0.5312,
+      "oracle_bank_pass_at_M": 0.6562,
+      "n_nontrivial_tasks": 21,
+      "evoteam_k4_test_pass": 0.625,
+      "evoteam_k4_test_maj": 0.375,
+      "topk_indiv_k4_test_pass": 0.625,
+      "topk_indiv_k4_test_maj": 0.4375,
+      "ose_k4_test_pass": 0.6562,
+      "ose_k4_test_maj": 0.25,
+      "ose_k8_test_pass": 0.75,
+      "antithetic_k4_test_pass": 0.75,
+      "antithetic_k4_test_maj": 0.375,
+      "greedy_div_k4_test_pass": 0.625,
+      "greedy_div_k4_test_maj": 0.4375,
+      "evoteam_minus_ose4_pp": -3.12,
+      "evoteam_minus_topk_pp": 0.0,
+      "per_task_type_single_acc": {
+        "countdown": 0.0729,
+        "sudoku": 0.7031
+      },
+      "per_task_type_oracle_pass": {
+        "countdown": 0.3125,
+        "sudoku": 1.0
+      }
+    }
+  },
+  "baseline_metrics": {
+    "d1_maskcross": {
+      "total_tasks": 64,
+      "parent_a_acc": 0.2656,
+      "parent_b_acc": 0.3125,
+      "either_parent_acc": 0.4531,
+      "wrong_parent_pairs_total": 35,
+      "identical_wrong_pairs": 4,
+      "mean_disagree_frac": 0.1611,
+      "mean_masked_frac": 0.1052,
+      "maskcross_rescue_rate": 0.0888,
+      "random_span_rescue_rate": 0.0,
+      "mutation_rescue_rate": 0.1102,
+      "ose_matched_nfe_rescue_rate": 0.0576,
+      "mean_dual_inheritance_on_rescue": 0.25,
+      "per_task_type": {
+        "countdown": {
+          "total_tasks": 32,
+          "either_parent_acc": 0.1875,
+          "wrong_parent_pairs": 26,
+          "identical_wrong_pairs": 3,
+          "maskcross_rescue_rate": 0.0,
+          "random_span_rescue_rate": 0.0,
+          "mutation_rescue_rate": 0.0357,
+          "ose_matched_nfe_rescue_rate": 0.0,
+          "mean_dual_inheritance_on_rescue": 0.0
+        },
+        "sudoku": {
+          "total_tasks": 32,
+          "either_parent_acc": 0.7188,
+          "wrong_parent_pairs": 9,
+          "identical_wrong_pairs": 1,
+          "maskcross_rescue_rate": 0.35,
+          "random_span_rescue_rate": 0.0,
+          "mutation_rescue_rate": 0.325,
+          "ose_matched_nfe_rescue_rate": 0.225,
+          "mean_dual_inheritance_on_rescue": 0.25
+        }
+      }
+    },
+    "d2_evoteam": {
+      "mean_single_order_acc": 0.388,
+      "best_single_order_acc": 0.5312,
+      "oracle_bank_pass_at_M": 0.6562,
+      "n_nontrivial_tasks": 21,
+      "evoteam_k4_test_pass": 0.625,
+      "evoteam_k4_test_maj": 0.375,
+      "topk_indiv_k4_test_pass": 0.625,
+      "topk_indiv_k4_test_maj": 0.4375,
+      "ose_k4_test_pass": 0.6562,
+      "ose_k4_test_maj": 0.25,
+      "ose_k8_test_pass": 0.75,
+      "antithetic_k4_test_pass": 0.75,
+      "antithetic_k4_test_maj": 0.375,
+      "greedy_div_k4_test_pass": 0.625,
+      "greedy_div_k4_test_maj": 0.4375,
+      "evoteam_minus_ose4_pp": -3.12,
+      "evoteam_minus_topk_pp": 0.0,
+      "per_task_type_single_acc": {
+        "countdown": 0.0729,
+        "sudoku": 0.7031
+      },
+      "per_task_type_oracle_pass": {
+        "countdown": 0.3125,
+        "sudoku": 1.0
+      }
+    }
+  },
+  "gate_results": {
+    "D1_maskcross_rescue_and_inheritance": "FAIL",
+    "D2_evoteam_k4_vs_ose": "FAIL"
+  },
+  "recommendation": "KILL / revisit"
+}

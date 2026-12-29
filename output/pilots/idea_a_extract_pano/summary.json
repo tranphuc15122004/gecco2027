@@ -1,0 +1,40 @@
+{
+  "idea_id": "idea_a_cf_pareto_vision",
+  "highest_green_rung": "CACHE_READY",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T17:55:30.199453+00:00",
+    "python_version": "3.13.18",
+    "cpu_count": 2,
+    "git_sha": "nogit",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.56,
+    "bf16_supported": false
+  },
+  "dtype": "fp16",
+  "seeds": [
+    0
+  ],
+  "wall_clock_seconds": 769.483,
+  "primary_metrics": {
+    "dataset": "panoenv",
+    "n_samples": 60,
+    "n_scenes": 60,
+    "added_states": 1260,
+    "total_cached_states": 1260,
+    "nan_count": 0,
+    "nan_ratio": 0.0,
+    "vocab_nonfinite_count": 0,
+    "peak_vram_gib": 7.878,
+    "cache_path": "/content/idea_a_pano60.sqlite",
+    "manifest_path": "/content/idea_a_pano60.manifest.json",
+    "jsonl_records": 1260
+  },
+  "baseline_metrics": {},
+  "gate_results": {
+    "cache_no_nan": "PASS"
+  },
+  "recommendation": "Download cache + manifest and run locally with --from-cache-only."
+}

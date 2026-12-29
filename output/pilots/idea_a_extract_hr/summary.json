@@ -1,0 +1,39 @@
+{
+  "idea_id": "idea_a_cf_pareto_vision",
+  "highest_green_rung": "R1",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T17:24:17.660411+00:00",
+    "python_version": "3.13.18",
+    "cpu_count": 2,
+    "git_sha": "nogit",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.56,
+    "bf16_supported": false
+  },
+  "dtype": "fp16",
+  "seeds": [
+    0
+  ],
+  "wall_clock_seconds": 825.854,
+  "primary_metrics": {
+    "dataset": "hrbench",
+    "n_samples": 60,
+    "n_scenes": 50,
+    "added_states": 1260,
+    "total_cached_states": 1260,
+    "nan_count": 2,
+    "vocab_nonfinite_count": 8,
+    "peak_vram_gib": 8.205,
+    "cache_path": "/content/idea_a_hrbench60.sqlite",
+    "manifest_path": "/content/idea_a_hrbench60.manifest.json",
+    "jsonl_records": 1260
+  },
+  "baseline_metrics": {},
+  "gate_results": {
+    "cache_no_nan": "FAIL"
+  },
+  "recommendation": "STOP: inspect choice-logit NaNs before running R5."
+}

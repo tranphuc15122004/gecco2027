@@ -1,0 +1,72 @@
+{
+  "model": "Dream-org/Dream-v0-Instruct-7B",
+  "model_tag": "dream",
+  "dtype": "nf4",
+  "domain": "gsm8k",
+  "gen_len": 128,
+  "gen_steps": 32,
+  "ose_temp": 0.35,
+  "n_tasks": 4,
+  "nan_count": 0,
+  "default_acc": 0.75,
+  "default_extract_rate": 1.0,
+  "pert_acc": 0.75,
+  "pert_extract_rate": 1.0,
+  "mean_latency_ms": 9623.38,
+  "peak_vram_gib": 6.586,
+  "wall_clock_seconds": 160.586,
+  "hardware": {
+    "timestamp_utc": "2026-12-28T22:45:30.660058+00:00",
+    "python_version": "3.13.18",
+    "cpu_count": 2,
+    "git_sha": "nogit",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.56,
+    "bf16_supported": false
+  },
+  "previews": [
+    {
+      "task_id": "gsm8k_0355",
+      "gold": "34",
+      "default_ok": true,
+      "default_ans": "34",
+      "default_tail": "cond tree has a height of 6 + 5 = 11 feet.\nThe combined height of the two trees is 6 + 11 = 17 feet.\nThe height of the tallest tree is 2 x 17 = 34 feet.\n#### 34",
+      "pert_ok": true,
+      "pert_ans": "34",
+      "pert_tail": "The second tree is 6 + 5 = 11 feet tall. The two trees combined are 6 + 11 = 17 feet tall. The tallest tree is 2 * 17 = 34 feet tall. \n#### 34"
+    },
+    {
+      "task_id": "gsm8k_0673",
+      "gold": "9",
+      "default_ok": true,
+      "default_ans": "9",
+      "default_tail": "If Janey has 3 more than twice the number of books that Sally has, then Sally has (21 - 3) / 2 = 9 books.\n#### 9",
+      "pert_ok": false,
+      "pert_ans": "1",
+      "pert_tail": "Janey has 3 more than twice the number of books, so Janey has twice of 21 - 3 = 18 books.\nSally has 18/2 = 19 books.\n#### 1"
+    },
+    {
+      "task_id": "gsm8k_0838",
+      "gold": "15",
+      "default_ok": false,
+      "default_ans": "115",
+      "default_tail": "Adam has 3 * 5 = 15 large apple slices.\nAdam has 15 + 15 = 30 apple slices.\n.\n#### 30 - 15 = 15 apple slices are left.\n#### 115",
+      "pert_ok": true,
+      "pert_ans": "15",
+      "pert_tail": "to 5 x 3 slices = 15 slices.\nHe slices 5 small apples into 5 x 3 + 15 = 15 + 15 + 5 = 15 slices.\nAfter he eats 15 slices, there has 15 - 15 = 0 slices.\n#### 15."
+    },
+    {
+      "task_id": "gsm8k_1119",
+      "gold": "18",
+      "default_ok": true,
+      "default_ans": "18",
+      "default_tail": "Megan took 4 + 2 = 6 hours to do her work.\nDior took 4 + 4 = 8 hours to do her work.\nThey all took 4 + 6 + 8 =188 hours altogether.\n#### 18",
+      "pert_ok": true,
+      "pert_ans": "18",
+      "pert_tail": "ook 2 hours longer to complete her work than Amalia. Therefore, Megan took 4 + 2 = 6 hours Dior took 4 + 4 = 8 hours. They all took 4 + 6 + 8 = 18 hours\n#### 18"
+    }
+  ]
+}

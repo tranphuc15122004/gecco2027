@@ -1,0 +1,101 @@
+{
+  "idea_id": "idea_d_dllm_evo",
+  "highest_green_rung": "R2",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T20:45:40.272362+00:00",
+    "python_version": "3.13.18",
+    "cpu_count": 2,
+    "git_sha": "nogit",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.56,
+    "bf16_supported": false
+  },
+  "dtype": "nf4",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "wall_clock_seconds": 140.398,
+  "primary_metrics": {
+    "mask_token_id": 126336,
+    "nan_found": false,
+    "gen_nfe": 6,
+    "gen_latency_ms": 3073.07,
+    "repair_masked_tokens": 9,
+    "repair_nfe": 4,
+    "repair_latency_ms": 1249.31,
+    "peak_vram_gib": 6.607,
+    "sample_output_prefix": "4 2 3\n1 4 2\n  3 \n  1 4",
+    "batch_parity_exact_token_match_frac": 1.0,
+    "batch_parity_max_conf_diff": 0.004891,
+    "calibration": {
+      "gen_len": 48,
+      "gen_steps": 16,
+      "d1_order_temp": 0.35,
+      "sudoku_parent_acc": 0.25,
+      "countdown_parent_acc": 0.0,
+      "sudoku_digit_counts": [
+        16,
+        8,
+        8,
+        16
+      ],
+      "mean_disagree_frac": 0.3906,
+      "sample_previews": [
+        {
+          "task_id": "sudoku_0000",
+          "task_type": "sudoku",
+          "ok": [
+            true,
+            false
+          ],
+          "disagree_frac": 0.625,
+          "p0_prefix": "4 2 3 1\n1 3 2 4 \n2 4 1 3 \n3 1 4 2",
+          "p1_prefix": "4 1 2 3 \n1 3 4 2"
+        },
+        {
+          "task_id": "sudoku_0001",
+          "task_type": "sudoku",
+          "ok": [
+            false,
+            false
+          ],
+          "disagree_frac": 0.5417,
+          "p0_prefix": "2 1\n4  3\n3  2\n1  2",
+          "p1_prefix": "2 3 4 1\n1 4 2 3\n3 2 1 4\n4 1 2 3"
+        },
+        {
+          "task_id": "countdown_0000",
+          "task_type": "countdown",
+          "ok": [
+            false,
+            false
+          ],
+          "disagree_frac": 0.1042,
+          "p0_prefix": "(11 + 7) - 1",
+          "p1_prefix": "(11 + 7) - 5 + 1"
+        },
+        {
+          "task_id": "countdown_0001",
+          "task_type": "countdown",
+          "ok": [
+            false,
+            false
+          ],
+          "disagree_frac": 0.2917,
+          "p0_prefix": "(12 - 11 - 9) + 1",
+          "p1_prefix": "(9 - 1) + 12"
+        }
+      ]
+    }
+  },
+  "baseline_metrics": {},
+  "gate_results": {
+    "R2_no_nan": "PASS"
+  },
+  "recommendation": "Proceed to R3/R4."
+}

@@ -1,0 +1,52 @@
+{
+  "idea_id": "idea_a_cf_pareto_vision",
+  "highest_green_rung": "R2",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T14:57:15.983080+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "dtype": "nf4",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "wall_clock_seconds": 19.028,
+  "primary_metrics": {
+    "nan_count": 0,
+    "mean_latency_ms": 760.52,
+    "peak_vram_gib": 3.148,
+    "embedding_norms": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "visual_tokens": [
+      144,
+      288,
+      144,
+      448
+    ],
+    "sample_probs": [
+      0.2895163297653198,
+      0.25153616070747375,
+      0.2437972128391266,
+      0.21515026688575745
+    ]
+  },
+  "baseline_metrics": {},
+  "gate_results": {
+    "R2_no_nan": "PASS",
+    "R2_embedding_valid": "PASS"
+  },
+  "recommendation": "Proceed to R3/R4."
+}

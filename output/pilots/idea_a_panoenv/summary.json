@@ -1,0 +1,59 @@
+{
+  "idea_id": "idea_a_cf_pareto_vision",
+  "highest_green_rung": "R5",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T18:09:00.155386+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "dtype": "cached-fp16",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "wall_clock_seconds": 67.504,
+  "primary_metrics": {
+    "shared_tree_test_hv": 0.355,
+    "shared_tree_best_acc": 0.5667,
+    "oracle_headroom_pp": 21.67,
+    "adaptive_vs_static_pp": -5.0,
+    "hv_gain_vs_vanilla_nsga2_pct": 0.46,
+    "hv_gain_vs_model_free_pct": 0.23,
+    "wm_flip_auroc": 0.7209,
+    "wm_brier": 0.0167,
+    "wm_entropy_mae": 0.1327
+  },
+  "baseline_metrics": {
+    "vanilla_nsga2_test_hv": 0.3534,
+    "model_free_stgp_test_hv": 0.3542,
+    "weighted_sum_ga_test_hv": 0.3542,
+    "weighted_sum_ga_best_acc": 0.5667,
+    "es_linear_test_hv": 0.3501,
+    "es_linear_best_acc": 0.5667,
+    "mo_racing_test_hv": 0.3495,
+    "mo_racing_best_acc": 0.55,
+    "static_best_acc": 0.6167,
+    "thumbnail_acc": 0.55,
+    "best_static_d1_acc": 0.5833,
+    "best_static_d2_acc": 0.65,
+    "greedy_entropy_acc": 0.5667,
+    "oracle_2step_acc": 0.7667
+  },
+  "gate_results": {
+    "G1_oracle_headroom_ge_10pp": "PASS",
+    "G2_adaptive_vs_static_ge_3pp": "FAIL",
+    "G3_shared_vs_nsga2_hv_ge_15pct": "FAIL",
+    "G4_wm_ablation_hv_ge_5pct": "FAIL"
+  },
+  "recommendation": "KILL / revisit before R6"
+}

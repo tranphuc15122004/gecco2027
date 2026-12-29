@@ -1,0 +1,81 @@
+{
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "elapsed_s": 141.33,
+  "test1_batch_padding": {
+    "padding_side": "left",
+    "input_shape": [
+      4,
+      321
+    ],
+    "attn_mask_first_col": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "attn_mask_last_col": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "mask_last_ok": true,
+    "max_prob_diff_bs1_vs_bs4": 0.003414,
+    "per_item_diffs": [
+      0.003414,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "b4_sel_has_nan": 0,
+    "b4_vocab_nonfinite": 0,
+    "b4_vis_tokens": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "passed": true
+  },
+  "test2a_bare_yes_no": {
+    "n": 16,
+    "p_min": 0.0888,
+    "p_median": 0.3294,
+    "p_max": 0.4301,
+    "acc_at_0_5": 0.5,
+    "pos_rate_at_0_5": 0.0,
+    "acc_at_median": 0.375,
+    "auroc": 0.4453,
+    "sel_nan": 0,
+    "vocab_nonfinite": 0,
+    "p_yes_mean": 0.2959,
+    "p_no_items_mean": 0.3271
+  },
+  "test2b_mc_ab": {
+    "n": 16,
+    "p_min": 0.1176,
+    "p_median": 0.4533,
+    "p_max": 0.5964,
+    "acc_at_0_5": 0.4375,
+    "pos_rate_at_0_5": 0.1875,
+    "acc_at_median": 0.375,
+    "auroc": 0.375,
+    "sel_nan": 0,
+    "vocab_nonfinite": 0,
+    "p_yes_mean": 0.3972,
+    "p_no_items_mean": 0.4369
+  },
+  "test2c_freeform": {
+    "yes_item": {
+      "label": 1,
+      "question": "Considering their 3D dimensions, is it correct that the landrig (boundingbox: [1225, 252, 1527, 545]) is bigger than the electricalcompensat",
+      "gen": "No."
+    },
+    "no_item": {
+      "label": 0,
+      "question": "Are the concretepillar (boundingbox: [2093, 148, 2160, 217]) and the pillar (boundingbox: [844, 488, 1309, 1125]) roughly at the same distan",
+      "gen": "No."
+    }
+  }
+}

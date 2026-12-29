@@ -1,0 +1,383 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{37}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter does
+%%% not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+\makeatletter
+\@ifundefined{NAT@parse@date}{}{\let\NAT@parse@date@orig\NAT@parse@date}
+\@ifundefined{NAT@parse@date}{}{\def\NAT@parse@date#1#2#3#4#5#6@@{\NAT@parse@date@orig#1#2#3#4#5#6@@\def\NAT@tempyear{0000}\def\NAT@tempexlab{{?}}\ifx\NAT@year\NAT@tempyear\ifx\NAT@exlab\NAT@tempexlab\def\NAT@date{[n.\,d.]}\else\edef\NAT@date{[n.\,d.]\NAT@exlab}\fi\fi}}
+\makeatother
+
+\bibitem[Aman(2026)]%
+        {aman2026logicdiff}
+\bibfield{author}{\bibinfo{person}{Shaik Aman}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{LogicDiff}: Logic-Guided Denoising Improves Zero-Shot Reasoning in Masked Diffusion Language Models}.
+\newblock
+\showeprint[arxiv]{2603.26771}~[cs.CL]
+
+
+\bibitem[Austin et~al\mbox{.}(2021)]%
+        {austin2021d3pm}
+\bibfield{author}{\bibinfo{person}{Jacob Austin}, \bibinfo{person}{Daniel~D. Johnson}, \bibinfo{person}{Jonathan Ho}, \bibinfo{person}{Daniel Tarlow}, {and} \bibinfo{person}{Rianne van~den Berg}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Structured Denoising Diffusion Models in Discrete State-Spaces}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2107.03006}
+\urldef\tempurl%
+\url{https://proceedings.neurips.cc/paper_files/paper/2021/hash/958c530554f78bcd8e97125b70e6973d-Abstract.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Ben-Hamu et~al\mbox{.}(2025)]%
+        {benhamu2025ebsampler}
+\bibfield{author}{\bibinfo{person}{Heli Ben-Hamu}, \bibinfo{person}{Itai Gat}, \bibinfo{person}{Daniel Severo}, \bibinfo{person}{Niklas Nolte}, {and} \bibinfo{person}{Brian Karrer}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Accelerated Sampling from Masked Diffusion Models via Entropy Bounded Unmasking}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2505.24857}
+\href{https://doi.org/10.52202/085713-1874}{doi:\nolinkurl{10.52202/085713-1874}}
+
+
+\bibitem[Bie et~al\mbox{.}(2025)]%
+        {bie2025llada2}
+\bibfield{author}{\bibinfo{person}{Tiwei Bie}, \bibinfo{person}{Maosong Cao}, \bibinfo{person}{Kun Chen}, \bibinfo{person}{Lun Du}, \bibinfo{person}{Mingliang Gong}, \bibinfo{person}{Zhuochen Gong}, \bibinfo{person}{Yanmei Gu}, \bibinfo{person}{Jiaqi Hu}, \bibinfo{person}{Zenan Huang}, \bibinfo{person}{Zhenzhong Lan}, \bibinfo{person}{Chengxi Li}, \bibinfo{person}{Chongxuan Li}, \bibinfo{person}{Jianguo Li}, \bibinfo{person}{Zehuan Li}, \bibinfo{person}{Huabin Liu}, \bibinfo{person}{Lin Liu}, \bibinfo{person}{Guoshan Lu}, \bibinfo{person}{Xiaocheng Lu}, \bibinfo{person}{Yuxin Ma}, \bibinfo{person}{Jianfeng Tan}, \bibinfo{person}{Lanning Wei}, \bibinfo{person}{Ji-Rong Wen}, \bibinfo{person}{Yipeng Xing}, \bibinfo{person}{Xiaolu Zhang}, \bibinfo{person}{Junbo Zhao}, \bibinfo{person}{Da Zheng}, \bibinfo{person}{Jun Zhou}, \bibinfo{person}{Junlin Zhou}, \bibinfo{person}{Zhanchao Zhou}, \bibinfo{person}{Liwang Zhu}, {and} \bibinfo{person}{Yihong Zhuang}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{{LLaDA2.0}: Scaling Up Diffusion Language Models to {100B}}.
+\newblock
+\showeprint[arxiv]{2512.15745}~[cs.CL]
+
+
+\bibitem[Brown et~al\mbox{.}(2024)]%
+        {brown2024monkeys}
+\bibfield{author}{\bibinfo{person}{Bradley Brown}, \bibinfo{person}{Jordan Juravsky}, \bibinfo{person}{Ryan Ehrlich}, \bibinfo{person}{Ronald Clark}, \bibinfo{person}{Quoc~V. Le}, \bibinfo{person}{Christopher R{\'e}}, {and} \bibinfo{person}{Azalia Mirhoseini}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \bibinfo{title}{Large Language Monkeys: Scaling Inference Compute with Repeated Sampling}.
+\newblock
+\showeprint[arxiv]{2407.21787}~[cs.LG]
+
+
+\bibitem[Chandra and Yao(2006)]%
+        {chandra2006divace}
+\bibfield{author}{\bibinfo{person}{Arjun Chandra} {and} \bibinfo{person}{Xin Yao}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{Ensemble Learning Using Multi-Objective Evolutionary Algorithms}.
+\newblock \bibinfo{journal}{\emph{Journal of Mathematical Modelling and Algorithms}} \bibinfo{volume}{5}, \bibinfo{number}{4} (\bibinfo{year}{2006}), \bibinfo{pages}{417--445}.
+\newblock
+\href{https://doi.org/10.1007/s10852-005-9020-3}{doi:\nolinkurl{10.1007/s10852-005-9020-3}}
+
+
+\bibitem[Deb et~al\mbox{.}(2002)]%
+        {deb2002nsgaii}
+\bibfield{author}{\bibinfo{person}{K. Deb}, \bibinfo{person}{A. Pratap}, \bibinfo{person}{S. Agarwal}, {and} \bibinfo{person}{T. Meyarivan}.} \bibinfo{year}{2002}\natexlab{}.
+\newblock \showarticletitle{A fast and elitist multiobjective genetic algorithm: {NSGA-II}}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Evolutionary Computation}} \bibinfo{volume}{6}, \bibinfo{number}{2} (\bibinfo{year}{2002}), \bibinfo{pages}{182--197}.
+\newblock
+\href{https://doi.org/10.1109/4235.996017}{doi:\nolinkurl{10.1109/4235.996017}}
+
+
+\bibitem[Fernando et~al\mbox{.}(2024)]%
+        {fernando2024promptbreeder}
+\bibfield{author}{\bibinfo{person}{Chrisantha Fernando}, \bibinfo{person}{Dylan Banarse}, \bibinfo{person}{Henryk Michalewski}, \bibinfo{person}{Simon Osindero}, {and} \bibinfo{person}{Tim Rockt{\"a}schel}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Promptbreeder: Self-Referential Self-Improvement Via Prompt Evolution}. In \bibinfo{booktitle}{\emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}} \emph{(\bibinfo{series}{PMLR}, Vol.~\bibinfo{volume}{235})}.
+\newblock
+\showeprint[arxiv]{2309.16797}
+\urldef\tempurl%
+\url{https://proceedings.mlr.press/v235/fernando24a.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Guo et~al\mbox{.}(2024)]%
+        {guo2024evoprompt}
+\bibfield{author}{\bibinfo{person}{Qingyan Guo}, \bibinfo{person}{Rui Wang}, \bibinfo{person}{Junliang Guo}, \bibinfo{person}{Bei Li}, \bibinfo{person}{Kaitao Song}, \bibinfo{person}{Xu Tan}, \bibinfo{person}{Guoqing Liu}, \bibinfo{person}{Jiang Bian}, {and} \bibinfo{person}{Yujiu Yang}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{EvoPrompt}: Connecting {LLMs} with Evolutionary Algorithms Yields Powerful Prompt Optimizers}. In \bibinfo{booktitle}{\emph{International Conference on Learning Representations (ICLR)}}.
+\newblock
+\showeprint[arxiv]{2309.08532}
+\urldef\tempurl%
+\url{https://proceedings.iclr.cc/paper_files/paper/2024/hash/9156b0f6dfa9bbd18c79cc459ef5d61c-Abstract-Conference.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Hashemzadeh et~al\mbox{.}(2027)]%
+        {hashemzadeh2027ose}
+\bibfield{author}{\bibinfo{person}{Maryam Hashemzadeh}, \bibinfo{person}{Jerry Huang}, \bibinfo{person}{Sarath Chandar}, {and} \bibinfo{person}{Marc-Alexandre C{\^o}t{\'e}}.} \bibinfo{year}{2027}\natexlab{}.
+\newblock \showarticletitle{Sample the Order, Not the Token: Test-Time Scaling for Masked Diffusion Language Models}. In \bibinfo{booktitle}{\emph{International Conference on Learning Representations (ICLR)}}.
+\newblock
+\showeprint[arxiv]{2612.30508}
+
+
+\bibitem[Jazbec et~al\mbox{.}(2026)]%
+        {jazbec2026unmaskpolicy}
+\bibfield{author}{\bibinfo{person}{Metod Jazbec}, \bibinfo{person}{Theo~X. Olausson}, \bibinfo{person}{Louis B{\'e}thune}, \bibinfo{person}{Pierre Ablin}, \bibinfo{person}{Michael Kirchhof}, \bibinfo{person}{Jo{\~a}o Monteiro}, \bibinfo{person}{Victor Turrisi}, \bibinfo{person}{Jason Ramapuram}, {and} \bibinfo{person}{Marco Cuturi}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Learning Unmasking Policies for Diffusion Language Models}. In \bibinfo{booktitle}{\emph{Proceedings of the International Conference on Machine Learning (ICML)}}.
+\newblock
+\showeprint[arxiv]{2512.09106}
+\newblock
+\shownote{Oral spotlight}.
+
+
+\bibitem[Kasa et~al\mbox{.}(2026)]%
+        {kasa2026fastdllmpp}
+\bibfield{author}{\bibinfo{person}{Siva~Rajesh Kasa}, \bibinfo{person}{Yasong Dai}, \bibinfo{person}{Sumit Negi}, {and} \bibinfo{person}{Hongdong Li}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{Fast-{dLLM++}: Fr{\'e}chet Profile Decoding for Faster Diffusion {LLM} Inference}.
+\newblock
+\showeprint[arxiv]{2606.02955}~[cs.CL]
+
+
+\bibitem[Kulesza and Taskar(2012)]%
+        {kulesza2012dpp}
+\bibfield{author}{\bibinfo{person}{Alex Kulesza} {and} \bibinfo{person}{Ben Taskar}.} \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{Determinantal Point Processes for Machine Learning}.
+\newblock \bibinfo{journal}{\emph{Foundations and Trends in Machine Learning}} \bibinfo{volume}{5}, \bibinfo{number}{2--3} (\bibinfo{year}{2012}), \bibinfo{pages}{123--286}.
+\newblock
+\href{https://doi.org/10.1561/2200000044}{doi:\nolinkurl{10.1561/2200000044}}
+
+
+\bibitem[Lehman et~al\mbox{.}(2023)]%
+        {lehman2023elm}
+\bibfield{author}{\bibinfo{person}{Joel Lehman}, \bibinfo{person}{Jonathan Gordon}, \bibinfo{person}{Shawn Jain}, \bibinfo{person}{Kamal Ndousse}, \bibinfo{person}{Cathy Yeh}, {and} \bibinfo{person}{Kenneth~O. Stanley}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Evolution through Large Models}.
+\newblock In \bibinfo{booktitle}{\emph{Handbook of Evolutionary Machine Learning}}. \bibinfo{publisher}{Springer}.
+\newblock
+\showeprint[arxiv]{2206.08896}
+\href{https://doi.org/10.1007/978-981-99-3814-8_11}{doi:\nolinkurl{10.1007/978-981-99-3814-8_11}}
+
+
+\bibitem[Li et~al\mbox{.}(2026)]%
+        {li2026quasimotto}
+\bibfield{author}{\bibinfo{person}{Michael~Y. Li}, \bibinfo{person}{Anthony Zhan}, \bibinfo{person}{Kanishk Gandhi}, \bibinfo{person}{Noah~D. Goodman}, {and} \bibinfo{person}{Emily~B. Fox}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{QuasiMoTTo}: Quasi-{Monte Carlo} Test-Time Scaling}.
+\newblock
+\showeprint[arxiv]{2607.01179}~[cs.LG]
+
+
+\bibitem[Liu and Yao(1999)]%
+        {liu1999ncl}
+\bibfield{author}{\bibinfo{person}{Y. Liu} {and} \bibinfo{person}{X. Yao}.} \bibinfo{year}{1999}\natexlab{}.
+\newblock \showarticletitle{Ensemble learning via negative correlation}.
+\newblock \bibinfo{journal}{\emph{Neural Networks}} \bibinfo{volume}{12}, \bibinfo{number}{10} (\bibinfo{year}{1999}), \bibinfo{pages}{1399--1404}.
+\newblock
+\href{https://doi.org/10.1016/s0893-6080(99)00073-8}{doi:\nolinkurl{10.1016/s0893-6080(99)00073-8}}
+
+
+\bibitem[Lou et~al\mbox{.}(2024)]%
+        {lou2024sedd}
+\bibfield{author}{\bibinfo{person}{Aaron Lou}, \bibinfo{person}{Chenlin Meng}, {and} \bibinfo{person}{Stefano Ermon}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution}. In \bibinfo{booktitle}{\emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}} \emph{(\bibinfo{series}{PMLR}, Vol.~\bibinfo{volume}{235})}.
+\newblock
+\showeprint[arxiv]{2310.16834}
+\urldef\tempurl%
+\url{https://proceedings.mlr.press/v235/lou24a.html}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Oral presentation}.
+
+
+\bibitem[Miles et~al\mbox{.}(2026)]%
+        {miles2026stitching}
+\bibfield{author}{\bibinfo{person}{Roy Miles}, \bibinfo{person}{Aysim Toker}, \bibinfo{person}{Andreea-Maria Oncescu}, \bibinfo{person}{Jiankang Deng}, {and} \bibinfo{person}{Ismail Elezi}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Test-Time Scaling with Diffusion Language Models via Reward-Guided Stitching}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2602.22871}
+
+
+\bibitem[Misaki and Akiba(2026)]%
+        {misaki2026unmaskfork}
+\bibfield{author}{\bibinfo{person}{Kou Misaki} {and} \bibinfo{person}{Takuya Akiba}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{UnMaskFork}: Test-Time Scaling for Masked Diffusion via Deterministic Action Branching}. In \bibinfo{booktitle}{\emph{Proceedings of the International Conference on Machine Learning (ICML)}} \emph{(\bibinfo{series}{PMLR}, Vol.~\bibinfo{volume}{306})}.
+\newblock
+\showeprint[arxiv]{2602.04344}
+\urldef\tempurl%
+\url{https://proceedings.mlr.press/v306/misaki26a.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Mouret and Clune(2015)]%
+        {mouret2015mapelites}
+\bibfield{author}{\bibinfo{person}{Jean-Baptiste Mouret} {and} \bibinfo{person}{Jeff Clune}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \bibinfo{title}{Illuminating search spaces by mapping elites}.
+\newblock
+\showeprint[arxiv]{1504.04909}~[cs.AI]
+
+
+\bibitem[Nadeau and Bengio(2003)]%
+        {nadeau2003inference}
+\bibfield{author}{\bibinfo{person}{Claude Nadeau} {and} \bibinfo{person}{Yoshua Bengio}.} \bibinfo{year}{2003}\natexlab{}.
+\newblock \showarticletitle{Inference for the Generalization Error}.
+\newblock \bibinfo{journal}{\emph{Machine Learning}} \bibinfo{volume}{52}, \bibinfo{number}{3} (\bibinfo{year}{2003}), \bibinfo{pages}{239--281}.
+\newblock
+\href{https://doi.org/10.1023/A:1024068626366}{doi:\nolinkurl{10.1023/A:1024068626366}}
+
+
+\bibitem[Nemhauser et~al\mbox{.}(1978)]%
+        {nemhauser1978submodular}
+\bibfield{author}{\bibinfo{person}{G.~L. Nemhauser}, \bibinfo{person}{L.~A. Wolsey}, {and} \bibinfo{person}{M.~L. Fisher}.} \bibinfo{year}{1978}\natexlab{}.
+\newblock \showarticletitle{An analysis of approximations for maximizing submodular set functions---{I}}.
+\newblock \bibinfo{journal}{\emph{Mathematical Programming}} \bibinfo{volume}{14}, \bibinfo{number}{1} (\bibinfo{year}{1978}), \bibinfo{pages}{265--294}.
+\newblock
+\href{https://doi.org/10.1007/bf01588971}{doi:\nolinkurl{10.1007/bf01588971}}
+
+
+\bibitem[Nie et~al\mbox{.}(2025)]%
+        {nie2025llada}
+\bibfield{author}{\bibinfo{person}{Shen Nie}, \bibinfo{person}{Fengqi Zhu}, \bibinfo{person}{Zebin You}, \bibinfo{person}{Xiaolu Zhang}, \bibinfo{person}{Jingyang Ou}, \bibinfo{person}{Jun Hu}, \bibinfo{person}{Jun Zhou}, \bibinfo{person}{Yankai Lin}, \bibinfo{person}{Ji-Rong Wen}, {and} \bibinfo{person}{Chongxuan Li}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Large Language Diffusion Models}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2502.09992}
+\href{https://doi.org/10.52202/085713-1689}{doi:\nolinkurl{10.52202/085713-1689}}
+
+
+\bibitem[Peng et~al\mbox{.}(2025)]%
+        {peng2025p2}
+\bibfield{author}{\bibinfo{person}{Fred~Zhangzhi Peng}, \bibinfo{person}{Zachary Bezemek}, \bibinfo{person}{Sawan Patel}, \bibinfo{person}{Jarrid Rector-Brooks}, \bibinfo{person}{Sherwood Yao}, \bibinfo{person}{Avishek~Joey Bose}, \bibinfo{person}{Alexander Tong}, {and} \bibinfo{person}{Pranam Chatterjee}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Path Planning for Masked Diffusion Model Sampling}.
+\newblock
+\showeprint[arxiv]{2502.03540}~[cs.LG]
+
+
+\bibitem[Qian et~al\mbox{.}(2015)]%
+        {qian2015pareto}
+\bibfield{author}{\bibinfo{person}{Chao Qian}, \bibinfo{person}{Yang Yu}, {and} \bibinfo{person}{Zhi-Hua Zhou}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{Pareto Ensemble Pruning}. In \bibinfo{booktitle}{\emph{Proceedings of the AAAI Conference on Artificial Intelligence}}, Vol.~\bibinfo{volume}{29}.
+\newblock
+\href{https://doi.org/10.1609/aaai.v29i1.9579}{doi:\nolinkurl{10.1609/aaai.v29i1.9579}}
+
+
+\bibitem[Romera-Paredes et~al\mbox{.}(2024)]%
+        {romera2024funsearch}
+\bibfield{author}{\bibinfo{person}{Bernardino Romera-Paredes}, \bibinfo{person}{Mohammadamin Barekatain}, \bibinfo{person}{Alexander Novikov}, \bibinfo{person}{Matej Balog}, \bibinfo{person}{M.~Pawan Kumar}, \bibinfo{person}{Emilien Dupont}, \bibinfo{person}{Francisco J.~R. Ruiz}, \bibinfo{person}{Jordan~S. Ellenberg}, \bibinfo{person}{Pengming Wang}, \bibinfo{person}{Omar Fawzi}, \bibinfo{person}{Pushmeet Kohli}, {and} \bibinfo{person}{Alhussein Fawzi}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Mathematical discoveries from program search with large language models}.
+\newblock \bibinfo{journal}{\emph{Nature}} \bibinfo{volume}{625}, \bibinfo{number}{7995} (\bibinfo{year}{2024}), \bibinfo{pages}{468--475}.
+\newblock
+\href{https://doi.org/10.1038/s41586-023-06924-6}{doi:\nolinkurl{10.1038/s41586-023-06924-6}}
+
+
+\bibitem[Sahoo et~al\mbox{.}(2024)]%
+        {sahoo2024mdlm}
+\bibfield{author}{\bibinfo{person}{Subham~Sekhar Sahoo}, \bibinfo{person}{Marianne Arriola}, \bibinfo{person}{Yair Schiff}, \bibinfo{person}{Aaron Gokaslan}, \bibinfo{person}{Edgar Marroquin}, \bibinfo{person}{Justin~T. Chiu}, \bibinfo{person}{Alexander Rush}, {and} \bibinfo{person}{Volodymyr Kuleshov}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Simple and Effective Masked Diffusion Language Models}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2406.07524}
+
+
+\bibitem[Shi et~al\mbox{.}(2024)]%
+        {shi2024md4}
+\bibfield{author}{\bibinfo{person}{Jiaxin Shi}, \bibinfo{person}{Kehang Han}, \bibinfo{person}{Zhe Wang}, \bibinfo{person}{Arnaud Doucet}, {and} \bibinfo{person}{Michalis~K. Titsias}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Simplified and Generalized Masked Diffusion for Discrete Data}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2406.04329}
+
+
+\bibitem[Shibaev et~al\mbox{.}(2026)]%
+        {shibaev2026remarl}
+\bibfield{author}{\bibinfo{person}{Egor Shibaev}, \bibinfo{person}{Danila Biktimirov}, \bibinfo{person}{Ivan Klimov}, \bibinfo{person}{Artem Makoian}, \bibinfo{person}{Viacheslav Meshchaninov}, {and} \bibinfo{person}{Dmitry Vetrov}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{ReMaRL}: Learning to Unmask and Remask in Frozen Diffusion Language Models}.
+\newblock
+\showeprint[arxiv]{2611.22576}~[cs.LG]
+
+
+\bibitem[Snell et~al\mbox{.}(2025)]%
+        {snell2025testtime}
+\bibfield{author}{\bibinfo{person}{Charlie Snell}, \bibinfo{person}{Jaehoon Lee}, \bibinfo{person}{Kelvin Xu}, {and} \bibinfo{person}{Aviral Kumar}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Scaling {LLM} Test-Time Compute Optimally can be More Effective than Scaling Model Parameters}. In \bibinfo{booktitle}{\emph{International Conference on Learning Representations (ICLR)}}.
+\newblock
+\showeprint[arxiv]{2408.03314}
+\urldef\tempurl%
+\url{https://proceedings.iclr.cc/paper_files/paper/2025/hash/1b623663fd9b874366f3ce019fdfdd44-Abstract-Conference.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Sun et~al\mbox{.}(2026)]%
+        {sun2026evodecoding}
+\bibfield{author}{\bibinfo{person}{Zhenhong Sun}, \bibinfo{person}{Hanqing Zhao}, \bibinfo{person}{Yatao Bian}, \bibinfo{person}{Rongcheng Tu}, \bibinfo{person}{Liuyue Xie}, \bibinfo{person}{Xu Zhang}, \bibinfo{person}{Jue Wang}, \bibinfo{person}{Davide Modolo}, \bibinfo{person}{Daoyi Dong}, {and} \bibinfo{person}{Dacheng Tao}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{Escaping Confidence Trap: Evolutionary Decoding for Mathematical Reasoning in Diffusion {LLMs}}.
+\newblock
+\showeprint[arxiv]{2608.00605}~[cs.CL]
+
+
+\bibitem[Wang et~al\mbox{.}(2025)]%
+        {wang2025remdm}
+\bibfield{author}{\bibinfo{person}{Guanghan Wang}, \bibinfo{person}{Yair Schiff}, \bibinfo{person}{Subham~Sekhar Sahoo}, {and} \bibinfo{person}{Volodymyr Kuleshov}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Remasking Discrete Diffusion Models with Inference-Time Scaling}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2503.00307}
+
+
+\bibitem[Wang et~al\mbox{.}(2023)]%
+        {wang2023selfconsistency}
+\bibfield{author}{\bibinfo{person}{Xuezhi Wang}, \bibinfo{person}{Jason Wei}, \bibinfo{person}{Dale Schuurmans}, \bibinfo{person}{Quoc Le}, \bibinfo{person}{Ed Chi}, \bibinfo{person}{Sharan Narang}, \bibinfo{person}{Aakanksha Chowdhery}, {and} \bibinfo{person}{Denny Zhou}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Self-Consistency Improves Chain of Thought Reasoning in Language Models}. In \bibinfo{booktitle}{\emph{International Conference on Learning Representations (ICLR)}}.
+\newblock
+\showeprint[arxiv]{2203.11171}
+\urldef\tempurl%
+\url{https://openreview.net/forum?id=1PL1NIMMrw}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Wu et~al\mbox{.}(2026)]%
+        {wu2026fastdllm}
+\bibfield{author}{\bibinfo{person}{Chengyue Wu}, \bibinfo{person}{Hao Zhang}, \bibinfo{person}{Shuchen Xue}, \bibinfo{person}{Zhijian Liu}, \bibinfo{person}{Shizhe Diao}, \bibinfo{person}{Ligeng Zhu}, \bibinfo{person}{Ping Luo}, \bibinfo{person}{Song Han}, {and} \bibinfo{person}{Enze Xie}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Fast-{dLLM}: Training-free Acceleration of Diffusion {LLM} by Enabling {KV} Cache and Parallel Decoding}. In \bibinfo{booktitle}{\emph{International Conference on Learning Representations (ICLR)}}.
+\newblock
+\showeprint[arxiv]{2505.22618}
+
+
+\bibitem[Ye et~al\mbox{.}(2025)]%
+        {ye2025dream}
+\bibfield{author}{\bibinfo{person}{Jiacheng Ye}, \bibinfo{person}{Zhihui Xie}, \bibinfo{person}{Lin Zheng}, \bibinfo{person}{Jiahui Gao}, \bibinfo{person}{Zirui Wu}, \bibinfo{person}{Xin Jiang}, \bibinfo{person}{Zhenguo Li}, {and} \bibinfo{person}{Lingpeng Kong}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Dream {7B}: Diffusion Large Language Models}.
+\newblock
+\showeprint[arxiv]{2508.15487}~[cs.CL]
+
+
+\bibitem[Zhu et~al\mbox{.}(2026)]%
+        {zhu2026llada15}
+\bibfield{author}{\bibinfo{person}{Fengqi Zhu}, \bibinfo{person}{Rongzhen Wang}, \bibinfo{person}{Shen Nie}, \bibinfo{person}{Xiaolu Zhang}, \bibinfo{person}{Chunwei Wu}, \bibinfo{person}{Jun Hu}, \bibinfo{person}{Jun Zhou}, \bibinfo{person}{Jianfei Chen}, \bibinfo{person}{Yankai Lin}, \bibinfo{person}{Ji-Rong Wen}, {and} \bibinfo{person}{Chongxuan Li}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{LLaDA} 1.5: Variance-Reduced Preference Optimization for Large Language Diffusion Models}. In \bibinfo{booktitle}{\emph{Proceedings of the Association for Computational Linguistics (ACL)}}.
+\newblock
+\showeprint[arxiv]{2505.19223}
+\href{https://doi.org/10.18653/v1/2026.acl-long.524}{doi:\nolinkurl{10.18653/v1/2026.acl-long.524}}
+
+
+\bibitem[Zuo et~al\mbox{.}(2026)]%
+        {zuo2026freqremask}
+\bibfield{author}{\bibinfo{person}{Bowen Zuo}, \bibinfo{person}{Yue Yu}, \bibinfo{person}{Dongruo Zhou}, {and} \bibinfo{person}{Yinglun Zhu}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{Test-Time Scaling for Diffusion Language Models with Frequency-Aware Remasking}.
+\newblock
+\showeprint[arxiv]{2611.10486}~[cs.LG]
+
+
+\end{thebibliography}

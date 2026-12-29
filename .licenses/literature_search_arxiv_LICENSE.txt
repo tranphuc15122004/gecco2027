@@ -1,0 +1,7 @@
+arXiv API Terms of Use Notification
+Timestamp: 2026-12-28T07:45:00Z
+Source URL: https://info.arxiv.org/help/api/index.html
+
+The user has been notified to review the arXiv API Terms of Use at
+https://info.arxiv.org/help/api/index.html and to check the license of each
+paper retrieved via the literature-search-arxiv skill for any restrictions.

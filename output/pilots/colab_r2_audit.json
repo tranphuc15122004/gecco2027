@@ -1,0 +1,365 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-27T16:13:47.756701+00:00",
+    "python_version": "3.13.18",
+    "cpu_count": 2,
+    "git_sha": "nogit",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.56,
+    "bf16_supported": false
+  },
+  "total_vram_gib": 14.56,
+  "bf16_native": false,
+  "results": {
+    "idea_b_r2": {
+      "status": "OK",
+      "dtype": "fp16",
+      "peak_vram_gib": 7.915,
+      "genomes": {
+        "horizontal_4x1": {
+          "img_size": [
+            908,
+            224
+          ],
+          "vis_tokens": 256,
+          "nan_count": 0,
+          "clean_acc_16": 0.5,
+          "pos_rate_16": 0.0,
+          "mean_latency_ms": 436.18,
+          "per_env": {
+            "DoorKey": {
+              "acc": 0.5,
+              "pos_rate": 0.0
+            },
+            "LavaGap": {
+              "acc": 0.5,
+              "pos_rate": 0.0
+            }
+          },
+          "preds_vs_labels": [
+            [
+              "D",
+              1,
+              0,
+              0.321
+            ],
+            [
+              "D",
+              1,
+              0,
+              0.349
+            ],
+            [
+              "D",
+              1,
+              0,
+              0.331
+            ],
+            [
+              "D",
+              1,
+              0,
+              0.314
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.378
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.324
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.378
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.37
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.317
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.359
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.278
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.285
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.275
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.37
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.285
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.349
+            ]
+          ]
+        },
+        "grid_2x2": {
+          "img_size": [
+            452,
+            452
+          ],
+          "vis_tokens": 256,
+          "nan_count": 0,
+          "clean_acc_16": 0.5,
+          "pos_rate_16": 0.0,
+          "mean_latency_ms": 247.58,
+          "per_env": {
+            "DoorKey": {
+              "acc": 0.5,
+              "pos_rate": 0.0
+            },
+            "LavaGap": {
+              "acc": 0.5,
+              "pos_rate": 0.0
+            }
+          },
+          "preds_vs_labels": [
+            [
+              "D",
+              1,
+              0,
+              0.317
+            ],
+            [
+              "D",
+              1,
+              0,
+              0.352
+            ],
+            [
+              "D",
+              1,
+              0,
+              0.331
+            ],
+            [
+              "D",
+              1,
+              0,
+              0.321
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.328
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.314
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.374
+            ],
+            [
+              "D",
+              0,
+              0,
+              0.335
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.321
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.324
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.257
+            ],
+            [
+              "L",
+              1,
+              0,
+              0.294
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.278
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.331
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.291
+            ],
+            [
+              "L",
+              0,
+              0,
+              0.338
+            ]
+          ]
+        }
+      },
+      "debug_gen": {
+        "doorkey_succ": "No.\n\nIn the final frame, the red triangle is not on top of the bright green goal square. Instead, it is positioned to the left of the goal square. The agent appears to be moving towards the goal but has not yet reached",
+        "doorkey_fail": "No.\n\nIn the final frame, the red triangle (agent) is not on top of the bright green goal square. Instead, it is positioned to the left of the goal square. The agent appears to be moving towards the goal but has"
+      },
+      "live_batched_timing": {
+        "n_candidates": 10,
+        "k_total": 8,
+        "exh_evals": 80,
+        "exh_s": 19.969,
+        "cr_evals": 80,
+        "cr_s": 20.651,
+        "wallclock_speedup": 0.967
+      }
+    },
+    "idea_a_r2": {
+      "status": "OK",
+      "dtype": "fp16",
+      "nan_count": 0,
+      "peak_vram_gib": 7.915,
+      "samples": [
+        {
+          "sample_id": "pano_CyberPunkDowntown_P000_001000_qa_q25",
+          "domain": "panoenv",
+          "n_choices": 3,
+          "answer_idx": 1,
+          "root_pred": 1,
+          "d1_pred": 1,
+          "emb_norms": [
+            1.0,
+            1.0
+          ],
+          "vis_tokens": [
+            144,
+            288
+          ],
+          "lat_ms": [
+            294.1,
+            294.1
+          ]
+        },
+        {
+          "sample_id": "pano_IndustrialHangar_P000_001000_qa_q11",
+          "domain": "panoenv",
+          "n_choices": 2,
+          "answer_idx": 0,
+          "root_pred": 0,
+          "d1_pred": 1,
+          "emb_norms": [
+            1.0,
+            1.0
+          ],
+          "vis_tokens": [
+            144,
+            288
+          ],
+          "lat_ms": [
+            272.04,
+            272.04
+          ]
+        },
+        {
+          "sample_id": "hr4k_509",
+          "domain": "hrbench_4k",
+          "n_choices": 4,
+          "answer_idx": 1,
+          "root_pred": 0,
+          "d1_pred": 0,
+          "emb_norms": [
+            1.0,
+            1.0
+          ],
+          "vis_tokens": [
+            144,
+            448
+          ],
+          "lat_ms": [
+            353.55,
+            353.55
+          ]
+        },
+        {
+          "sample_id": "hr4k_679",
+          "domain": "hrbench_4k",
+          "n_choices": 4,
+          "answer_idx": 3,
+          "root_pred": 1,
+          "d1_pred": 0,
+          "emb_norms": [
+            1.0,
+            1.0
+          ],
+          "vis_tokens": [
+            144,
+            448
+          ],
+          "lat_ms": [
+            377.2,
+            377.2
+          ]
+        }
+      ],
+      "stage_s": 190.49
+    }
+  }
+}

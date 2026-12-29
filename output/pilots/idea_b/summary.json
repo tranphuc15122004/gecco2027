@@ -1,0 +1,135 @@
+{
+  "idea_id": "idea_b_cert_reject_me",
+  "highest_green_rung": "R4",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T16:09:25.172047+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "dtype": "mock-fp32",
+  "seeds": [
+    0
+  ],
+  "wall_clock_seconds": 25.56,
+  "primary_metrics": {
+    "exact_archive_equal_100pct": true,
+    "mean_savings_vs_scalar_same_order_pct": 0.93,
+    "mean_savings_vs_exhaustive_learned_pct": 9.41,
+    "clean_vlm_acc": 0.5,
+    "clean_vlm_pos_rate": 0.375,
+    "domains": {
+      "synthetic": {
+        "exact_archive_equal_100pct": true,
+        "mean_evals_exhaustive": 2048.0,
+        "mean_evals_scalar_racing": 1952.0,
+        "mean_evals_scalar_learned": 1937.0,
+        "mean_evals_joint_random": 1920.0,
+        "mean_evals_joint_learned": 1880.0,
+        "mean_evals_joint_adversarial": 1920.0,
+        "dsage_archive_corruption_rate": 0.4667,
+        "dsage_qd_score": 10.125,
+        "fixed_partial_corruption_rate": 1.0667,
+        "batched_wallclock_speedup": 0.444,
+        "savings_vs_scalar_same_order_pct": 1.64,
+        "savings_vs_scalar_learned_pct": 2.94,
+        "savings_vs_exhaustive_learned_pct": 8.2
+      },
+      "cpu_panel": {
+        "exact_archive_equal_100pct": true,
+        "mean_evals_exhaustive": 2048.0,
+        "mean_evals_scalar_racing": 1953.0,
+        "mean_evals_scalar_learned": 1916.0,
+        "mean_evals_joint_random": 1941.0,
+        "mean_evals_joint_learned": 1833.0,
+        "mean_evals_joint_adversarial": 1936.0,
+        "dsage_archive_corruption_rate": 0.4444,
+        "dsage_qd_score": 3.9688,
+        "fixed_partial_corruption_rate": 0.8889,
+        "batched_wallclock_speedup": 0.876,
+        "savings_vs_scalar_same_order_pct": 0.61,
+        "savings_vs_scalar_learned_pct": 4.33,
+        "savings_vs_exhaustive_learned_pct": 10.5
+      },
+      "minigrid_vlm": {
+        "exact_archive_equal_100pct": true,
+        "mean_evals_exhaustive": 2048.0,
+        "mean_evals_scalar_racing": 1830.0,
+        "mean_evals_scalar_learned": 1879.0,
+        "mean_evals_joint_random": 1820.0,
+        "mean_evals_joint_learned": 1853.0,
+        "mean_evals_joint_adversarial": 1880.0,
+        "dsage_archive_corruption_rate": 0.6,
+        "dsage_qd_score": 4.1562,
+        "fixed_partial_corruption_rate": 1.5,
+        "batched_wallclock_speedup": 1.03,
+        "savings_vs_scalar_same_order_pct": 0.55,
+        "savings_vs_scalar_learned_pct": 1.38,
+        "savings_vs_exhaustive_learned_pct": 9.52
+      }
+    }
+  },
+  "baseline_metrics": {
+    "synthetic": {
+      "exact_archive_equal_100pct": true,
+      "mean_evals_exhaustive": 2048.0,
+      "mean_evals_scalar_racing": 1952.0,
+      "mean_evals_scalar_learned": 1937.0,
+      "mean_evals_joint_random": 1920.0,
+      "mean_evals_joint_learned": 1880.0,
+      "mean_evals_joint_adversarial": 1920.0,
+      "dsage_archive_corruption_rate": 0.4667,
+      "dsage_qd_score": 10.125,
+      "fixed_partial_corruption_rate": 1.0667,
+      "batched_wallclock_speedup": 0.444,
+      "savings_vs_scalar_same_order_pct": 1.64,
+      "savings_vs_scalar_learned_pct": 2.94,
+      "savings_vs_exhaustive_learned_pct": 8.2
+    },
+    "cpu_panel": {
+      "exact_archive_equal_100pct": true,
+      "mean_evals_exhaustive": 2048.0,
+      "mean_evals_scalar_racing": 1953.0,
+      "mean_evals_scalar_learned": 1916.0,
+      "mean_evals_joint_random": 1941.0,
+      "mean_evals_joint_learned": 1833.0,
+      "mean_evals_joint_adversarial": 1936.0,
+      "dsage_archive_corruption_rate": 0.4444,
+      "dsage_qd_score": 3.9688,
+      "fixed_partial_corruption_rate": 0.8889,
+      "batched_wallclock_speedup": 0.876,
+      "savings_vs_scalar_same_order_pct": 0.61,
+      "savings_vs_scalar_learned_pct": 4.33,
+      "savings_vs_exhaustive_learned_pct": 10.5
+    },
+    "minigrid_vlm": {
+      "exact_archive_equal_100pct": true,
+      "mean_evals_exhaustive": 2048.0,
+      "mean_evals_scalar_racing": 1830.0,
+      "mean_evals_scalar_learned": 1879.0,
+      "mean_evals_joint_random": 1820.0,
+      "mean_evals_joint_learned": 1853.0,
+      "mean_evals_joint_adversarial": 1880.0,
+      "dsage_archive_corruption_rate": 0.6,
+      "dsage_qd_score": 4.1562,
+      "fixed_partial_corruption_rate": 1.5,
+      "batched_wallclock_speedup": 1.03,
+      "savings_vs_scalar_same_order_pct": 0.55,
+      "savings_vs_scalar_learned_pct": 1.38,
+      "savings_vs_exhaustive_learned_pct": 9.52
+    }
+  },
+  "gate_results": {
+    "G1_exact_archive_100pct": "PASS",
+    "G2_savings_vs_scalar_ge_15pct": "FAIL",
+    "G3_vlm_non_constant": "FAIL",
+    "G4_wallclock_positive": "FAIL"
+  },
+  "recommendation": "R4 smoke passed — run R5 with real MiniGrid Qwen2.5-VL-3B on T4"
+}

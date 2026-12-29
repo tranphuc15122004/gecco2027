@@ -1,0 +1,72 @@
+{
+  "model": "GSAI-ML/LLaDA-8B-Instruct",
+  "model_tag": "llada",
+  "dtype": "nf4",
+  "domain": "gsm8k",
+  "gen_len": 128,
+  "gen_steps": 32,
+  "ose_temp": 0.35,
+  "n_tasks": 4,
+  "nan_count": 0,
+  "default_acc": 0.5,
+  "default_extract_rate": 1.0,
+  "pert_acc": 0.75,
+  "pert_extract_rate": 1.0,
+  "mean_latency_ms": 17483.03,
+  "peak_vram_gib": 6.61,
+  "wall_clock_seconds": 164.406,
+  "hardware": {
+    "timestamp_utc": "2026-12-28T18:44:32.178387+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "previews": [
+    {
+      "task_id": "gsm8k_0355",
+      "gold": "34",
+      "default_ok": true,
+      "default_ans": "34",
+      "default_tail": "ht of the tallest tree is twice the height of the two trees combined, so it is 2 * 17 = 34 feet.\n\nTherefore, the height of the tallest tree is 34 feet.\n\n#### 34",
+      "pert_ok": true,
+      "pert_ans": "34",
+      "pert_tail": "t of the tallest tree is twice the height of the two shorter trees combined: \\( 2 \\times 17 = 34 \\) feet.\n\nTherefore, the tallest tree is 34 feet tall.\n\n#### 34"
+    },
+    {
+      "task_id": "gsm8k_0673",
+      "gold": "9",
+      "default_ok": true,
+      "default_ans": "9",
+      "default_tail": "\\]\n\nNow, solve for \\( S \\):\n1. Subtract 3 from both sides of the equation:\n\\[ 2S = 18 \\]\n\n2. Divide both sides by 2:\n\\[ S = 9 \\]\n\nSo, Sally has 9 books.\n\n#### 9",
+      "pert_ok": true,
+      "pert_ans": "9",
+      "pert_tail": " subtract 3 from both sides: \\( 2S + 3 = 21 \\).\n4. Simplify the equation: \\( 2S = 18 \\).\n5. Divide both sides by 2: \\( S = 9 \\).\n\nSo, Sally has 9 books.\n\n#### 9"
+    },
+    {
+      "task_id": "gsm8k_0838",
+      "gold": "15",
+      "default_ok": false,
+      "default_ans": "20",
+      "default_tail": "ples: 15 slices + 15 slices = 30 slices.\n4. Subtract the number of slices Adam eats from the total number of slices: 30 slices - 15 slices = 20 slices.\n\n#### 20",
+      "pert_ok": true,
+      "pert_ans": "15",
+      "pert_tail": "pple slices.\n\n3. Add the total slices from both apples: \\(15 + 15 = 30\\) apple slices.\n\n4. Adam eats 15 slices, so: \\(30 - 15 = 15\\) apple slices left.\n\n#### 15"
+    },
+    {
+      "task_id": "gsm8k_1119",
+      "gold": "18",
+      "default_ok": false,
+      "default_ans": "22",
+      "default_tail": " she took 4 + 4 = 8 hours.\n\nTo find the total time they all took, we add the time each person took:\n4 (Amalia) + 6 (Megan) + 8 (Dior) = 22 hours.\n\n#### 22 hours",
+      "pert_ok": false,
+      "pert_ans": "20",
+      "pert_tail": " to mow the lawn, so it took her 4 + 6 = 10 hours to do laundry.\n\n4. The total time taken by Amalia, Megan, and Dior together is 4 + 6 + 10 = 20 hours.\n\n#### 20"
+    }
+  ]
+}

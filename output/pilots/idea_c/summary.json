@@ -1,0 +1,139 @@
+{
+  "idea_id": "idea_c_bcs_me",
+  "highest_green_rung": "R5",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T16:51:06.100703+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "dtype": "cpu",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "wall_clock_seconds": 322.053,
+  "primary_metrics": {
+    "bcs_me_qd_score": 25.4765,
+    "bcs_me_ier": 0.469,
+    "qd_gain_vs_mf_gp_pct": -1.77,
+    "ier_drop_vs_resampling_pp": 16.95,
+    "ier_drop_vs_mf_gp_pp": -7.19,
+    "vlm_morans_i": null,
+    "proposition_1": {
+      "K": [
+        1,
+        4,
+        16,
+        64,
+        256
+      ],
+      "elite_bias_single": [
+        -0.004,
+        0.2295,
+        0.3969,
+        0.5435,
+        0.6469
+      ],
+      "elite_bias_resampled": [
+        -0.004,
+        0.2441,
+        0.4223,
+        0.5801,
+        0.6881
+      ]
+    }
+  },
+  "baseline_metrics": {
+    "synthetic_smooth": {
+      "judge_only": {
+        "verified_qd_score": 22.9062,
+        "ier": 0.6603,
+        "verified_coverage": 0.9969
+      },
+      "oracle_only": {
+        "verified_qd_score": 11.6876,
+        "ier": 0.0,
+        "verified_coverage": 0.5719
+      },
+      "resampling_extract_qd": {
+        "verified_qd_score": 22.6616,
+        "ier": 0.6385,
+        "verified_coverage": 0.9969
+      },
+      "clustered_end": {
+        "verified_qd_score": 22.9062,
+        "ier": 0.6603,
+        "verified_coverage": 0.9969
+      },
+      "random_interleaved": {
+        "verified_qd_score": 21.7345,
+        "ier": 0.5473,
+        "verified_coverage": 0.9969
+      },
+      "mf_fitness_gp": {
+        "verified_qd_score": 25.9349,
+        "ier": 0.3971,
+        "verified_coverage": 0.9969
+      },
+      "bcs_me": {
+        "verified_qd_score": 25.4765,
+        "ier": 0.469,
+        "verified_coverage": 0.9969
+      }
+    },
+    "synthetic_non_smooth_failure": {
+      "judge_only": {
+        "verified_qd_score": 23.2134,
+        "ier": 0.8281,
+        "verified_coverage": 1.0
+      },
+      "oracle_only": {
+        "verified_qd_score": 13.614,
+        "ier": 0.0,
+        "verified_coverage": 0.6188
+      },
+      "resampling_extract_qd": {
+        "verified_qd_score": 23.2871,
+        "ier": 0.8406,
+        "verified_coverage": 1.0
+      },
+      "clustered_end": {
+        "verified_qd_score": 23.2134,
+        "ier": 0.8281,
+        "verified_coverage": 1.0
+      },
+      "random_interleaved": {
+        "verified_qd_score": 22.5104,
+        "ier": 0.5875,
+        "verified_coverage": 1.0
+      },
+      "mf_fitness_gp": {
+        "verified_qd_score": 24.3742,
+        "ier": 0.7438,
+        "verified_coverage": 1.0
+      },
+      "bcs_me": {
+        "verified_qd_score": 24.2389,
+        "ier": 0.7937,
+        "verified_coverage": 1.0
+      }
+    }
+  },
+  "gate_results": {
+    "G1_prop1_monotonic_bias": "PASS",
+    "G2_real_vlm_bias_autocorr": "NOT_RUN_CPU",
+    "G3_beats_mf_gp_and_resampling": "FAIL",
+    "G4_nonsmooth_failure_reported": "PASS"
+  },
+  "recommendation": "KILL / revisit"
+}

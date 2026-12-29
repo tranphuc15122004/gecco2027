@@ -1,0 +1,50 @@
+{
+  "idea_id": "idea_b_cert_reject_me",
+  "highest_green_rung": "R2",
+  "hardware": {
+    "timestamp_utc": "2026-12-28T03:16:57.158709+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "dtype": "fp16",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "wall_clock_seconds": 41.271,
+  "primary_metrics": {
+    "domain": "hrbench_vlm",
+    "n_items": 32,
+    "nan_count": 0,
+    "clean_acc": 0.7188,
+    "pos_rate": 0.4688,
+    "per_group": {
+      "group_0": {
+        "acc": 0.8125,
+        "pos_rate": 0.4375
+      },
+      "group_1": {
+        "acc": 0.625,
+        "pos_rate": 0.5
+      }
+    },
+    "mean_latency_ms": 653.86,
+    "peak_vram_gib": 7.689,
+    "vis_tokens": 729
+  },
+  "baseline_metrics": {},
+  "gate_results": {
+    "R2_no_nan": "PASS",
+    "R2_non_constant": "PASS",
+    "R2_acc_ge_56": "PASS"
+  },
+  "recommendation": "Proceed to R5."
+}

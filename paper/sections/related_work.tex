@@ -1,0 +1,52 @@
+\section{Related Work}
+\label{sec:related_work}
+
+Our work sits at the intersection of masked diffusion language models (dLLMs), test-time compute scaling via structured diversity, and evolutionary multi-objective ensemble selection. Below we position \textsc{MO-EvoTeam} against each research thread and summarize the closest methods in Table~\ref{tab:related_work}.
+
+\subsection{Masked Diffusion Language Models and Unmasking Control}
+Discrete diffusion formulations established iterative denoising over categorical token spaces via absorbing-state Markov transitions \cite{austin2021d3pm}, score-entropy ratio estimation for continuous-time discrete distributions \cite{lou2024sedd}, and simplified Rao--Blackwellized masked diffusion objectives that match autoregressive (AR) perplexity scaling \cite{sahoo2024mdlm,shi2024md4}. Building on these foundations, open-weight dLLMs now rival comparable AR models on reasoning, coding, and instruction following: LLaDA \cite{nie2025llada} trained an 8B masked diffusion model from scratch without causal masking, LLaDA~1.5 \cite{zhu2026llada15} introduced variance-reduced preference optimization to curb ELBO estimator noise during alignment, LLaDA2.0 \cite{bie2025llada2} converted and scaled block-diffusion architectures up to 100B parameters, and Dream~7B \cite{ye2025dream} leveraged AR initialization with context-adaptive noise rescheduling for arbitrary-order generation.
+
+Because dLLMs reveal tokens iteratively across bidirectional contexts rather than left-to-right, the \emph{unmasking order} and \emph{remasking rule} directly govern both reasoning correctness and inference throughput. A broad line of training-free decoders optimizes single trajectories: Fast-dLLM \cite{wu2026fastdllm} introduces block-wise approximate KV caching with confidence-threshold parallel decoding; EB-Sampler \cite{benhamu2025ebsampler} bounds joint dependence error via an entropy-bounded unmasking rule; and Fast-dLLM++ \cite{kasa2026fastdllmpp} selects parallel commit sets from sorted Fr\'echet confidence profiles. Complementary schedule-design methods alter \emph{which} tokens are committed or revised: Path Planning (P2) \cite{peng2025p2} decomposes sampling into planning and denoising stages, LogicDiff \cite{aman2026logicdiff} orders unmasking by inferred logical role (premise, connective, conclusion) to avoid deferring reasoning glue tokens, ReMDM \cite{wang2025remdm} derives a principled backward remasking sampler enabling iterative error revision, and Frequency-Aware Remasking \cite{zuo2026freqremask} scales compute by reallocating revision frequency across positions. Beyond hand-crafted rules, reinforcement learning (RL) methods formulate single-trajectory decoding as a Markov decision process: Jazbec et al.\ \cite{jazbec2026unmaskpolicy} train a lightweight confidence-based unmasking policy, while ReMaRL \cite{shibaev2026remarl} learns to jointly unmask, retain, and remask tokens in frozen dLLMs via group-relative policy optimization.
+
+Crucially, every method above searches for a \emph{single} optimal decoding rule or controller tuned to a single checkpoint. In contrast, our empirical study demonstrates that individual unmasking policies exhibit extreme task- and architecture-specific sensitivity—with weak cross-domain rank stability within each backbone and dramatic individual policy inversions between LLaDA-8B and Dream-7B on constraint puzzles---so no single policy suffices across problems or backbones. This directly motivates evolving \emph{complementary multi-trajectory teams}.
+
+\subsection{Test-Time Scaling, Order Diversity, and Correlated Sampling}
+Inference-time scaling improves reasoning accuracy without modifying backbone weights. For AR models, self-consistency \cite{wang2023selfconsistency} aggregates independent temperature-sampled chains by majority vote, repeated-sampling studies quantify $\mathrm{pass}@k$ coverage gains across orders of magnitude of compute \cite{brown2024monkeys}, and Snell et al.\ \cite{snell2025testtime} characterize compute-optimal allocation between sampling and revision. Recognizing that i.i.d.\ sampling wastes budget on duplicate trajectories, QuasiMoTTo \cite{li2026quasimotto} couples AR rollouts via Quasi-Monte Carlo (QMC) sequences mapped through inverse-CDF arithmetic coding, preserving individual sample marginals while cutting rollout counts by 25--47\% at matched $\mathrm{pass}@k$.
+
+In dLLMs, naïve token-temperature scaling collapses generation length and accuracy, prompting four distinct 2026--2027 test-time scaling strategies. Order-Space Exploration (OSE) \cite{hashemzadeh2027ose} introduces a one-parameter Plackett--Luce perturbation over position rankings to diversify the unmasking schedule without corrupting token marginals; however, its draws remain \emph{independent and identically distributed} around a single default scoring heuristic. UnMaskFork \cite{misaki2026unmaskfork} treats deterministic partial unmasking as a Monte Carlo tree search over action branches (optionally switching across multiple dLLM checkpoints), incurring dynamic tree-management overhead at runtime. Reward-Guided Stitching \cite{miles2026stitching} generates pools of noisy diffusion rollouts and invokes an external process reward model (PRM) to score and stitch intermediate reasoning steps. Evolutionary Decoding \cite{sun2026evodecoding} counters local confidence traps inside LLaDA2.0 via step-wise selection and block-wise logit mutation within a \emph{single} decoding chain. None of these approaches construct a \emph{correlated, training-free team} of factorized unmasking policies that jointly optimizes $\mathrm{pass}@k$ coverage and verifier-free majority-vote accuracy, nor do they evaluate zero-shot policy-team transfer across heterogeneous dLLM architectures. \textsc{MO-EvoTeam} fills this unoccupied niche by bringing QMC-inspired marginal-preserving complementarity to dLLM order space via offline evolutionary multi-objective search.
+
+\subsection{Evolutionary Multi-Objective Ensemble Selection and LLM Evolution}
+Selecting compact, mutually complementary subsets is a foundational problem in evolutionary computation. Multi-objective algorithms such as NSGA-II \cite{deb2002nsgaii} and quality-diversity archives such as MAP-Elites \cite{mouret2015mapelites} maintain diverse Pareto or behaviorally partitioned solution sets. In ensemble learning, classic methods explicitly trade individual accuracy against negative error correlation \cite{liu1999ncl}, multi-objective ensemble diversity \cite{chandra2006divace}, and Pareto ensemble pruning \cite{qian2015pareto}. Outside evolutionary search, greedy submodular maximization \cite{nemhauser1978submodular} and determinantal point processes (DPPs) \cite{kulesza2012dpp} provide strong diversity-driven subset baselines that we include directly in our comparative evaluation.
+
+In parallel, evolutionary computation paired with LLMs predominantly evolves \emph{text artifacts}—code diffs in Evolution through Large Models \cite{lehman2023elm}, natural-language instructions in EvoPrompt \cite{guo2024evoprompt}, self-referential mutation prompts in Promptbreeder \cite{fernando2024promptbreeder}, and executable programs in FunSearch \cite{romera2024funsearch}. A natural dLLM analogue is token-level two-parent crossover via partial remasking; however, our controlled ablation on frozen LLaDA-8B and Dream-7B shows that token-space recombination fails to outperform matched-NFE single-parent remasking mutation and independent order sampling. \textsc{MO-EvoTeam} therefore shifts the evolutionary genotype from tokens or prompts to compact, architecture-agnostic \emph{teams of unmasking policies} ($\text{scoring rule} \times \text{positional prior} \times \text{order noise}$). Caching the policy bank once on GPU decouples expensive model inference from search, enabling fast CPU-side multi-objective evolution and zero-shot cross-architecture deployment with exact parallel execution at test time.
+
+\begin{table*}[t]
+\centering
+\caption{Positioning of \textsc{MO-EvoTeam} relative to the closest dLLM decoding, test-time scaling, and correlated sampling methods.}
+\label{tab:related_work}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l l l c c c c@{}}
+\toprule
+\textbf{Method} & \textbf{Model} & \textbf{Primary Search / Control Space} & \textbf{\shortstack{Correlated\\Team ($K$)}} & \textbf{\shortstack{No Ext.\\PRM/RL}} & \textbf{\shortstack{Joint Pass@$K$\\\& Maj@$K$}} & \textbf{\shortstack{Cross-Arch.\\Transfer}} \\
+\midrule
+ReMDM \cite{wang2025remdm} & dLLM & Remasking schedule (single traj.) & $\times$ & $\checkmark$ & $\times$ & $\times$ \\
+EB-Sampler \cite{benhamu2025ebsampler} & dLLM & Entropy-bounded parallel commit & $\times$ & $\checkmark$ & $\times$ & $\times$ \\
+Fast-dLLM \cite{wu2026fastdllm} & dLLM & KV cache + threshold commit & $\times$ & $\checkmark$ & $\times$ & $\times$ \\
+Fast-dLLM++ \cite{kasa2026fastdllmpp} & dLLM & Fr\'echet confidence profile & $\times$ & $\checkmark$ & $\times$ & $\times$ \\
+Learning Unmask. Pol. \cite{jazbec2026unmaskpolicy} & dLLM & RL single-trajectory policy & $\times$ & $\times$ (RL) & $\times$ & $\times$ \\
+ReMaRL \cite{shibaev2026remarl} & dLLM & RL unmask/remask controller & $\times$ & $\times$ (RL) & $\times$ & $\times$ \\
+Freq.-Aware Remask \cite{zuo2026freqremask} & dLLM & Frequency-aware remasking & $\times$ & $\checkmark$ & $\times$ & $\times$ \\
+QuasiMoTTo \cite{li2026quasimotto} & AR LLM & QMC token-CDF coupling & $\checkmark$ & $\checkmark$ & $\circ$ (Pass@$K$) & $\times$ \\
+UnMaskFork \cite{misaki2026unmaskfork} & dLLM & MCTS deterministic branching & $\circ$ (tree) & $\checkmark$ & $\times$ & $\circ$ (multi-model) \\
+Reward-Guided Stitch \cite{miles2026stitching} & dLLM & Step-level PRM stitching & $\circ$ (pool) & $\times$ (PRM) & $\times$ & $\times$ \\
+Evol. Decoding \cite{sun2026evodecoding} & dLLM & Block-wise logit mutation & $\times$ & $\checkmark$ & $\times$ & $\times$ \\
+OSE \cite{hashemzadeh2027ose} & dLLM & i.i.d.\ Plackett--Luce order & $\times$ (i.i.d.) & $\checkmark$ & $\circ$ (vote) & $\times$ \\
+\midrule
+\textbf{\textsc{MO-EvoTeam} (Ours)} & \textbf{dLLM} & \textbf{Factorized order-policy teams} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\footnotesize Symbols: $\checkmark$ = fully supported; $\circ$ = partially supported or single-objective focus; $\times$ = not addressed.}
+\end{table*}

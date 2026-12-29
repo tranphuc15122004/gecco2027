@@ -1,0 +1,166 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{nie2025llada}
+\citation{ye2025dream}
+\citation{wu2026fastdllm,benhamu2025ebsampler,kasa2026fastdllmpp,peng2025p2,aman2026logicdiff,wang2025remdm,zuo2026freqremask}
+\citation{jazbec2026unmaskpolicy,shibaev2026remarl}
+\citation{hashemzadeh2027ose}
+\citation{misaki2026unmaskfork}
+\citation{miles2026stitching}
+\citation{sun2026evodecoding}
+\citation{nemhauser1978submodular}
+\citation{kulesza2012dpp}
+\@writefile{toc}{\contentsline {section}{Abstract}{1}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Contributions (EML Primary / EMO Secondary).}{1}{section*.5}\protected@file@percent }
+\citation{austin2021d3pm}
+\citation{lou2024sedd}
+\citation{sahoo2024mdlm,shi2024md4}
+\citation{nie2025llada}
+\citation{zhu2026llada15}
+\citation{bie2025llada2}
+\citation{ye2025dream}
+\citation{wu2026fastdllm}
+\citation{benhamu2025ebsampler}
+\citation{kasa2026fastdllmpp}
+\citation{peng2025p2}
+\citation{aman2026logicdiff}
+\citation{wang2025remdm}
+\citation{zuo2026freqremask}
+\citation{jazbec2026unmaskpolicy}
+\citation{shibaev2026remarl}
+\citation{wang2023selfconsistency}
+\citation{brown2024monkeys}
+\citation{snell2025testtime}
+\citation{li2026quasimotto}
+\citation{hashemzadeh2027ose}
+\citation{misaki2026unmaskfork}
+\citation{miles2026stitching}
+\citation{sun2026evodecoding}
+\citation{deb2002nsgaii}
+\citation{mouret2015mapelites}
+\citation{liu1999ncl}
+\citation{chandra2006divace}
+\citation{qian2015pareto}
+\citation{nemhauser1978submodular}
+\citation{kulesza2012dpp}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related_work}{{2}{2}{Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Masked Diffusion Language Models and Unmasking Control}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Test-Time Scaling, Order Diversity, and Correlated Sampling}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Evolutionary Multi-Objective Ensemble Selection and LLM Evolution}{2}{subsection.2.3}\protected@file@percent }
+\citation{lehman2023elm}
+\citation{guo2024evoprompt}
+\citation{fernando2024promptbreeder}
+\citation{romera2024funsearch}
+\citation{wang2025remdm}
+\citation{benhamu2025ebsampler}
+\citation{wu2026fastdllm}
+\citation{kasa2026fastdllmpp}
+\citation{jazbec2026unmaskpolicy}
+\citation{shibaev2026remarl}
+\citation{zuo2026freqremask}
+\citation{li2026quasimotto}
+\citation{misaki2026unmaskfork}
+\citation{miles2026stitching}
+\citation{sun2026evodecoding}
+\citation{hashemzadeh2027ose}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Empirical and Mechanistic Analysis}{3}{section.3}\protected@file@percent }
+\newlabel{sec:analysis}{{3}{3}{Empirical and Mechanistic Analysis}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Policy Sensitivity and Cross-Architecture Shifts}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Wrong-Answer Collisions, Ties, and Invalid Abstentions}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Negative Result: Token-Level Crossover (\textsc  {MaskCross})}{3}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Method: \textsc  {MO-EvoTeam}{}}{3}{section.4}\protected@file@percent }
+\newlabel{sec:method}{{4}{3}{Method: \MO {}}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Stage 1: GPU-Once Factorized Policy Bank}{3}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Stage 2: Anti-Overfit Multi-Objective Evolution}{3}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Positioning of \textsc  {MO-EvoTeam} relative to the closest dLLM decoding, test-time scaling, and correlated sampling methods.}}{4}{table.caption.6}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:related_work}{{1}{4}{Positioning of \textsc {MO-EvoTeam} relative to the closest dLLM decoding, test-time scaling, and correlated sampling methods}{table.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces (a) Accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three reasoning domains (sorted by mean accuracy). Red border highlights \texttt  {center\_out$\cdot $margin$\cdot $t0}, which achieves $0.78$ on LLaDA $4{\times }4$ Sudoku yet collapses to $0.00$ on Dream. (b) Pairwise conditional wrong-answer collision probability $P(\hat  {y}_a{=}\hat  {y}_b \mid \text  {both wrong \& valid})$ on LLaDA (range $0.018$--$0.833$, mean $0.220$), exposing strongly correlated error blocs that undermine naive plurality voting.}}{4}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:landscape}{{1}{4}{(a) Accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three reasoning domains (sorted by mean accuracy). Red border highlights \texttt {center\_out$\cdot $margin$\cdot $t0}, which achieves $0.78$ on LLaDA $4{\times }4$ Sudoku yet collapses to $0.00$ on Dream. (b) Pairwise conditional wrong-answer collision probability $P(\hat {y}_a{=}\hat {y}_b \mid \text {both wrong \& valid})$ on LLaDA (range $0.018$--$0.833$, mean $0.220$), exposing strongly correlated error blocs that undermine naive plurality voting}{figure.caption.7}{}}
+\newlabel{eq:softpass}{{2}{4}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.2}{}}
+\citation{deb2002nsgaii}
+\citation{nadeau2003inference}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Policy spread and factorial main effects on $M{=}24$ (4-bit NF4, $N{=}50$/domain; \texttt  {O24}/\texttt  {O12}: oracle over bank vs.\ $12$ i.i.d.\ \textsc  {OSE}{} draws).}}{5}{table.caption.8}\protected@file@percent }
+\newlabel{tab:main_effects}{{2}{5}{Policy spread and factorial main effects on $M{=}24$ (4-bit NF4, $N{=}50$/domain; \texttt {O24}/\texttt {O12}: oracle over bank vs.\ $12$ i.i.d.\ \OSE {} draws)}{table.caption.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Controlled ablation on wrong-parent pairs ($4{\times }4$ Sudoku $+$ Countdown-3): token-level \textsc  {MaskCross} rescue rate vs.\ matched-NFE baselines.}}{5}{table.caption.9}\protected@file@percent }
+\newlabel{tab:maskcross}{{3}{5}{Controlled ablation on wrong-parent pairs ($4{\times }4$ Sudoku $+$ Countdown-3): token-level \textsc {MaskCross} rescue rate vs.\ matched-NFE baselines}{table.caption.9}{}}
+\newlabel{eq:smoothvote}{{3}{5}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.3}{}}
+\newlabel{eq:sqd}{{5}{5}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.5}{}}
+\newlabel{prop:softpass}{{1}{5}{Normalized $\widetilde {\mathrm {SoftPass}}@K$ Properties}{proposition.1}{}}
+\newlabel{thm:plurality}{{1}{5}{Wrong-Answer Collision Bound on Plurality Failure}{theorem.1}{}}
+\newlabel{eq:collision_bound}{{6}{5}{Wrong-Answer Collision Bound on Plurality Failure}{equation.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Operators and Leak-Free Selection.}{5}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup and Results}{5}{section.5}\protected@file@percent }
+\newlabel{sec:experiments}{{5}{5}{Experimental Setup and Results}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Protocol, Baselines, and Statistical Rigor}{5}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Baselines.}{5}{section*.11}\protected@file@percent }
+\bibstyle{ACM-Reference-Format}
+\bibdata{references}
+\bibcite{aman2026logicdiff}{{1}{2026}{{Aman}}{{}}}
+\bibcite{austin2021d3pm}{{2}{2021}{{Austin et~al\mbox  {.}}}{{}}}
+\bibcite{benhamu2025ebsampler}{{3}{2025}{{Ben-Hamu et~al\mbox  {.}}}{{}}}
+\bibcite{bie2025llada2}{{4}{2025}{{Bie et~al\mbox  {.}}}{{}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Main 5-Fold Unique CV Results ($M{=}24$, $K{=}4$)}{6}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Zero-Shot Transfer, Non-Transductive Calibration, and Pending Extensions}{6}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Amortized NFE Break-Even.}{6}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Active GPU Extensions in Progress.}{6}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion and Limitations}{6}{section.6}\protected@file@percent }
+\newlabel{sec:limitations}{{6}{6}{Discussion and Limitations}{section.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{6}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{7}{6}{Conclusion}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{References}{6}{section*.19}\protected@file@percent }
+\bibcite{brown2024monkeys}{{5}{2024}{{Brown et~al\mbox  {.}}}{{}}}
+\bibcite{chandra2006divace}{{6}{2006}{{Chandra and Yao}}{{}}}
+\bibcite{deb2002nsgaii}{{7}{2002}{{Deb et~al\mbox  {.}}}{{}}}
+\bibcite{fernando2024promptbreeder}{{8}{2024}{{Fernando et~al\mbox  {.}}}{{}}}
+\bibcite{guo2024evoprompt}{{9}{2024}{{Guo et~al\mbox  {.}}}{{}}}
+\bibcite{hashemzadeh2027ose}{{10}{2027}{{Hashemzadeh et~al\mbox  {.}}}{{}}}
+\bibcite{jazbec2026unmaskpolicy}{{11}{2026}{{Jazbec et~al\mbox  {.}}}{{}}}
+\bibcite{kasa2026fastdllmpp}{{12}{2026}{{Kasa et~al\mbox  {.}}}{{}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Non-overlapping 5-fold out-of-fold $(\mathrm  {Pass}@4, \mathrm  {Vote}@4)$ trade-off on $M{=}24$ ($N{=}150$ unique tasks/model) vs.\ the i.i.d.\ \textsc  {OSE}{} scaling curve ($K\in \{2,4,8,12\}$). \textsc  {MO-EvoTeam}{} matches \textsc  {Exact-PF} identically on both backbones and dominates \textsc  {OSE}{}-$K4$ decisively, exceeding \textsc  {OSE}{}-$K12$ on verifier-free $\mathrm  {Vote}@K$ ($\mathrm  {ECM}_{\mathrm  {Vote}}>3.0\times $).}}{7}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:pareto}{{2}{7}{Non-overlapping 5-fold out-of-fold $(\mathrm {Pass}@4, \mathrm {Vote}@4)$ trade-off on $M{=}24$ ($N{=}150$ unique tasks/model) vs.\ the i.i.d.\ \OSE {} scaling curve ($K\in \{2,4,8,12\}$). \MO {} matches \textsc {Exact-PF} identically on both backbones and dominates \OSE {}-$K4$ decisively, exceeding \OSE {}-$K12$ on verifier-free $\mathrm {Vote}@K$ ($\mathrm {ECM}_{\mathrm {Vote}}>3.0\times $)}{figure.caption.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Primary non-overlapping stratified 5-fold CV results ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model, 4-bit NF4). Exact Wilson 95\% CIs computed on unique out-of-fold tasks. $\mathrm  {HV}_3$ evaluates exactly $3$ train-selected points for every multi-point method.}}{7}{table.caption.13}\protected@file@percent }
+\newlabel{tab:main_m24}{{4}{7}{Primary non-overlapping stratified 5-fold CV results ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model, 4-bit NF4). Exact Wilson 95\% CIs computed on unique out-of-fold tasks. $\mathrm {HV}_3$ evaluates exactly $3$ train-selected points for every multi-point method}{table.caption.13}{}}
+\bibcite{kulesza2012dpp}{{13}{2012}{{Kulesza and Taskar}}{{}}}
+\bibcite{lehman2023elm}{{14}{2023}{{Lehman et~al\mbox  {.}}}{{}}}
+\bibcite{li2026quasimotto}{{15}{2026}{{Li et~al\mbox  {.}}}{{}}}
+\bibcite{liu1999ncl}{{16}{1999}{{Liu and Yao}}{{}}}
+\bibcite{lou2024sedd}{{17}{2024}{{Lou et~al\mbox  {.}}}{{}}}
+\bibcite{miles2026stitching}{{18}{2026}{{Miles et~al\mbox  {.}}}{{}}}
+\bibcite{misaki2026unmaskfork}{{19}{2026}{{Misaki and Akiba}}{{}}}
+\bibcite{mouret2015mapelites}{{20}{2015}{{Mouret and Clune}}{{}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces (a) Anytime train 2D hypervolume vs.\ unique candidate evaluations (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc  {Random-Pareto}. (b) Cardinality-matched fair 3-point test $\mathrm  {HV}_3$ under non-overlapping 5-fold CV.}}{8}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:convergence}{{3}{8}{(a) Anytime train 2D hypervolume vs.\ unique candidate evaluations (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc {Random-Pareto}. (b) Cardinality-matched fair 3-point test $\mathrm {HV}_3$ under non-overlapping 5-fold CV}{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces (a) Zero-shot cross-model transfer $\mathrm  {Vote}@4$ with exact 95\% Wilson CIs ($N{=}150$ unique target tasks). (b) Untouched confirmatory test set (\textcolor {blue}{\emph  {[Pending GPU: 150 brand-new disjoint prompts/model]}}).}}{8}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:transfer}{{4}{8}{(a) Zero-shot cross-model transfer $\mathrm {Vote}@4$ with exact 95\% Wilson CIs ($N{=}150$ unique target tasks). (b) Untouched confirmatory test set (\pending {150 brand-new disjoint prompts/model})}{figure.caption.15}{}}
+\bibcite{nadeau2003inference}{{21}{2003}{{Nadeau and Bengio}}{{}}}
+\bibcite{nemhauser1978submodular}{{22}{1978}{{Nemhauser et~al\mbox  {.}}}{{}}}
+\bibcite{nie2025llada}{{23}{2025}{{Nie et~al\mbox  {.}}}{{}}}
+\bibcite{peng2025p2}{{24}{2025}{{Peng et~al\mbox  {.}}}{{}}}
+\bibcite{qian2015pareto}{{25}{2015}{{Qian et~al\mbox  {.}}}{{}}}
+\bibcite{romera2024funsearch}{{26}{2024}{{Romera-Paredes et~al\mbox  {.}}}{{}}}
+\bibcite{sahoo2024mdlm}{{27}{2024}{{Sahoo et~al\mbox  {.}}}{{}}}
+\bibcite{shi2024md4}{{28}{2024}{{Shi et~al\mbox  {.}}}{{}}}
+\bibcite{shibaev2026remarl}{{29}{2026}{{Shibaev et~al\mbox  {.}}}{{}}}
+\bibcite{snell2025testtime}{{30}{2025}{{Snell et~al\mbox  {.}}}{{}}}
+\bibcite{sun2026evodecoding}{{31}{2026}{{Sun et~al\mbox  {.}}}{{}}}
+\bibcite{wang2025remdm}{{32}{2025}{{Wang et~al\mbox  {.}}}{{}}}
+\bibcite{wang2023selfconsistency}{{33}{2023}{{Wang et~al\mbox  {.}}}{{}}}
+\bibcite{wu2026fastdllm}{{34}{2026}{{Wu et~al\mbox  {.}}}{{}}}
+\bibcite{ye2025dream}{{35}{2025}{{Ye et~al\mbox  {.}}}{{}}}
+\bibcite{zhu2026llada15}{{36}{2026}{{Zhu et~al\mbox  {.}}}{{}}}
+\bibcite{zuo2026freqremask}{{37}{2026}{{Zuo et~al\mbox  {.}}}{{}}}
+\newlabel{tocindent-1}{0pt}
+\newlabel{tocindent0}{0pt}
+\newlabel{tocindent1}{4.185pt}
+\newlabel{tocindent2}{10.34999pt}
+\newlabel{tocindent3}{0pt}
+\newlabel{tocindent4}{0pt}
+\newlabel{tocindent5}{0pt}
+\newlabel{TotPages}{{9}{9}{}{page.9}{}}
+\gdef \@abspage@last{9}

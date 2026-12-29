@@ -1,0 +1,50 @@
+{
+  "idea_id": "idea_b_cert_reject_me",
+  "highest_green_rung": "R2",
+  "hardware": {
+    "timestamp_utc": "2026-12-27T17:17:28.899361+00:00",
+    "python_version": "3.13.18",
+    "cpu_count": 2,
+    "git_sha": "nogit",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.56,
+    "bf16_supported": false
+  },
+  "dtype": "fp16",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "wall_clock_seconds": 150.204,
+  "primary_metrics": {
+    "domain": "panoenv_vlm",
+    "n_items": 32,
+    "nan_count": 0,
+    "clean_acc": 0.5,
+    "pos_rate": 0.0,
+    "per_group": {
+      "group_0": {
+        "acc": 0.5,
+        "pos_rate": 0.0
+      },
+      "group_1": {
+        "acc": 0.5,
+        "pos_rate": 0.0
+      }
+    },
+    "mean_latency_ms": 280.88,
+    "peak_vram_gib": 7.433,
+    "vis_tokens": 200
+  },
+  "baseline_metrics": {},
+  "gate_results": {
+    "R2_no_nan": "PASS",
+    "R2_non_constant": "WARN_CONSTANT_CHECK_PROMPT",
+    "R2_acc_ge_56": "FAIL"
+  },
+  "recommendation": "STOP: weak/constant judge signal before R5."
+}

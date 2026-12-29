@@ -1,0 +1,112 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: ACM-Reference-Format.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Database file #1: references.bib
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 9000 items from 6000.
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Warning--empty publisher in austin2021d3pm
+Warning--empty address in austin2021d3pm
+Warning--page numbers missing in both pages and numpages fields in austin2021d3pm
+Warning--empty publisher in benhamu2025ebsampler
+Warning--empty address in benhamu2025ebsampler
+Warning--page numbers missing in both pages and numpages fields in benhamu2025ebsampler
+Warning--empty publisher in fernando2024promptbreeder
+Warning--empty address in fernando2024promptbreeder
+Warning--page numbers missing in both pages and numpages fields in fernando2024promptbreeder
+Warning--empty publisher in guo2024evoprompt
+Warning--empty address in guo2024evoprompt
+Warning--page numbers missing in both pages and numpages fields in guo2024evoprompt
+Warning--empty publisher in hashemzadeh2027ose
+Warning--empty address in hashemzadeh2027ose
+Warning--page numbers missing in both pages and numpages fields in hashemzadeh2027ose
+Warning--empty publisher in jazbec2026unmaskpolicy
+Warning--empty address in jazbec2026unmaskpolicy
+Warning--page numbers missing in both pages and numpages fields in jazbec2026unmaskpolicy
+Warning--empty address in lehman2023elm
+Warning--empty publisher in lou2024sedd
+Warning--empty address in lou2024sedd
+Warning--page numbers missing in both pages and numpages fields in lou2024sedd
+Warning--empty publisher in miles2026stitching
+Warning--empty address in miles2026stitching
+Warning--page numbers missing in both pages and numpages fields in miles2026stitching
+Warning--empty publisher in misaki2026unmaskfork
+Warning--empty address in misaki2026unmaskfork
+Warning--page numbers missing in both pages and numpages fields in misaki2026unmaskfork
+Warning--empty publisher in nie2025llada
+Warning--empty address in nie2025llada
+Warning--page numbers missing in both pages and numpages fields in nie2025llada
+Warning--can't use both volume and number fields in qian2015pareto
+Warning--empty publisher in qian2015pareto
+Warning--empty address in qian2015pareto
+Warning--page numbers missing in both pages and numpages fields in qian2015pareto
+Warning--empty publisher in sahoo2024mdlm
+Warning--empty address in sahoo2024mdlm
+Warning--page numbers missing in both pages and numpages fields in sahoo2024mdlm
+Warning--empty publisher in shi2024md4
+Warning--empty address in shi2024md4
+Warning--page numbers missing in both pages and numpages fields in shi2024md4
+Warning--empty publisher in snell2025testtime
+Warning--empty address in snell2025testtime
+Warning--page numbers missing in both pages and numpages fields in snell2025testtime
+Warning--empty publisher in wang2025remdm
+Warning--empty address in wang2025remdm
+Warning--page numbers missing in both pages and numpages fields in wang2025remdm
+Warning--empty publisher in wang2023selfconsistency
+Warning--empty address in wang2023selfconsistency
+Warning--page numbers missing in both pages and numpages fields in wang2023selfconsistency
+Warning--empty publisher in wu2026fastdllm
+Warning--empty address in wu2026fastdllm
+Warning--page numbers missing in both pages and numpages fields in wu2026fastdllm
+Warning--empty publisher in zhu2026llada15
+Warning--empty address in zhu2026llada15
+Warning--page numbers missing in both pages and numpages fields in zhu2026llada15
+You've used 37 entries,
+            6335 wiz_defined-function locations,
+            1740 strings with 27451 characters,
+and the built_in function-call counts, 43509 in all, are:
+= -- 4699
+> -- 2133
+< -- 0
++ -- 749
+- -- 736
+* -- 3765
+:= -- 4574
+add.period$ -- 159
+call.type$ -- 37
+change.case$ -- 405
+chr.to.int$ -- 37
+cite$ -- 93
+duplicate$ -- 3591
+empty$ -- 2589
+format.name$ -- 880
+if$ -- 9991
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 119
+newline$ -- 383
+num.names$ -- 259
+pop$ -- 1658
+preamble$ -- 1
+purify$ -- 672
+quote$ -- 0
+skip$ -- 1265
+stack$ -- 0
+substring$ -- 2503
+swap$ -- 227
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 1012
+warning$ -- 56
+while$ -- 160
+width$ -- 0
+write$ -- 753
+(There were 56 warnings)

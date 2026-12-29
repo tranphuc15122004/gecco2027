@@ -1,0 +1,71 @@
+{
+  "idea_id": "idea_b_cert_reject_me",
+  "highest_green_rung": "R5",
+  "hardware": {
+    "timestamp_utc": "2026-12-28T04:25:02.774468+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "dtype": "fp16",
+  "seeds": [
+    0
+  ],
+  "wall_clock_seconds": 1966.628,
+  "primary_metrics": {
+    "exact_archive_equal_100pct": true,
+    "mean_savings_vs_scalar_same_order_pct": 2.13,
+    "mean_savings_vs_exhaustive_learned_pct": 12.01,
+    "clean_vlm_acc": 0.7188,
+    "clean_vlm_pos_rate": 0.4688,
+    "domains": {
+      "hrbench_vlm": {
+        "exact_archive_equal_100pct": true,
+        "mean_evals_exhaustive": 6144.0,
+        "mean_evals_scalar_racing": 5646.0,
+        "mean_evals_scalar_learned": 5598.0,
+        "mean_evals_joint_random": 5526.0,
+        "mean_evals_joint_learned": 5406.0,
+        "mean_evals_joint_adversarial": 5472.0,
+        "dsage_archive_corruption_rate": 0.8333,
+        "dsage_qd_score": 1.2812,
+        "fixed_partial_corruption_rate": 1.8333,
+        "batched_wallclock_speedup": 1.04,
+        "savings_vs_scalar_same_order_pct": 2.13,
+        "savings_vs_scalar_learned_pct": 3.43,
+        "savings_vs_exhaustive_learned_pct": 12.01
+      }
+    }
+  },
+  "baseline_metrics": {
+    "hrbench_vlm": {
+      "exact_archive_equal_100pct": true,
+      "mean_evals_exhaustive": 6144.0,
+      "mean_evals_scalar_racing": 5646.0,
+      "mean_evals_scalar_learned": 5598.0,
+      "mean_evals_joint_random": 5526.0,
+      "mean_evals_joint_learned": 5406.0,
+      "mean_evals_joint_adversarial": 5472.0,
+      "dsage_archive_corruption_rate": 0.8333,
+      "dsage_qd_score": 1.2812,
+      "fixed_partial_corruption_rate": 1.8333,
+      "batched_wallclock_speedup": 1.04,
+      "savings_vs_scalar_same_order_pct": 2.13,
+      "savings_vs_scalar_learned_pct": 3.43,
+      "savings_vs_exhaustive_learned_pct": 12.01
+    }
+  },
+  "gate_results": {
+    "G1_exact_archive_100pct": "PASS",
+    "G2_savings_vs_scalar_ge_15pct": "FAIL",
+    "G3_vlm_non_constant": "PASS",
+    "G4_wallclock_positive": "FAIL"
+  },
+  "recommendation": "KILL / revisit"
+}

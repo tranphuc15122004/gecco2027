@@ -1,0 +1,181 @@
+{
+  "idea_id": "idea_d_dllm_evo",
+  "highest_green_rung": "R5",
+  "hardware": {
+    "timestamp_utc": "2026-12-28T04:59:14.240513+00:00",
+    "python_version": "3.13.9",
+    "cpu_count": 20,
+    "git_sha": "b529dc4",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gib": 14.57,
+    "bf16_supported": false
+  },
+  "dtype": "nf4",
+  "seeds": [
+    0,
+    1
+  ],
+  "wall_clock_seconds": 3765.561,
+  "primary_metrics": {
+    "d1_maskcross": {
+      "total_tasks": 96,
+      "parent_a_acc": 0.2917,
+      "parent_b_acc": 0.2188,
+      "either_parent_acc": 0.4062,
+      "wrong_parent_pairs_total": 57,
+      "identical_wrong_pairs": 5,
+      "mean_disagree_frac": 0.1378,
+      "mean_masked_frac": 0.0907,
+      "maskcross_rescue_rate": 0.0352,
+      "random_span_rescue_rate": 0.0352,
+      "mutation_rescue_rate": 0.1241,
+      "ose_matched_nfe_rescue_rate": 0.1259,
+      "mean_dual_inheritance_on_rescue": 1.0,
+      "mean_dual_inheritance_all_pairs": 0.6827,
+      "per_task_type": {
+        "countdown3": {
+          "total_tasks": 48,
+          "either_parent_acc": 0.3542,
+          "wrong_parent_pairs": 31,
+          "identical_wrong_pairs": 5,
+          "maskcross_rescue_rate": 0.0,
+          "random_span_rescue_rate": 0.0357,
+          "mutation_rescue_rate": 0.0588,
+          "ose_matched_nfe_rescue_rate": 0.1071,
+          "mean_dual_inheritance_on_rescue": 0.0
+        },
+        "sudoku_hard": {
+          "total_tasks": 48,
+          "either_parent_acc": 0.4583,
+          "wrong_parent_pairs": 26,
+          "identical_wrong_pairs": 0,
+          "maskcross_rescue_rate": 0.0769,
+          "random_span_rescue_rate": 0.0384,
+          "mutation_rescue_rate": 0.1923,
+          "ose_matched_nfe_rescue_rate": 0.1538,
+          "mean_dual_inheritance_on_rescue": 1.0
+        }
+      }
+    },
+    "d2_evoteam": {
+      "n_splits": 5,
+      "mean_single_order_acc": 0.342,
+      "best_single_order_acc": 0.4792,
+      "oracle_bank_pass_at_M": 0.7083,
+      "n_nontrivial_tasks": 33,
+      "evoteam_k4_test_pass": 0.5833,
+      "evoteam_k4_test_pass_std": 0.0589,
+      "evoteam_k4_test_maj": 0.275,
+      "topk_indiv_k4_test_pass": 0.5833,
+      "topk_indiv_k4_test_pass_std": 0.0833,
+      "topk_indiv_k4_test_maj": 0.3417,
+      "ose_k4_test_pass": 0.5958,
+      "ose_k4_test_pass_std": 0.0747,
+      "ose_k4_test_maj": 0.15,
+      "ose_k8_test_pass": 0.6708,
+      "ose_k8_test_pass_std": 0.0732,
+      "antithetic_k4_test_pass": 0.675,
+      "antithetic_k4_test_pass_std": 0.0667,
+      "antithetic_k4_test_maj": 0.2417,
+      "greedy_div_k4_test_pass": 0.5833,
+      "greedy_div_k4_test_pass_std": 0.0527,
+      "greedy_div_k4_test_maj": 0.2083,
+      "evoteam_minus_ose4_pp": -1.25,
+      "evoteam_minus_topk_pp": -0.0,
+      "antithetic_minus_ose4_pp": 7.92,
+      "per_task_type_single_acc": {
+        "countdown3": 0.2847,
+        "sudoku_hard": 0.3993
+      },
+      "per_task_type_oracle_pass": {
+        "countdown3": 0.5417,
+        "sudoku_hard": 0.875
+      }
+    }
+  },
+  "baseline_metrics": {
+    "d1_maskcross": {
+      "total_tasks": 96,
+      "parent_a_acc": 0.2917,
+      "parent_b_acc": 0.2188,
+      "either_parent_acc": 0.4062,
+      "wrong_parent_pairs_total": 57,
+      "identical_wrong_pairs": 5,
+      "mean_disagree_frac": 0.1378,
+      "mean_masked_frac": 0.0907,
+      "maskcross_rescue_rate": 0.0352,
+      "random_span_rescue_rate": 0.0352,
+      "mutation_rescue_rate": 0.1241,
+      "ose_matched_nfe_rescue_rate": 0.1259,
+      "mean_dual_inheritance_on_rescue": 1.0,
+      "mean_dual_inheritance_all_pairs": 0.6827,
+      "per_task_type": {
+        "countdown3": {
+          "total_tasks": 48,
+          "either_parent_acc": 0.3542,
+          "wrong_parent_pairs": 31,
+          "identical_wrong_pairs": 5,
+          "maskcross_rescue_rate": 0.0,
+          "random_span_rescue_rate": 0.0357,
+          "mutation_rescue_rate": 0.0588,
+          "ose_matched_nfe_rescue_rate": 0.1071,
+          "mean_dual_inheritance_on_rescue": 0.0
+        },
+        "sudoku_hard": {
+          "total_tasks": 48,
+          "either_parent_acc": 0.4583,
+          "wrong_parent_pairs": 26,
+          "identical_wrong_pairs": 0,
+          "maskcross_rescue_rate": 0.0769,
+          "random_span_rescue_rate": 0.0384,
+          "mutation_rescue_rate": 0.1923,
+          "ose_matched_nfe_rescue_rate": 0.1538,
+          "mean_dual_inheritance_on_rescue": 1.0
+        }
+      }
+    },
+    "d2_evoteam": {
+      "n_splits": 5,
+      "mean_single_order_acc": 0.342,
+      "best_single_order_acc": 0.4792,
+      "oracle_bank_pass_at_M": 0.7083,
+      "n_nontrivial_tasks": 33,
+      "evoteam_k4_test_pass": 0.5833,
+      "evoteam_k4_test_pass_std": 0.0589,
+      "evoteam_k4_test_maj": 0.275,
+      "topk_indiv_k4_test_pass": 0.5833,
+      "topk_indiv_k4_test_pass_std": 0.0833,
+      "topk_indiv_k4_test_maj": 0.3417,
+      "ose_k4_test_pass": 0.5958,
+      "ose_k4_test_pass_std": 0.0747,
+      "ose_k4_test_maj": 0.15,
+      "ose_k8_test_pass": 0.6708,
+      "ose_k8_test_pass_std": 0.0732,
+      "antithetic_k4_test_pass": 0.675,
+      "antithetic_k4_test_pass_std": 0.0667,
+      "antithetic_k4_test_maj": 0.2417,
+      "greedy_div_k4_test_pass": 0.5833,
+      "greedy_div_k4_test_pass_std": 0.0527,
+      "greedy_div_k4_test_maj": 0.2083,
+      "evoteam_minus_ose4_pp": -1.25,
+      "evoteam_minus_topk_pp": -0.0,
+      "antithetic_minus_ose4_pp": 7.92,
+      "per_task_type_single_acc": {
+        "countdown3": 0.2847,
+        "sudoku_hard": 0.3993
+      },
+      "per_task_type_oracle_pass": {
+        "countdown3": 0.5417,
+        "sudoku_hard": 0.875
+      }
+    }
+  },
+  "gate_results": {
+    "D1_maskcross_rescue_and_inheritance": "FAIL",
+    "D2_evoteam_k4_vs_ose": "FAIL"
+  },
+  "recommendation": "KILL / revisit"
+}
