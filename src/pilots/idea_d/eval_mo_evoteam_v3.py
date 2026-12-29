@@ -850,6 +850,92 @@ def evaluate_quantization_audit(banks_dir: Path, models: Sequence[str], domains:
     return out
 
 
+def evaluate_precision_comparison(
+    hi_dir: Path,
+    nf4_dir: Path,
+    models: Sequence[str],
+    domains: Sequence[str],
+) -> dict[str, Any]:
+    """Compare unquantized FP16/BF16 banks against 4-bit NF4 banks on shared tasks (first 24 policies)."""
+    out: dict[str, Any] = {}
+    for mt in models:
+        m_res: dict[str, Any] = {}
+        hi_all, nf4_all = [], []
+        hi_inv_list, nf4_inv_list = [], []
+        hi_dtype = "unknown"
+        center_idx: int | None = None
+        for dom in domains:
+            # Prefer _m48 bank in hi_dir if present, else plain M=24 bank.
+            bh_p = hi_dir / f"bank_{mt}_{dom}_m48.json"
+            if not bh_p.exists():
+                bh_p = hi_dir / f"bank_{mt}_{dom}.json"
+            b4_p = nf4_dir / f"bank_{mt}_{dom}.json"
+            if not b4_p.exists():
+                b4_p = nf4_dir / f"bank_{mt}_{dom}_m48.json"
+            if not (bh_p.exists() and b4_p.exists()):
+                continue
+            bh = json.loads(bh_p.read_text(encoding="utf-8"))
+            b4 = json.loads(b4_p.read_text(encoding="utf-8"))
+            hi_dtype = str(bh.get("dtype", "unknown"))
+            id4 = {tid: i for i, tid in enumerate(b4["task_ids"])}
+            shared = [(id4[tid], j) for j, tid in enumerate(bh["task_ids"]) if tid in id4]
+            if not shared:
+                continue
+            i4 = [x[0] for x in shared]
+            ih = [x[1] for x in shared]
+            ch = np.asarray(bh["corr_mat"], dtype=np.int32)[ih]
+            c4 = np.asarray(b4["corr_mat"], dtype=np.int32)[i4]
+            m_pol = min(24, ch.shape[1], c4.shape[1])
+            ch, c4 = ch[:, :m_pol], c4[:, :m_pol]
+            ah = ch.mean(axis=0)
+            a4 = c4.mean(axis=0)
+            rho, pv = spearmanr(a4, ah)
+            invh = float(np.mean([[1 if bh["ans_mat"][r][j] == "__INVALID__" else 0 for j in range(m_pol)] for r in ih]))
+            inv4 = float(np.mean([[1 if b4["ans_mat"][r][j] == "__INVALID__" else 0 for j in range(m_pol)] for r in i4]))
+            if center_idx is None:
+                center_idx = next(
+                    (idx for idx, p in enumerate(bh["policies"][:m_pol]) if p.get("policy_name") == "center_out__margin__t00"),
+                    None,
+                )
+            dom_entry: dict[str, Any] = {
+                "n_shared": len(shared),
+                "hi_dtype": hi_dtype,
+                "nf4_mean": round(float(a4.mean()), 4),
+                "hi_mean": round(float(ah.mean()), 4),
+                "nf4_invalid": round(inv4, 4),
+                "hi_invalid": round(invh, 4),
+                "spearman_rho": round(float(rho), 4),
+                "spearman_p": round(float(pv), 5),
+                "exact_agreement": round(float(np.mean(c4 == ch)), 4),
+            }
+            if center_idx is not None:
+                dom_entry["center_out_margin_t00_nf4"] = round(float(a4[center_idx]), 4)
+                dom_entry["center_out_margin_t00_hi"] = round(float(ah[center_idx]), 4)
+            m_res[dom] = dom_entry
+            hi_all.append(ch); nf4_all.append(c4)
+            hi_inv_list.append(invh); nf4_inv_list.append(inv4)
+        if hi_all:
+            ch_all = np.vstack(hi_all); c4_all = np.vstack(nf4_all)
+            rho, pv = spearmanr(c4_all.mean(axis=0), ch_all.mean(axis=0))
+            comb: dict[str, Any] = {
+                "n_shared": int(ch_all.shape[0]),
+                "hi_dtype": hi_dtype,
+                "nf4_mean": round(float(c4_all.mean()), 4),
+                "hi_mean": round(float(ch_all.mean()), 4),
+                "nf4_invalid": round(float(np.mean(nf4_inv_list)), 4),
+                "hi_invalid": round(float(np.mean(hi_inv_list)), 4),
+                "spearman_rho": round(float(rho), 4),
+                "spearman_p": round(float(pv), 5),
+                "exact_agreement": round(float(np.mean(c4_all == ch_all)), 4),
+            }
+            if center_idx is not None:
+                comb["center_out_margin_t00_nf4"] = round(float(c4_all[:, center_idx].mean()), 4)
+                comb["center_out_margin_t00_hi"] = round(float(ch_all[:, center_idx].mean()), 4)
+            m_res["combined"] = comb
+            out[mt] = m_res
+    return out
+
+
 def compute_amortized_breakeven(n_train_tasks: int, m_policies: int, k: int, ose_k_equiv: float) -> dict[str, Any]:
     """Compute exact test-query count N* where Stage-1 extraction cost is amortized vs OSE-K_equiv."""
     if ose_k_equiv <= float(k):
@@ -902,6 +988,27 @@ def _render_v3_md(results: dict[str, Any]) -> str:
             comb = qv.get("combined", {})
             lines.append(f"- **`{mt}` (`N={comb.get('n_shared', 0)}`):** NF4 mean `{comb.get('nf4_mean')}` vs INT8 `{comb.get('int8_mean')}` | inv `{comb.get('nf4_invalid')}` vs `{comb.get('int8_invalid')}` | Spearman `ρ={comb.get('spearman_rho')}` (`p={comb.get('spearman_p')}`) | exact_agree `{comb.get('exact_agreement')}`")
         lines.append("")
+    if results.get("precision_comparison_audit"):
+        lines.append("## Precision-Robustness Audit (`4-bit NF4` vs Unquantized High-Precision)")
+        for mt, qv in results["precision_comparison_audit"].items():
+            comb = qv.get("combined", {})
+            dt = str(comb.get("hi_dtype", "hi")).upper()
+            lines.append(
+                f"- **`{mt}` (`N={comb.get('n_shared', 0)}`):** NF4 mean `{comb.get('nf4_mean')}` vs {dt} `{comb.get('hi_mean')}` "
+                f"| inv `{comb.get('nf4_invalid')}` vs `{comb.get('hi_invalid')}` "
+                f"| Spearman `ρ={comb.get('spearman_rho')}` (`p={comb.get('spearman_p')}`) "
+                f"| exact_agree `{comb.get('exact_agreement')}` "
+                f"| `center_out·margin·t0`: `{comb.get('center_out_margin_t00_nf4')}` vs `{comb.get('center_out_margin_t00_hi')}`"
+            )
+            for dom, dv in qv.items():
+                if dom == "combined":
+                    continue
+                lines.append(
+                    f"  - `{dom}` (`N={dv['n_shared']}`): NF4 `{dv['nf4_mean']}` vs {dt} `{dv['hi_mean']}` "
+                    f"| inv `{dv['nf4_invalid']}` vs `{dv['hi_invalid']}` "
+                    f"| `ρ={dv['spearman_rho']}` | `center_out·margin·t0`: `{dv.get('center_out_margin_t00_nf4')}` vs `{dv.get('center_out_margin_t00_hi')}`"
+                )
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -919,6 +1026,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-m48", action="store_true")
     ap.add_argument("--run-confirmatory", action="store_true")
     ap.add_argument("--run-quant-audit", action="store_true")
+    ap.add_argument("--compare-nf4-dir", default="", help="Optional reference dir with 4-bit NF4 banks for FP16/BF16 vs NF4 audit")
     args = ap.parse_args(argv)
 
     t0 = time.perf_counter()
@@ -935,10 +1043,16 @@ def main(argv: list[str] | None = None) -> int:
         loaded_24: dict[str, dict[str, Any]] = {}
         for mt in models:
             bs = _load_banks_by_suffix(banks_dir, mt, domains, "")
+            sliced_from_m48 = False
+            if not bs:
+                bs = _load_banks_by_suffix(banks_dir, mt, domains, "_m48")
+                sliced_from_m48 = bool(bs)
             if not bs:
                 continue
             dl = [d for d in domains if d in bs]
             comb = _concat_banks(bs, dl)
+            if sliced_from_m48 or int(comb["corr_mat"].shape[1]) > 24:
+                comb = _slice_bank_policies(comb, min(24, int(comb["corr_mat"].shape[1])))
             loaded_24[mt] = comb
             ts = time.perf_counter()
             cv5 = evaluate_5fold_cv(comb, k=4, n_folds=5, n_seeds=args.n_seeds, pop_size=args.pop_size, generations=args.generations, run_exact=True, run_memetic_abl=True, run_unified_cv=True, workers=args.workers)
@@ -1011,6 +1125,13 @@ def main(argv: list[str] | None = None) -> int:
         q_out = evaluate_quantization_audit(banks_dir, models, domains)
         results["quantization_int8_audit"] = q_out
         (out_dir / "quantization_int8_audit.json").write_text(json.dumps(q_out, indent=2), encoding="utf-8")
+
+    if args.compare_nf4_dir.strip():
+        nf4_dir = Path(args.compare_nf4_dir.strip())
+        if nf4_dir.exists():
+            p_out = evaluate_precision_comparison(banks_dir, nf4_dir, models, domains)
+            results["precision_comparison_audit"] = p_out
+            (out_dir / "precision_comparison_audit.json").write_text(json.dumps(p_out, indent=2), encoding="utf-8")
 
     results["wall_clock_seconds"] = round(time.perf_counter() - t0, 3)
     md_path = out_dir / "PAPER_TABLES_V3_SUMMARY.md"

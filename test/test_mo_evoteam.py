@@ -336,3 +336,77 @@ def test_v3_confirmatory_policy_alignment_and_k8_extra_guard() -> None:
     cv8 = evaluate_5fold_cv(dev48, k=8, n_folds=2, n_seeds=1, pop_size=12, generations=5, run_unified_cv=False, workers=1)
     for bad in ("ose_tuned_k4", "remdm_k4", "eb_sampler_k4", "ose_t10", "ose_t20", "ose_t50"):
         assert bad not in cv8["methods"]
+
+
+def test_offline_gsm8k_splits_no_datasets(monkeypatch) -> None:
+    """Frozen GSM8K splits must load 50 dev + 50 disjoint conf tasks with `datasets` unavailable."""
+    import sys
+    from pilots.idea_d.tasks import load_domain_tasks
+
+    monkeypatch.setitem(sys.modules, "datasets", None)
+    dev = load_domain_tasks("gsm8k", n_tasks=50, split_tag="dev", seed=0)
+    conf = load_domain_tasks("gsm8k", n_tasks=50, split_tag="confirmatory", seed=0)
+    assert len(dev) == 50 and len(conf) == 50
+    assert len({t.task_id for t in dev} & {t.task_id for t in conf}) == 0
+    assert len({t.prompt for t in dev} & {t.prompt for t in conf}) == 0
+
+
+def test_v3_m24_slice_from_m48_and_precision_comparison(tmp_path) -> None:
+    """eval_mo_evoteam_v3 --run-m24 must slice _m48 cleanly and compute FP16 vs NF4 audit."""
+    import json
+    from pilots.idea_d.eval_mo_evoteam_v3 import evaluate_precision_comparison, main as eval_main
+    from pilots.idea_d.evo_team import build_extended_policy_bank
+
+    rng = np.random.default_rng(19)
+    p48 = build_extended_policy_bank(gen_len=32)
+    pol_meta = [{k: v for k, v in p.items() if k != "order_bias"} for p in p48]
+    hi_dir = tmp_path / "banks_fp16"
+    nf4_dir = tmp_path / "banks_nf4"
+    out_dir = tmp_path / "out_fp16"
+    hi_dir.mkdir(); nf4_dir.mkdir()
+
+    for dom in ("sudoku_hard", "countdown3"):
+        n_t = 15
+        c_nf4 = (rng.random((n_t, 24)) < 0.4).astype(np.int32)
+        c_hi = np.zeros((n_t, 48), dtype=np.int32)
+        c_hi[:, :24] = c_nf4.copy()
+        c_hi[0, 0] = 1 - c_hi[0, 0]
+        c_hi[:, 24:] = (rng.random((n_t, 24)) < 0.35).astype(np.int32)
+        ans_nf4 = [["G" if c_nf4[i, j] else ("__INVALID__" if j == 23 else f"W{j%2}") for j in range(24)] for i in range(n_t)]
+        ans_hi = [["G" if c_hi[i, j] else f"W{j%2}" for j in range(48)] for i in range(n_t)]
+        oc = (rng.random((n_t, 4)) < 0.3).astype(np.int32)
+        oans = [["G" if oc[i, j] else f"O{j}" for j in range(4)] for i in range(n_t)]
+        ocf = rng.uniform(0.5, 0.99, (n_t, 4)).tolist()
+        tids = [f"{dom}_{i}" for i in range(n_t)]
+        (nf4_dir / f"bank_llada_{dom}.json").write_text(json.dumps({
+            "dtype": "nf4", "task_ids": tids, "policies": pol_meta[:24],
+            "corr_mat": c_nf4.tolist(), "ans_mat": ans_nf4,
+            "conf_mat": rng.uniform(0.5, 0.99, (n_t, 24)).tolist(),
+            "ose_corr_mat": oc.tolist(), "ose_ans_mat": oans, "ose_conf_mat": ocf,
+        }))
+        (hi_dir / f"bank_llada_{dom}_m48.json").write_text(json.dumps({
+            "dtype": "fp16", "n_tasks": n_t, "task_ids": tids, "policies": pol_meta,
+            "corr_mat": c_hi.tolist(), "ans_mat": ans_hi,
+            "conf_mat": rng.uniform(0.5, 0.99, (n_t, 48)).tolist(),
+            "ose_corr_mat": oc.tolist(), "ose_ans_mat": oans, "ose_conf_mat": ocf,
+        }))
+
+    pc = evaluate_precision_comparison(hi_dir, nf4_dir, ["llada"], ["sudoku_hard", "countdown3"])
+    assert pc["llada"]["combined"]["n_shared"] == 30
+    assert pc["llada"]["combined"]["hi_dtype"] == "fp16"
+    assert pc["llada"]["combined"]["spearman_rho"] > 0.9
+    assert pc["llada"]["combined"]["exact_agreement"] > 0.95
+    assert pc["llada"]["combined"]["nf4_invalid"] > pc["llada"]["combined"]["hi_invalid"]
+    assert "center_out_margin_t00_hi" in pc["llada"]["combined"]
+
+    rc = eval_main([
+        "--banks-dir", str(hi_dir), "--out-dir", str(out_dir),
+        "--models", "llada", "--domains", "sudoku_hard,countdown3",
+        "--n-seeds", "1", "--pop-size", "12", "--generations", "6",
+        "--run-m24", "--compare-nf4-dir", str(nf4_dir),
+    ])
+    assert rc == 0
+    assert (out_dir / "full_results_m24.json").exists()
+    assert (out_dir / "precision_comparison_audit.json").exists()
+    md = (out_dir / "PAPER_TABLES_V3_SUMMARY.md").read_text()
+    assert "FP16" in md

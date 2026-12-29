@@ -28,3 +28,9 @@ output/checkpoints/
 *.ckpt
 *.log
 wandb/
+
+# Packaging & B200 runtime caches/previews
+dist/
+output/cache_*/
+output/paper_d2/pdf_previews/
+b200_*_results.tar.gz

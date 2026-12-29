@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import ast
+import json
 import operator
 import re
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -282,7 +284,33 @@ def verify_gsm8k(gold: str, text: str) -> bool:
         return pred.strip() == gold.strip()
 
 
+def _load_frozen_gsm8k_split(split_tag: str, n: int, seed: int) -> list[TaskInstance] | None:
+    """Load frozen GSM8K dev/confirmatory prompts bundled on disk (avoids datasets dep)."""
+    if int(seed) != 0:
+        return None
+    p = Path(__file__).parent / "data" / "gsm8k_splits.json"
+    if not p.exists():
+        return None
+    data = json.loads(p.read_text(encoding="utf-8"))
+    rows = data.get(split_tag)
+    if not rows or int(n) > len(rows):
+        return None
+    return [
+        TaskInstance(
+            task_id=str(r["task_id"]),
+            task_type=str(r["task_type"]),
+            prompt=str(r["prompt"]),
+            answer_meta=dict(r["answer_meta"]),
+        )
+        for r in rows[: int(n)]
+    ]
+
+
 def load_gsm8k_subset(n: int = 50, seed: int = 0) -> list[TaskInstance]:
+    frozen = _load_frozen_gsm8k_split("dev", n=n, seed=seed)
+    if frozen is not None:
+        return frozen
+
     from datasets import load_dataset
 
     try:
@@ -444,6 +472,10 @@ def load_domain_tasks(
             assert len(out) == n_tasks, f"Only found {len(out)}/{n_tasks} disjoint countdown3 confirmatory tasks"
             return out
         if d == "gsm8k":
+            frozen = _load_frozen_gsm8k_split("confirmatory", n=n_tasks, seed=seed)
+            if frozen is not None:
+                return frozen
+
             from datasets import load_dataset
 
             try:
