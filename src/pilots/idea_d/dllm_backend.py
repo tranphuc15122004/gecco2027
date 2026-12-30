@@ -117,12 +117,25 @@ class MaskedDiffusionBackend:
                         llada_cls.__init__ = orig_init
         return auto_model_cls.from_pretrained(self.resolved_path, **load_kw)
 
-    def _forward_logits(self, input_ids):
-        out = self.model(input_ids)
+    def _forward_logits(self, input_ids, return_hidden_states: bool = False):
+        if not return_hidden_states:
+            out = self.model(input_ids)
+            logits = out.logits
+            if self.is_dream:
+                logits = self._torch.cat([logits[:, :1], logits[:, :-1]], dim=1)
+            return logits
+        out = self.model(input_ids, output_hidden_states=True)
         logits = out.logits
+        hs = getattr(out, "hidden_states", None)
+        if hs is None or len(hs) == 0:
+            raise RuntimeError(
+                f"Model {self.model_id!r} did not return hidden_states when output_hidden_states=True"
+            )
+        last_h = hs[-1]
         if self.is_dream:
             logits = self._torch.cat([logits[:, :1], logits[:, :-1]], dim=1)
-        return logits
+            last_h = self._torch.cat([last_h[:, :1], last_h[:, :-1]], dim=1)
+        return logits, last_h
 
     def encode_prompt(self, prompt: str) -> list[int]:
         if getattr(self.tokenizer, "chat_template", None):
@@ -160,6 +173,70 @@ class MaskedDiffusionBackend:
             raise ValueError(f"Unknown score_mode: {score_mode!r}")
         return score, pred_conf, pred_ids
 
+    def _sample_tokens(
+        self,
+        logits,
+        token_temp: float,
+        top_p: float,
+        rng: np.random.Generator,
+    ):
+        """Return (base_probs, pred_conf, pred_ids) supporting greedy & stochastic temp/top-p sampling."""
+        torch = self._torch
+        probs = torch.softmax(logits, dim=-1)
+        if token_temp <= 0.0:
+            pred_conf, pred_ids = probs.max(dim=-1)
+            return probs, pred_conf, pred_ids
+        scaled_logits = logits / float(token_temp)
+        scaled_probs = torch.softmax(scaled_logits, dim=-1)
+        if 0.0 < float(top_p) < 1.0:
+            sorted_probs, sorted_idx = torch.sort(scaled_probs, dim=-1, descending=True)
+            cum_probs = torch.cumsum(sorted_probs, dim=-1)
+            remove = cum_probs > float(top_p)
+            remove[..., 1:] = remove[..., :-1].clone()
+            remove[..., 0] = False
+            sorted_probs = sorted_probs.masked_fill(remove, 0.0)
+            sorted_probs = sorted_probs / sorted_probs.sum(dim=-1, keepdim=True).clamp_min(1e-12)
+            gen = torch.Generator(device=scaled_probs.device)
+            gen.manual_seed(int(rng.integers(0, 2**31 - 1)))
+            sampled_sorted = torch.multinomial(sorted_probs, num_samples=1, generator=gen)
+            pred_ids = sorted_idx.gather(-1, sampled_sorted).squeeze(-1)
+        else:
+            gen = torch.Generator(device=scaled_probs.device)
+            gen.manual_seed(int(rng.integers(0, 2**31 - 1)))
+            pred_ids = torch.multinomial(scaled_probs, num_samples=1, generator=gen).squeeze(-1)
+        pred_conf = probs.gather(-1, pred_ids.unsqueeze(-1)).squeeze(-1)
+        return probs, pred_conf, pred_ids
+
+    def _apply_ose_priority(
+        self,
+        score,
+        mask_bool,
+        order_temp: float,
+        rng: np.random.Generator,
+        ose_mode: str = "rank",
+    ):
+        """Apply Plackett-Luce / Gumbel perturbation on masked positions.
+
+        ose_mode='rank' (arXiv:2612.30508 Eq. 1): s_i = -rank_i + lambda * G_i
+        ose_mode='score' (legacy ablation):       s_i = score_i + tau * G_i
+        """
+        torch = self._torch
+        gen_len = int(score.shape[0])
+        if order_temp <= 0.0:
+            return score.masked_fill(~mask_bool, -1e9)
+        u = np.clip(rng.random(gen_len), 1e-6, 1.0 - 1e-6)
+        gumbel = torch.tensor(float(order_temp) * (-np.log(-np.log(u))), dtype=torch.float32, device=score.device)
+        if ose_mode == "rank":
+            masked_scores = score.float().masked_fill(~mask_bool, -1e9)
+            order = torch.argsort(masked_scores, descending=True, stable=True)
+            ranks = torch.empty(gen_len, dtype=torch.float32, device=score.device)
+            ranks[order] = torch.arange(gen_len, dtype=torch.float32, device=score.device)
+            priority = -ranks + gumbel
+            return priority.masked_fill(~mask_bool, -1e9)
+        if ose_mode == "score":
+            return (score.float() + gumbel).masked_fill(~mask_bool, -1e9)
+        raise ValueError(f"Unknown ose_mode: {ose_mode!r}")
+
     def _prepare_bias_tensor(self, order_bias: Sequence[float] | None, gen_len: int):
         if order_bias is None:
             return None
@@ -177,6 +254,10 @@ class MaskedDiffusionBackend:
         seed: int,
         order_bias: Sequence[float] | None = None,
         score_mode: str = "confidence",
+        ose_mode: str = "rank",
+        token_temp: float = 0.0,
+        top_p: float = 1.0,
+        capture_trajectory: bool = False,
     ) -> dict[str, Any]:
         torch = self._torch
         rng = np.random.default_rng(seed)
@@ -187,12 +268,20 @@ class MaskedDiffusionBackend:
         seq = torch.tensor([prompt_ids + canvas_ids], dtype=torch.long, device=self.device)
         mask_bool = torch.tensor(initial_mask, dtype=torch.bool, device=self.device)
         conf_arr = np.ones(gen_len, dtype=np.float32)
+        margin_arr = np.ones(gen_len, dtype=np.float32)
+        ent_arr = np.zeros(gen_len, dtype=np.float32)
+        rev_time_arr = np.zeros(gen_len, dtype=np.float32)
+        flip_cnt_arr = np.zeros(gen_len, dtype=np.float32)
+        prev_argmax: np.ndarray | None = None
+        h_commit: Any = None
+        h_snaps: dict[int, Any] = {}
+        last_norm_h: Any = None
         nfe = 0
         has_nan = False
 
         remaining = int(mask_bool.sum().item())
         if remaining == 0:
-            return {
+            res0: dict[str, Any] = {
                 "token_ids": [int(t) for t in canvas_ids],
                 "text": self.decode(canvas_ids),
                 "per_token_conf": conf_arr.tolist(),
@@ -200,54 +289,120 @@ class MaskedDiffusionBackend:
                 "latency_ms": 0.0,
                 "has_nan": False,
             }
+            if capture_trajectory:
+                res0["trajectory"] = None
+            return res0
 
         schedule = _build_step_schedule(remaining, steps)
+        total_steps = max(1, len(schedule))
+        snap_steps = {0, total_steps // 2, total_steps - 1}
 
         with CUDATimer() as timer:
             with torch.inference_mode():
-                for k_step in schedule:
+                for step_idx, k_step in enumerate(schedule):
                     if k_step <= 0:
                         continue
-                    logits = self._forward_logits(seq)[0, p_len : p_len + gen_len]
+                    if capture_trajectory:
+                        logits_all, h_all = self._forward_logits(seq, return_hidden_states=True)
+                        logits = logits_all[0, p_len : p_len + gen_len]
+                        h_resp = h_all[0, p_len : p_len + gen_len].float()
+                        h_norm = h_resp / h_resp.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+                        if h_commit is None:
+                            h_commit = torch.zeros_like(h_norm)
+                        if step_idx in snap_steps:
+                            h_snaps[step_idx] = h_norm.detach().clone()
+                        last_norm_h = h_norm
+                    else:
+                        logits = self._forward_logits(seq)[0, p_len : p_len + gen_len]
+
                     if not bool(torch.isfinite(logits).all().item()):
                         has_nan = True
                         logits = torch.nan_to_num(logits, nan=0.0, posinf=20.0, neginf=-20.0)
                     logits = logits.float().clone()
                     if 0 <= self.mask_token_id < logits.shape[-1]:
                         logits[:, self.mask_token_id] = -float("inf")
-                    probs = torch.softmax(logits, dim=-1)
-                    score, pred_conf, pred_ids = self._compute_token_scores(probs, score_mode=score_mode)
+                    probs, pred_conf, pred_ids = self._sample_tokens(
+                        logits, token_temp=float(token_temp), top_p=float(top_p), rng=rng
+                    )
+                    score, _, _ = self._compute_token_scores(probs, score_mode=score_mode)
+
+                    if capture_trajectory:
+                        argmax_ids = probs.argmax(dim=-1).cpu().numpy()
+                        if prev_argmax is not None:
+                            masked_np = mask_bool.cpu().numpy()
+                            flip_cnt_arr[masked_np] += (argmax_ids[masked_np] != prev_argmax[masked_np]).astype(np.float32)
+                        prev_argmax = argmax_ids
+                        if probs.shape[-1] >= 2:
+                            top2 = torch.topk(probs, k=2, dim=-1).values
+                            cur_margin = (top2[:, 0] - top2[:, 1]).cpu().numpy()
+                        else:
+                            cur_margin = probs.max(dim=-1).values.cpu().numpy()
+                        log_v = math.log(max(2, probs.shape[-1]))
+                        cur_ent = (-(probs * torch.log(probs.clamp_min(1e-12))).sum(dim=-1) / log_v).cpu().numpy()
 
                     score = score.clone()
                     if bias_t is not None:
                         score = score + bias_t
-                    # Plackett-Luce / Gumbel perturbation of unmasking priority (OSE).
-                    if order_temp > 0.0:
-                        u = np.clip(rng.random(gen_len), 1e-6, 1.0 - 1e-6)
-                        gumbel = -np.log(-np.log(u))
-                        score = score + torch.tensor(order_temp * gumbel, dtype=score.dtype, device=self.device)
+                    score = self._apply_ose_priority(
+                        score, mask_bool, order_temp=float(order_temp), rng=rng, ose_mode=ose_mode
+                    )
 
-                    score = score.masked_fill(~mask_bool, -1e9)
                     k_take = min(k_step, int(mask_bool.sum().item()))
                     if k_take <= 0:
                         break
                     sel = torch.topk(score, k=k_take).indices
+                    rev_val = float(step_idx) / float(max(1, total_steps - 1))
                     for idx_t in sel:
                         idx = int(idx_t.item())
                         seq[0, p_len + idx] = pred_ids[idx]
                         mask_bool[idx] = False
                         conf_arr[idx] = float(pred_conf[idx].item())
+                        if capture_trajectory:
+                            margin_arr[idx] = float(cur_margin[idx])
+                            ent_arr[idx] = float(cur_ent[idx])
+                            rev_time_arr[idx] = rev_val
+                            h_commit[idx] = last_norm_h[idx]
                     nfe += 1
 
         out_ids = [int(t) for t in seq[0, p_len : p_len + gen_len].tolist()]
-        return {
+        if capture_trajectory and last_norm_h is not None and h_commit is not None:
+            # Fix M8: one final forward pass on the COMPLETED unmasked sequence so final_hidden has no masks!
+            with torch.inference_mode():
+                _, h_done_all = self._forward_logits(seq, return_hidden_states=True)
+            h_done = h_done_all[0, p_len : p_len + gen_len].float()
+            last_norm_h = h_done / h_done.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+            h_snaps[max(h_snaps.keys())] = last_norm_h
+        eos_id = getattr(self.tokenizer, "eos_token_id", None)
+        pad_id = getattr(self.tokenizer, "pad_token_id", None)
+        special_ids = {int(x) for x in (eos_id, pad_id, self.mask_token_id) if x is not None}
+        result: dict[str, Any] = {
             "token_ids": out_ids,
             "text": self.decode(out_ids),
             "per_token_conf": conf_arr.tolist(),
+            "eos_mask": [t in special_ids for t in out_ids],
+            "special_token_ids": sorted(special_ids),
             "nfe": nfe,
             "latency_ms": float(timer.elapsed_ms),
             "has_nan": has_nan,
         }
+        if capture_trajectory and last_norm_h is not None and h_commit is not None:
+            # Final cosine drift between commit-step hidden state and final-step hidden state.
+            hid_drift = (1.0 - (h_commit * last_norm_h).sum(dim=-1)).clamp(0.0, 2.0) / 2.0
+            s0 = min(h_snaps.keys())
+            s2 = max(h_snaps.keys())
+            s1 = sorted(h_snaps.keys())[len(h_snaps) // 2]
+            curv = (h_snaps[s2] - 2.0 * h_snaps[s1] + h_snaps[s0]).norm(dim=-1) / 4.0
+            result["trajectory"] = {
+                "conf": conf_arr.copy(),
+                "margin": np.clip(margin_arr, 0.0, 1.0),
+                "entropy": np.clip(ent_arr, 0.0, 1.0),
+                "rev_time": np.clip(rev_time_arr, 0.0, 1.0),
+                "flip_cnt": np.clip(flip_cnt_arr / float(total_steps), 0.0, 1.0),
+                "hid_drift": np.clip(hid_drift.cpu().numpy().astype(np.float32), 0.0, 1.0),
+                "hid_curv": np.clip(curv.cpu().numpy().astype(np.float32), 0.0, 1.0),
+                "final_hidden": last_norm_h.cpu().numpy().astype(np.float16),
+            }
+        return result
 
     def _unmask_loop_batch(
         self,
@@ -259,6 +414,9 @@ class MaskedDiffusionBackend:
         seeds: Sequence[int],
         order_biases: Sequence[Sequence[float] | None] | None = None,
         score_modes: Sequence[str] | None = None,
+        ose_mode: str = "rank",
+        token_temps: Sequence[float] | None = None,
+        top_ps: Sequence[float] | None = None,
     ) -> list[dict[str, Any]]:
         torch = self._torch
         bsz = len(canvases_ids)
@@ -268,6 +426,8 @@ class MaskedDiffusionBackend:
         p_len = len(prompt_ids)
         biases = list(order_biases) if order_biases is not None else [None] * bsz
         modes = list(score_modes) if score_modes is not None else ["confidence"] * bsz
+        t_temps = list(token_temps) if token_temps is not None else [0.0] * bsz
+        t_tops = list(top_ps) if top_ps is not None else [1.0] * bsz
         bias_tensors = [self._prepare_bias_tensor(b, gen_len) for b in biases]
         rngs = [np.random.default_rng(int(s)) for s in seeds]
 
@@ -322,18 +482,16 @@ class MaskedDiffusionBackend:
                         logits = logits.float().clone()
                         if 0 <= self.mask_token_id < logits.shape[-1]:
                             logits[:, self.mask_token_id] = -float("inf")
-                        probs = torch.softmax(logits, dim=-1)
-                        score, pred_conf, pred_ids = self._compute_token_scores(probs, score_mode=modes[b])
+                        probs, pred_conf, pred_ids = self._sample_tokens(
+                            logits, token_temp=float(t_temps[b]), top_p=float(t_tops[b]), rng=rngs[b]
+                        )
+                        score, _, _ = self._compute_token_scores(probs, score_mode=modes[b])
                         score = score.clone()
                         if bias_tensors[b] is not None:
                             score = score + bias_tensors[b]
-                        ot = float(order_temps[b])
-                        if ot > 0.0:
-                            u = np.clip(rngs[b].random(gen_len), 1e-6, 1.0 - 1e-6)
-                            gumbel = -np.log(-np.log(u))
-                            score = score + torch.tensor(ot * gumbel, dtype=score.dtype, device=self.device)
-
-                        score = score.masked_fill(~mask_bool[b], -1e9)
+                        score = self._apply_ose_priority(
+                            score, mask_bool[b], order_temp=float(order_temps[b]), rng=rngs[b], ose_mode=ose_mode
+                        )
                         k_take = min(schedules[b][step_idx], int(mask_bool[b].sum().item()))
                         if k_take <= 0:
                             continue
@@ -368,6 +526,10 @@ class MaskedDiffusionBackend:
         seed: int = 0,
         order_bias: Sequence[float] | None = None,
         score_mode: str = "confidence",
+        ose_mode: str = "rank",
+        token_temp: float = 0.0,
+        top_p: float = 1.0,
+        capture_trajectory: bool = False,
     ) -> dict[str, Any]:
         p_ids = self.encode_prompt(prompt)
         canvas = [self.mask_token_id] * int(gen_len)
@@ -375,6 +537,8 @@ class MaskedDiffusionBackend:
         res = self._unmask_loop(
             p_ids, canvas, m, steps=steps, order_temp=order_temp, seed=seed,
             order_bias=order_bias, score_mode=score_mode,
+            ose_mode=ose_mode, token_temp=token_temp, top_p=top_p,
+            capture_trajectory=capture_trajectory,
         )
         res["prompt_ids"] = p_ids
         return res
@@ -389,17 +553,28 @@ class MaskedDiffusionBackend:
         order_biases: Sequence[Sequence[float] | None] | None = None,
         score_modes: Sequence[str] | None = None,
         batch_size: int = 8,
+        ose_mode: str = "rank",
+        token_temps: Sequence[float] | None = None,
+        top_ps: Sequence[float] | None = None,
     ) -> list[dict[str, Any]]:
         n = next(
-            (len(seq) for seq in (seeds, order_temps, order_biases, score_modes) if seq is not None),
+            (len(seq) for seq in (seeds, order_temps, order_biases, score_modes, token_temps, top_ps) if seq is not None),
             0,
         )
         if n == 0:
             return []
+        for label, seq_arg in (
+            ("seeds", seeds), ("order_temps", order_temps), ("order_biases", order_biases),
+            ("score_modes", score_modes), ("token_temps", token_temps), ("top_ps", top_ps),
+        ):
+            if seq_arg is not None and len(seq_arg) != n:
+                raise ValueError(f"{label} length {len(seq_arg)} != inferred batch length {n}")
         ots = list(order_temps) if order_temps is not None else [0.0] * n
         sds = list(seeds) if seeds is not None else list(range(n))
         biases = list(order_biases) if order_biases is not None else [None] * n
         modes = list(score_modes) if score_modes is not None else ["confidence"] * n
+        tts = list(token_temps) if token_temps is not None else [0.0] * n
+        tps = list(top_ps) if top_ps is not None else [1.0] * n
         p_ids = self.encode_prompt(prompt)
         chunk = max(1, int(batch_size))
         out: list[dict[str, Any]] = []
@@ -414,6 +589,9 @@ class MaskedDiffusionBackend:
                 seeds=sds[start:end],
                 order_biases=biases[start:end],
                 score_modes=modes[start:end],
+                ose_mode=ose_mode,
+                token_temps=tts[start:end],
+                top_ps=tps[start:end],
             )
             for r in res_chunk:
                 r["prompt_ids"] = p_ids
@@ -430,6 +608,9 @@ class MaskedDiffusionBackend:
         seed: int = 0,
         order_bias: Sequence[float] | None = None,
         score_mode: str = "confidence",
+        ose_mode: str = "rank",
+        token_temp: float = 0.0,
+        top_p: float = 1.0,
     ) -> dict[str, Any]:
         c_ids = [int(t) for t in canvas_ids]
         m_arr = np.asarray(mask_bool, dtype=bool)
@@ -439,6 +620,7 @@ class MaskedDiffusionBackend:
         return self._unmask_loop(
             prompt_ids, c_ids, m_arr, steps=repair_steps, order_temp=order_temp, seed=seed,
             order_bias=order_bias, score_mode=score_mode,
+            ose_mode=ose_mode, token_temp=token_temp, top_p=top_p,
         )
 
     def repair_batch_same_prompt(
@@ -452,14 +634,27 @@ class MaskedDiffusionBackend:
         order_biases: Sequence[Sequence[float] | None] | None = None,
         score_modes: Sequence[str] | None = None,
         batch_size: int = 8,
+        ose_mode: str = "rank",
+        token_temps: Sequence[float] | None = None,
+        top_ps: Sequence[float] | None = None,
     ) -> list[dict[str, Any]]:
         n = len(canvases_ids)
         if n == 0:
             return []
+        if len(mask_bools) != n:
+            raise ValueError(f"mask_bools length {len(mask_bools)} != canvases_ids length {n}")
+        for label, seq_arg in (
+            ("order_temps", order_temps), ("seeds", seeds), ("order_biases", order_biases),
+            ("score_modes", score_modes), ("token_temps", token_temps), ("top_ps", top_ps),
+        ):
+            if seq_arg is not None and len(seq_arg) != n:
+                raise ValueError(f"{label} length {len(seq_arg)} != canvases_ids length {n}")
         ots = list(order_temps) if order_temps is not None else [0.0] * n
         sds = list(seeds) if seeds is not None else list(range(n))
         biases = list(order_biases) if order_biases is not None else [None] * n
         modes = list(score_modes) if score_modes is not None else ["confidence"] * n
+        tts = list(token_temps) if token_temps is not None else [0.0] * n
+        tps = list(top_ps) if top_ps is not None else [1.0] * n
         masked_canvases: list[list[int]] = []
         clean_masks: list[list[bool]] = []
         for canvas_ids, m_seq in zip(canvases_ids, mask_bools):
@@ -480,6 +675,9 @@ class MaskedDiffusionBackend:
                 seeds=sds[start:end],
                 order_biases=biases[start:end],
                 score_modes=modes[start:end],
+                ose_mode=ose_mode,
+                token_temps=tts[start:end],
+                top_ps=tps[start:end],
             ))
         return out
 
@@ -506,6 +704,7 @@ class MaskedDiffusionBackend:
         )
         mask_bool = torch.ones((bsz, gen_len), dtype=torch.bool, device=self.device)
         conf_arr = np.zeros((bsz, gen_len), dtype=np.float32)
+        realized_remask_count = [0] * bsz
         has_nan = [False] * bsz
         nfe = 0
 
@@ -513,19 +712,29 @@ class MaskedDiffusionBackend:
             with torch.inference_mode():
                 for s in range(s_eff):
                     if 1 <= s <= s_eff - 2 and remask_frac > 0.0:
+                        # Stochastic schedule-derived Bernoulli backward remasking (fixes P0.4 deterministic-24!).
+                        t_frac = float(s) / float(max(1, s_eff - 1))
+                        # Cosine-like schedule peak in mid-trajectory, scaled by remask_frac.
+                        sigma_t = float(remask_frac) * math.sin(math.pi * t_frac)
                         for b in range(bsz):
                             unm_idx = np.flatnonzero(~mask_bool[b].cpu().numpy())
-                            if unm_idx.size == 0:
+                            if unm_idx.size <= 1:
                                 continue
-                            max_rm = max(0, (s_eff - s) - int(mask_bool[b].sum().item()))
-                            n_rm = min(max(1, int(round(remask_frac * unm_idx.size))), max_rm, int(unm_idx.size))
-                            if n_rm <= 0:
+                            # Higher probability for lower-confidence tokens, genuine stochastic draws per token!
+                            low_conf_weight = np.clip(1.0 - conf_arr[b, unm_idx], 0.05, 1.0)
+                            probs_rm = np.clip(sigma_t * (0.5 + low_conf_weight), 0.0, 0.95)
+                            chosen = unm_idx[rngs[b].random(unm_idx.size) < probs_rm]
+                            cur_masked = int(mask_bool[b].sum().item())
+                            max_allowed = max(0, gen_len - cur_masked - 1)
+                            if chosen.size > max_allowed:
+                                chosen = chosen[:max_allowed]
+                            if chosen.size == 0:
                                 continue
-                            order_rm = np.argsort(conf_arr[b, unm_idx])[:n_rm]
-                            for idx_rm in unm_idx[order_rm]:
+                            for idx_rm in chosen:
                                 seqs[b, p_len + int(idx_rm)] = self.mask_token_id
                                 mask_bool[b, int(idx_rm)] = True
                                 conf_arr[b, int(idx_rm)] = 0.0
+                            realized_remask_count[b] += int(chosen.size)
 
                     logits = self._forward_logits(seqs)[:, p_len : p_len + gen_len]
                     if not bool(torch.isfinite(logits).all().item()):
@@ -538,21 +747,16 @@ class MaskedDiffusionBackend:
                         logits[:, :, self.mask_token_id] = -float("inf")
                     probs = torch.softmax(logits, dim=-1)
                     pred_conf, pred_ids = probs.max(dim=-1)
-                    scores = pred_conf.clone()
-                    if order_temp > 0.0:
-                        g_rows = []
-                        for rng in rngs:
-                            u = np.clip(rng.random(gen_len), 1e-6, 1.0 - 1e-6)
-                            g_rows.append(float(order_temp) * (-np.log(-np.log(u))))
-                        scores = scores + torch.tensor(np.stack(g_rows, axis=0), dtype=scores.dtype, device=self.device)
-                    scores = scores.masked_fill(~mask_bool, -1e9)
                     rem_steps = s_eff - s
                     for b in range(bsz):
                         rem = int(mask_bool[b].sum().item())
                         if rem <= 0:
                             continue
+                        scores_b = self._apply_ose_priority(
+                            pred_conf[b].clone(), mask_bool[b], order_temp=float(order_temp), rng=rngs[b], ose_mode="rank"
+                        )
                         k_take = rem if rem_steps <= 1 else max(1, (rem + rem_steps - 1) // rem_steps)
-                        sel = torch.topk(scores[b], k=min(k_take, rem)).indices
+                        sel = torch.topk(scores_b, k=min(k_take, rem)).indices
                         for idx_t in sel:
                             idx = int(idx_t.item())
                             seqs[b, p_len + idx] = pred_ids[b, idx]
@@ -572,6 +776,7 @@ class MaskedDiffusionBackend:
                 "nfe": nfe,
                 "latency_ms": lat_each,
                 "has_nan": has_nan[b],
+                "realized_remask_count": int(realized_remask_count[b]),
             })
         return results
 
@@ -604,8 +809,9 @@ class MaskedDiffusionBackend:
         seeds: Sequence[int],
         gamma: float = 1.5,
         order_temp: float = 0.10,
+        force_max_steps: bool = False,
     ) -> list[dict[str, Any]]:
-        """EB-Sampler-style entropy-bounded parallel commit guaranteeing nfe <= steps."""
+        """EB-Sampler (arXiv:2505.24857 Eq. 2): commit prefix while sum(H) - max(H) <= gamma."""
         torch = self._torch
         bsz = len(seeds)
         if bsz == 0:
@@ -621,54 +827,69 @@ class MaskedDiffusionBackend:
         conf_arr = np.zeros((bsz, gen_len), dtype=np.float32)
         has_nan = [False] * bsz
         per_b_nfe = [0] * bsz
+        hit_step_cap = [False] * bsz
 
         with CUDATimer() as timer:
             with torch.inference_mode():
                 for s in range(s_eff):
-                    if not bool(mask_bool.any().item()):
+                    active_b = [b for b in range(bsz) if bool(mask_bool[b].any().item())]
+                    if not active_b:
                         break
-                    logits = self._forward_logits(seqs)[:, p_len : p_len + gen_len]
-                    if not bool(torch.isfinite(logits).all().item()):
-                        for b in range(bsz):
-                            if not bool(torch.isfinite(logits[b]).all().item()):
-                                has_nan[b] = True
-                        logits = torch.nan_to_num(logits, nan=0.0, posinf=20.0, neginf=-20.0)
-                    logits = logits.float().clone()
-                    if 0 <= self.mask_token_id < logits.shape[-1]:
-                        logits[:, :, self.mask_token_id] = -float("inf")
-                    probs = torch.softmax(logits, dim=-1)
-                    pred_conf, pred_ids = probs.max(dim=-1)
-                    ent = -(probs * torch.log(probs.clamp_min(1e-12))).sum(dim=-1)
-                    scores = pred_conf.clone()
-                    if order_temp > 0.0:
-                        g_rows = []
-                        for rng in rngs:
-                            u = np.clip(rng.random(gen_len), 1e-6, 1.0 - 1e-6)
-                            g_rows.append(float(order_temp) * (-np.log(-np.log(u))))
-                        scores = scores + torch.tensor(np.stack(g_rows, axis=0), dtype=scores.dtype, device=self.device)
-                    scores = scores.masked_fill(~mask_bool, -1e9)
+                    # Fix M18: only forward active unfinished rows!
+                    if len(active_b) == bsz:
+                        logits_all = self._forward_logits(seqs)[:, p_len : p_len + gen_len]
+                    else:
+                        sub_idx = torch.tensor(active_b, dtype=torch.long, device=self.device)
+                        logits_all = self._forward_logits(seqs.index_select(0, sub_idx))[:, p_len : p_len + gen_len]
                     rem_steps = s_eff - s
-                    for b in range(bsz):
+                    for loc_i, b in enumerate(active_b):
+                        logits = logits_all[loc_i]
+                        if not bool(torch.isfinite(logits).all().item()):
+                            has_nan[b] = True
+                            logits = torch.nan_to_num(logits, nan=0.0, posinf=20.0, neginf=-20.0)
+                        logits = logits.float().clone()
+                        if 0 <= self.mask_token_id < logits.shape[-1]:
+                            logits[:, self.mask_token_id] = -float("inf")
+                        probs = torch.softmax(logits, dim=-1)
+                        pred_conf, pred_ids = probs.max(dim=-1)
+                        ent = -(probs * torch.log(probs.clamp_min(1e-12))).sum(dim=-1)
                         rem = int(mask_bool[b].sum().item())
                         if rem <= 0:
                             continue
                         per_b_nfe[b] += 1
-                        min_take = rem if rem_steps <= 1 else max(1, (rem + rem_steps - 1) // rem_steps)
-                        sorted_idx = torch.argsort(scores[b], descending=True)[:rem]
-                        ent_vals = ent[b, sorted_idx].cpu().numpy()
-                        cum = 0.0
-                        k_eb = 0
-                        for ev in ent_vals:
-                            if k_eb >= min_take and cum + float(ev) > float(gamma):
+                        scores_b = self._apply_ose_priority(
+                            pred_conf.clone(), mask_bool[b], order_temp=float(order_temp), rng=rngs[b], ose_mode="rank"
+                        )
+                        sorted_idx = torch.argsort(scores_b, descending=True, stable=True)[:rem]
+                        ent_vals = ent[sorted_idx].cpu().numpy()
+                        k_eb = 1
+                        sum_h = float(ent_vals[0])
+                        max_h = float(ent_vals[0])
+                        for ev_raw in ent_vals[1:]:
+                            ev = float(ev_raw)
+                            cand_sum = sum_h + ev
+                            cand_max = max(max_h, ev)
+                            if (cand_sum - cand_max) <= float(gamma):
+                                sum_h = cand_sum
+                                max_h = cand_max
+                                k_eb += 1
+                            else:
                                 break
-                            cum += float(ev)
-                            k_eb += 1
-                        k_take = min(rem, max(min_take, k_eb))
+                        if rem_steps <= 1 and rem > k_eb:
+                            k_take = rem
+                            hit_step_cap[b] = True
+                        elif force_max_steps:
+                            min_take = max(1, (rem + rem_steps - 1) // rem_steps)
+                            if min_take > k_eb:
+                                hit_step_cap[b] = True
+                            k_take = min(rem, max(min_take, k_eb))
+                        else:
+                            k_take = min(rem, k_eb)
                         for idx_t in sorted_idx[:k_take]:
                             idx = int(idx_t.item())
-                            seqs[b, p_len + idx] = pred_ids[b, idx]
+                            seqs[b, p_len + idx] = pred_ids[idx]
                             mask_bool[b, idx] = False
-                            conf_arr[b, idx] = float(pred_conf[b, idx].item())
+                            conf_arr[b, idx] = float(pred_conf[idx].item())
 
         lat_each = float(timer.elapsed_ms) / float(bsz)
         results: list[dict[str, Any]] = []
@@ -682,6 +903,7 @@ class MaskedDiffusionBackend:
                 "nfe": per_b_nfe[b],
                 "latency_ms": lat_each,
                 "has_nan": has_nan[b],
+                "hit_step_cap": bool(hit_step_cap[b]),
             })
         return results
 
@@ -694,6 +916,7 @@ class MaskedDiffusionBackend:
         gamma: float = 1.5,
         order_temp: float = 0.10,
         batch_size: int = 4,
+        force_max_steps: bool = False,
     ) -> list[dict[str, Any]]:
         prompt_ids = self.encode_prompt(prompt)
         sds = [int(s) for s in seeds]
@@ -703,6 +926,7 @@ class MaskedDiffusionBackend:
             out.extend(self._eb_sampler_loop_batch(
                 prompt_ids, gen_len=gen_len, steps=steps,
                 seeds=sds[start : start + chunk], gamma=gamma, order_temp=order_temp,
+                force_max_steps=force_max_steps,
             ))
         return out
 
@@ -751,13 +975,19 @@ class MockDiffusionBackend:
         seed: int = 0,
         order_bias: Sequence[float] | None = None,
         score_mode: str = "confidence",
+        ose_mode: str = "rank",
+        token_temp: float = 0.0,
+        top_p: float = 1.0,
+        capture_trajectory: bool = False,
     ) -> dict[str, Any]:
         mode_off = 0 if score_mode == "confidence" else (hash(score_mode) & 0xFF)
+        ose_off = 0 if ose_mode == "rank" else 17
+        tt_off = int(round(float(token_temp) * 1000)) * 13 + int(round(float(top_p) * 100)) * 7
         bias_off = 0 if order_bias is None else int(round(sum(abs(float(x)) for x in order_bias) * 100))
-        rng = np.random.default_rng(self.seed + seed * 37 + int(order_temp * 100) + len(prompt) + mode_off + bias_off)
+        rng = np.random.default_rng(self.seed + seed * 37 + int(order_temp * 100) + len(prompt) + mode_off + ose_off + tt_off + bias_off)
         toks = [int(rng.integers(10, 14)) for _ in range(gen_len)]
         confs = rng.uniform(0.3, 0.99, size=gen_len).tolist()
-        return {
+        out: dict[str, Any] = {
             "prompt_ids": self.encode_prompt(prompt),
             "token_ids": toks,
             "text": self.decode(toks),
@@ -766,6 +996,20 @@ class MockDiffusionBackend:
             "latency_ms": float(steps * 1.5),
             "has_nan": False,
         }
+        if capture_trajectory:
+            h_raw = rng.normal(size=(gen_len, 16)).astype(np.float32)
+            h_norm = h_raw / np.maximum(np.linalg.norm(h_raw, axis=-1, keepdims=True), 1e-8)
+            out["trajectory"] = {
+                "conf": np.asarray(confs, dtype=np.float32),
+                "margin": rng.uniform(0.05, 0.95, size=gen_len).astype(np.float32),
+                "entropy": rng.uniform(0.01, 0.8, size=gen_len).astype(np.float32),
+                "rev_time": np.linspace(0.0, 1.0, gen_len, dtype=np.float32),
+                "flip_cnt": rng.uniform(0.0, 0.5, size=gen_len).astype(np.float32),
+                "hid_drift": rng.uniform(0.0, 0.5, size=gen_len).astype(np.float32),
+                "hid_curv": rng.uniform(0.0, 0.5, size=gen_len).astype(np.float32),
+                "final_hidden": h_norm.astype(np.float16),
+            }
+        return out
 
     def generate_batch_same_prompt(
         self,
@@ -777,19 +1021,25 @@ class MockDiffusionBackend:
         order_biases: Sequence[Sequence[float] | None] | None = None,
         score_modes: Sequence[str] | None = None,
         batch_size: int = 8,
+        ose_mode: str = "rank",
+        token_temps: Sequence[float] | None = None,
+        top_ps: Sequence[float] | None = None,
     ) -> list[dict[str, Any]]:
         n = next(
-            (len(seq) for seq in (seeds, order_temps, order_biases, score_modes) if seq is not None),
+            (len(seq) for seq in (seeds, order_temps, order_biases, score_modes, token_temps) if seq is not None),
             0,
         )
         ots = list(order_temps) if order_temps is not None else [0.0] * n
         sds = list(seeds) if seeds is not None else list(range(n))
         biases = list(order_biases) if order_biases is not None else [None] * n
         modes = list(score_modes) if score_modes is not None else ["confidence"] * n
+        tts = list(token_temps) if token_temps is not None else [0.0] * n
+        tps = list(top_ps) if top_ps is not None else [1.0] * n
         return [
             self.generate_with_order(
                 prompt, gen_len=gen_len, steps=steps, order_temp=ots[i], seed=sds[i],
                 order_bias=biases[i], score_mode=modes[i],
+                ose_mode=ose_mode, token_temp=tts[i], top_p=tps[i],
             )
             for i in range(n)
         ]
@@ -804,8 +1054,13 @@ class MockDiffusionBackend:
         seed: int = 0,
         order_bias: Sequence[float] | None = None,
         score_mode: str = "confidence",
+        ose_mode: str = "rank",
+        token_temp: float = 0.0,
+        top_p: float = 1.0,
     ) -> dict[str, Any]:
-        rng = np.random.default_rng(self.seed + seed * 101 + repair_steps)
+        rng = np.random.default_rng(
+            self.seed + seed * 101 + repair_steps + int(round(token_temp * 1000)) + (0 if ose_mode == "rank" else 19)
+        )
         out = [int(t) for t in canvas_ids]
         confs = [1.0] * len(out)
         n_masked = 0
@@ -834,16 +1089,22 @@ class MockDiffusionBackend:
         order_biases: Sequence[Sequence[float] | None] | None = None,
         score_modes: Sequence[str] | None = None,
         batch_size: int = 8,
+        ose_mode: str = "rank",
+        token_temps: Sequence[float] | None = None,
+        top_ps: Sequence[float] | None = None,
     ) -> list[dict[str, Any]]:
         n = len(canvases_ids)
         ots = list(order_temps) if order_temps is not None else [0.0] * n
         sds = list(seeds) if seeds is not None else list(range(n))
         biases = list(order_biases) if order_biases is not None else [None] * n
         modes = list(score_modes) if score_modes is not None else ["confidence"] * n
+        tts = list(token_temps) if token_temps is not None else [0.0] * n
+        tps = list(top_ps) if top_ps is not None else [1.0] * n
         return [
             self.repair_masked_sequence(
                 prompt_ids, list(canvases_ids[i]), mask_bools[i], repair_steps=repair_steps,
                 order_temp=ots[i], seed=sds[i], order_bias=biases[i], score_mode=modes[i],
+                ose_mode=ose_mode, token_temp=tts[i], top_p=tps[i],
             )
             for i in range(n)
         ]
@@ -858,11 +1119,14 @@ class MockDiffusionBackend:
         order_temp: float = 0.10,
         batch_size: int = 4,
     ) -> list[dict[str, Any]]:
-        _ = (remask_frac, batch_size)
-        return [
-            self.generate_with_order(prompt, gen_len=gen_len, steps=steps, order_temp=order_temp, seed=int(sd) + 50000, score_mode="remdm")
-            for sd in seeds
-        ]
+        _ = batch_size
+        out = []
+        n_rm_est = max(1, int(round(float(remask_frac) * max(1, gen_len // 2)))) if (remask_frac > 0.0 and steps >= 3) else 0
+        for sd in seeds:
+            r = self.generate_with_order(prompt, gen_len=gen_len, steps=steps, order_temp=order_temp, seed=int(sd) + 50000, score_mode="remdm")
+            r["realized_remask_count"] = n_rm_est
+            out.append(r)
+        return out
 
     def generate_eb_sampler_batch(
         self,
@@ -873,12 +1137,14 @@ class MockDiffusionBackend:
         gamma: float = 1.5,
         order_temp: float = 0.10,
         batch_size: int = 4,
+        force_max_steps: bool = False,
     ) -> list[dict[str, Any]]:
-        _ = (gamma, batch_size)
+        _ = (gamma, batch_size, force_max_steps)
         out = []
         for sd in seeds:
             r = self.generate_with_order(prompt, gen_len=gen_len, steps=steps, order_temp=order_temp, seed=int(sd) + 60000, score_mode="eb_sampler")
             r["nfe"] = max(1, min(steps, max(1, int(steps) - 1)))
+            r["hit_step_cap"] = False
             out.append(r)
         return out
 

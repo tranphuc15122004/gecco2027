@@ -208,8 +208,80 @@ def _candidate_countdown_exprs(text: str) -> list[str]:
     return cands
 
 
+def extract_math_answer(text: str) -> str | None:
+    """Extract content of the last balanced \\boxed{...} expression (returns None if missing/unclosed)."""
+    idx = text.rfind("\\boxed{")
+    if idx < 0:
+        return None
+    start = idx + len("\\boxed{")
+    depth = 0
+    for j in range(start, len(text)):
+        ch = text[j]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            if depth == 0:
+                ans = text[start:j].strip()
+                return ans if ans else None
+            depth -= 1
+    return None
+
+
+def normalize_math_answer(ans: str | None) -> str:
+    """Normalize LaTeX math answer strings for canonical voting and equivalence checks."""
+    if not ans:
+        return "__INVALID__"
+    s = str(ans).strip()
+    s = s.replace("\\left", "").replace("\\right", "").replace("\\!", "").replace("\\,", "")
+    s = s.replace("\\$", "").replace("$", "").replace("\\%", "").replace("%", "")
+    s = s.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac")
+    s = s.replace("\\cdot", "*").replace("\\times", "*")
+    s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\mathrm\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\s+", "", s)
+    return s.rstrip(".") if s else "__INVALID__"
+
+
+def _math_to_float(s: str) -> float | None:
+    import fractions
+
+    t = s.strip()
+    m = re.fullmatch(r"(-?)\\frac\{(-?\d+)\}\{(-?\d+)\}", t)
+    if m:
+        sign = -1.0 if m.group(1) == "-" else 1.0
+        den = int(m.group(3))
+        return None if den == 0 else sign * float(m.group(2)) / float(den)
+    try:
+        return float(fractions.Fraction(t))
+    except Exception:
+        pass
+    try:
+        val = float(t.replace(",", ""))
+        return val if np.isfinite(val) else None
+    except Exception:
+        return None
+
+
+def verify_math(gold: str, text: str) -> bool:
+    """Verify MATH/MATH-500 response via balanced \\boxed{...} extraction + exact/numeric equivalence."""
+    pred_raw = extract_math_answer(text)
+    if pred_raw is None:
+        return False
+    p_norm = normalize_math_answer(pred_raw)
+    g_norm = normalize_math_answer(gold)
+    if p_norm == "__INVALID__" or g_norm == "__INVALID__":
+        return False
+    if p_norm == g_norm:
+        return True
+    pv = _math_to_float(p_norm)
+    gv = _math_to_float(g_norm)
+    if pv is not None and gv is not None:
+        return abs(pv - gv) <= 1e-4 * max(1.0, abs(gv))
+    return False
+
+
 def verify_countdown(numbers: list[int], target: int, text: str) -> bool:
-    """Strictly verify a Countdown expression using Python's ast module (zero eval)."""
+    """Strictly verify the primary Countdown expression using Python's ast module (zero eval, aligned with voting!)."""
     expected = Counter(int(n) for n in numbers)
     for expr in _candidate_countdown_exprs(text):
         if not expr or len(expr) > 120:
@@ -220,8 +292,7 @@ def verify_countdown(numbers: list[int], target: int, text: str) -> bool:
             val = _safe_eval_ast(tree, used)
         except Exception:
             continue
-        if Counter(used) == expected and abs(val - float(target)) < 1e-6:
-            return True
+        return Counter(used) == expected and abs(val - float(target)) < 1e-6
     return False
 
 
@@ -422,6 +493,9 @@ def extract_canonical_answer(task: TaskInstance, text: str) -> str:
         except Exception:
             return pred.strip() or "__INVALID__"
 
+    if task.task_type == "math":
+        return normalize_math_answer(extract_math_answer(text))
+
     raise ValueError(f"Unknown task_type: {task.task_type!r}")
 
 
@@ -511,4 +585,95 @@ def verify_task_output(task: TaskInstance, text: str) -> bool:
         return verify_countdown(task.answer_meta["numbers"], task.answer_meta["target"], text)
     if task.task_type == "gsm8k":
         return verify_gsm8k(task.answer_meta["gold"], text)
+    if task.task_type == "math":
+        return verify_math(task.answer_meta["gold"], text)
     raise ValueError(f"Unknown task_type: {task.task_type!r}")
+
+
+def generate_countdown_4(
+    n: int = 100,
+    seed: int = 0,
+    excluded_canon: set[tuple[tuple[int, ...], int]] | None = None,
+) -> list[TaskInstance]:
+    """Generate canonically deduplicated 4-number Countdown tasks."""
+    rng = np.random.default_rng(seed)
+    ops = [("+", operator.add), ("-", operator.sub), ("*", operator.mul)]
+    seen = set(excluded_canon) if excluded_canon is not None else set()
+    tasks: list[TaskInstance] = []
+    attempts = 0
+    while len(tasks) < n and attempts < n * 100:
+        attempts += 1
+        nums = [int(x) for x in rng.integers(1, 13, size=4)]
+        perm = rng.permutation(nums).tolist()
+        op_choices = [ops[int(rng.integers(0, len(ops)))] for _ in range(3)]
+        try:
+            v1 = op_choices[0][1](perm[0], perm[1])
+            v2 = op_choices[1][1](v1, perm[2])
+            target = int(op_choices[2][1](v2, perm[3]))
+        except Exception:
+            continue
+        if not (10 <= target <= 99):
+            continue
+        key = (tuple(sorted(nums)), target)
+        if key in seen:
+            continue
+        expr = f"(({perm[0]} {op_choices[0][0]} {perm[1]}) {op_choices[1][0]} {perm[2]}) {op_choices[2][0]} {perm[3]}"
+        if not verify_countdown(nums, target, expr):
+            continue
+        seen.add(key)
+        prompt = (
+            f"Use each of the numbers {nums} exactly once with +, -, *, / and parentheses to make {target}.\n"
+            "Output ONLY the arithmetic expression (e.g., (2 + 3) * 4).\nExpression: "
+        )
+        tasks.append(
+            TaskInstance(
+                task_id=f"countdown4_{len(tasks):04d}",
+                task_type="countdown",
+                prompt=prompt,
+                answer_meta={"numbers": nums, "target": target, "example_solution": expr, "canon_key": f"{list(key[0])}:{key[1]}"},
+            )
+        )
+    if len(tasks) < n:
+        raise RuntimeError(f"Only generated {len(tasks)}/{n} unique Countdown-4 tasks")
+    return tasks
+
+
+def load_alibi_split(
+    domain: str,
+    split_name: str,
+    splits_dir: str | Path | None = None,
+    n_limit: int | None = None,
+) -> list[TaskInstance]:
+    """Load strictly disjoint Alibi-GP split JSON (NEVER silently falls back to test)."""
+    d = domain.strip().lower()
+    st = split_name.strip().lower()
+    if st not in ("train", "dev", "mechanism", "confirmation"):
+        raise ValueError(f"Invalid Alibi-GP split_name: {split_name!r}")
+    if splits_dir is not None:
+        base = Path(splits_dir)
+        fpath = base / f"{d}.json"
+    else:
+        repo_root = Path(__file__).resolve().parents[3]
+        cache_path = repo_root / "data_cache" / "alibi_gp_splits" / f"{d}.json"
+        bundled_path = repo_root / "src" / "alibi_gp" / "data" / "splits" / f"{d}.json"
+        fpath = cache_path if cache_path.exists() else bundled_path
+    if not fpath.exists():
+        raise ValueError(
+            f"Missing frozen disjoint Alibi-GP split file {fpath}. "
+            "Refusing to fall back to split='test'. Run `python -m alibi_gp.build_splits` first."
+        )
+    data = json.loads(fpath.read_text(encoding="utf-8"))
+    if st not in data:
+        raise ValueError(f"Split {st!r} missing from {fpath}")
+    rows = data[st]
+    if n_limit is not None:
+        rows = rows[: int(n_limit)]
+    return [
+        TaskInstance(
+            task_id=str(r["task_id"]),
+            task_type=str(r["task_type"]),
+            prompt=str(r["prompt"]),
+            answer_meta=dict(r["answer_meta"]),
+        )
+        for r in rows
+    ]

@@ -34,3 +34,9 @@ dist/
 output/cache_*/
 output/paper_d2/pdf_previews/
 b200_*_results.tar.gz
+
+# Isolated venvs, third-party repos & local data caches
+.venvs/
+third_party/
+data_cache/
+*.zip
