@@ -43,7 +43,6 @@ Warning--page numbers missing in both pages and numpages fields in misaki2026unm
 Warning--empty publisher in nie2025llada
 Warning--empty address in nie2025llada
 Warning--page numbers missing in both pages and numpages fields in nie2025llada
-Warning--can't use both volume and number fields in qian2015pareto
 Warning--empty publisher in qian2015pareto
 Warning--empty address in qian2015pareto
 Warning--page numbers missing in both pages and numpages fields in qian2015pareto
@@ -71,19 +70,19 @@ Warning--page numbers missing in both pages and numpages fields in zhu2026llada1
 You've used 37 entries,
             6335 wiz_defined-function locations,
             1740 strings with 27451 characters,
-and the built_in function-call counts, 43509 in all, are:
-= -- 4699
+and the built_in function-call counts, 43503 in all, are:
+= -- 4698
 > -- 2133
 < -- 0
 + -- 749
 - -- 736
-* -- 3765
+* -- 3762
 := -- 4574
 add.period$ -- 159
 call.type$ -- 37
 change.case$ -- 405
 chr.to.int$ -- 37
-cite$ -- 93
+cite$ -- 92
 duplicate$ -- 3591
 empty$ -- 2589
 format.name$ -- 880
@@ -93,20 +92,20 @@ int.to.str$ -- 1
 missing$ -- 119
 newline$ -- 383
 num.names$ -- 259
-pop$ -- 1658
+pop$ -- 1660
 preamble$ -- 1
 purify$ -- 672
 quote$ -- 0
 skip$ -- 1265
 stack$ -- 0
-substring$ -- 2503
-swap$ -- 227
+substring$ -- 2502
+swap$ -- 226
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 1012
-warning$ -- 56
+warning$ -- 55
 while$ -- 160
 width$ -- 0
 write$ -- 753
-(There were 56 warnings)
+(There were 55 warnings)

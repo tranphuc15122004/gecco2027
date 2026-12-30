@@ -70,62 +70,70 @@
 \citation{hashemzadeh2027ose}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Empirical and Mechanistic Analysis}{3}{section.3}\protected@file@percent }
 \newlabel{sec:analysis}{{3}{3}{Empirical and Mechanistic Analysis}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Policy Sensitivity and Cross-Architecture Shifts}{3}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Wrong-Answer Collisions, Ties, and Invalid Abstentions}{3}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Negative Result: Token-Level Crossover (\textsc  {MaskCross})}{3}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Policy Sensitivity, \textsc  {OSE}{} Temp Inversion, and Collisions}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Negative Result: Token-Level Crossover (\textsc  {MaskCross})}{3}{subsection.3.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}Method: \textsc  {MO-EvoTeam}{}}{3}{section.4}\protected@file@percent }
 \newlabel{sec:method}{{4}{3}{Method: \MO {}}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Stage 1: GPU-Once Factorized Policy Bank}{3}{subsection.4.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Stage 2: Anti-Overfit Multi-Objective Evolution}{3}{subsection.4.2}\protected@file@percent }
+\newlabel{eq:softpass}{{2}{3}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Positioning of \textsc  {MO-EvoTeam} relative to the closest dLLM decoding, test-time scaling, and correlated sampling methods.}}{4}{table.caption.6}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{tab:related_work}{{1}{4}{Positioning of \textsc {MO-EvoTeam} relative to the closest dLLM decoding, test-time scaling, and correlated sampling methods}{table.caption.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces (a) Accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three reasoning domains (sorted by mean accuracy). Red border highlights \texttt  {center\_out$\cdot $margin$\cdot $t0}, which achieves $0.78$ on LLaDA $4{\times }4$ Sudoku yet collapses to $0.00$ on Dream. (b) Pairwise conditional wrong-answer collision probability $P(\hat  {y}_a{=}\hat  {y}_b \mid \text  {both wrong \& valid})$ on LLaDA (range $0.018$--$0.833$, mean $0.220$), exposing strongly correlated error blocs that undermine naive plurality voting.}}{4}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:landscape}{{1}{4}{(a) Accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three reasoning domains (sorted by mean accuracy). Red border highlights \texttt {center\_out$\cdot $margin$\cdot $t0}, which achieves $0.78$ on LLaDA $4{\times }4$ Sudoku yet collapses to $0.00$ on Dream. (b) Pairwise conditional wrong-answer collision probability $P(\hat {y}_a{=}\hat {y}_b \mid \text {both wrong \& valid})$ on LLaDA (range $0.018$--$0.833$, mean $0.220$), exposing strongly correlated error blocs that undermine naive plurality voting}{figure.caption.7}{}}
-\newlabel{eq:softpass}{{2}{4}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces (a) Unquantized FP16 accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three domains (sorted by mean accuracy). Red border highlights \texttt  {center\_out}$\cdot $\texttt  {margin}$\cdot $\texttt  {t0}, scoring $0.80$ on LLaDA $4{\times }4$ Sudoku yet $0.00$ on Dream. (b) Conditional wrong-answer collision probability $P(\hat  {y}_a{=}\hat  {y}_b \mid \text  {both wrong \& valid})$ on LLaDA FP16 (range $0.030$--$0.803$, mean $0.232$).}}{4}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:landscape}{{1}{4}{(a) Unquantized FP16 accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three domains (sorted by mean accuracy). Red border highlights \texttt {center\_out}$\cdot $\texttt {margin}$\cdot $\texttt {t0}, scoring $0.80$ on LLaDA $4{\times }4$ Sudoku yet $0.00$ on Dream. (b) Conditional wrong-answer collision probability $P(\hat {y}_a{=}\hat {y}_b \mid \text {both wrong \& valid})$ on LLaDA FP16 (range $0.030$--$0.803$, mean $0.232$)}{figure.caption.7}{}}
+\newlabel{eq:smoothvote}{{3}{4}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.3}{}}
 \citation{deb2002nsgaii}
 \citation{nadeau2003inference}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Policy spread and factorial main effects on $M{=}24$ (4-bit NF4, $N{=}50$/domain; \texttt  {O24}/\texttt  {O12}: oracle over bank vs.\ $12$ i.i.d.\ \textsc  {OSE}{} draws).}}{5}{table.caption.8}\protected@file@percent }
-\newlabel{tab:main_effects}{{2}{5}{Policy spread and factorial main effects on $M{=}24$ (4-bit NF4, $N{=}50$/domain; \texttt {O24}/\texttt {O12}: oracle over bank vs.\ $12$ i.i.d.\ \OSE {} draws)}{table.caption.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Controlled ablation on wrong-parent pairs ($4{\times }4$ Sudoku $+$ Countdown-3): token-level \textsc  {MaskCross} rescue rate vs.\ matched-NFE baselines.}}{5}{table.caption.9}\protected@file@percent }
-\newlabel{tab:maskcross}{{3}{5}{Controlled ablation on wrong-parent pairs ($4{\times }4$ Sudoku $+$ Countdown-3): token-level \textsc {MaskCross} rescue rate vs.\ matched-NFE baselines}{table.caption.9}{}}
-\newlabel{eq:smoothvote}{{3}{5}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.3}{}}
+\citation{wang2025remdm}
+\citation{benhamu2025ebsampler}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces FP16 policy spread and factorial main effects ($N{=}50$/domain; \texttt  {O24}/\texttt  {O48}/\texttt  {O12}: oracle over $M{=}24$, $M{=}48$, and $12$ \textsc  {OSE}{} draws).}}{5}{table.caption.8}\protected@file@percent }
+\newlabel{tab:main_effects}{{2}{5}{FP16 policy spread and factorial main effects ($N{=}50$/domain; \texttt {O24}/\texttt {O48}/\texttt {O12}: oracle over $M{=}24$, $M{=}48$, and $12$ \OSE {} draws)}{table.caption.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Controlled 4-bit NF4 ablation on wrong-parent pairs ($4{\times }4$ Sudoku $+$ Countdown-3): \textsc  {MaskCross} rescue rate vs.\ matched-NFE baselines.}}{5}{table.caption.9}\protected@file@percent }
+\newlabel{tab:maskcross}{{3}{5}{Controlled 4-bit NF4 ablation on wrong-parent pairs ($4{\times }4$ Sudoku $+$ Countdown-3): \textsc {MaskCross} rescue rate vs.\ matched-NFE baselines}{table.caption.9}{}}
 \newlabel{eq:sqd}{{5}{5}{Stage 2: Anti-Overfit Multi-Objective Evolution}{equation.5}{}}
-\newlabel{prop:softpass}{{1}{5}{Normalized $\widetilde {\mathrm {SoftPass}}@K$ Properties}{proposition.1}{}}
+\newlabel{prop:softpass}{{1}{5}{Normalized $\widetilde {\mathrm {SoftPass}}@K$}{proposition.1}{}}
 \newlabel{thm:plurality}{{1}{5}{Wrong-Answer Collision Bound on Plurality Failure}{theorem.1}{}}
 \newlabel{eq:collision_bound}{{6}{5}{Wrong-Answer Collision Bound on Plurality Failure}{equation.6}{}}
-\@writefile{toc}{\contentsline {paragraph}{Operators and Leak-Free Selection.}{5}{section*.10}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces \textsc  {MO-EvoTeam}{}: Decoupled Policy-Team Evolution}}{5}{algorithm.1}\protected@file@percent }
+\newlabel{alg:mo_evoteam}{{1}{5}{\MO {}: Decoupled Policy-Team Evolution}{algorithm.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup and Results}{5}{section.5}\protected@file@percent }
 \newlabel{sec:experiments}{{5}{5}{Experimental Setup and Results}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Protocol, Baselines, and Statistical Rigor}{5}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Baselines.}{5}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Protocol, Metrics, and Baselines}{5}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}In-Model FP16 Results: $M{=}24$, $M{=}48$, and $K{=}8$}{5}{subsection.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Non-overlapping 5-fold out-of-fold $(\mathrm  {Pass}@4, \mathrm  {Vote}@4)$ trade-off on unquantized FP16 ($M{=}48$, $N{=}150$ unique/model) vs.\ the i.i.d.\ \textsc  {OSE}{} scaling curve ($K\in \{2,4,8,12\}$) and matched-NFE \textsc  {OSE}{}-Tuned, \textsc  {ReMDM}-$K4$, and \textsc  {EB-Sampler}-$K4$.}}{6}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:pareto}{{2}{6}{Non-overlapping 5-fold out-of-fold $(\mathrm {Pass}@4, \mathrm {Vote}@4)$ trade-off on unquantized FP16 ($M{=}48$, $N{=}150$ unique/model) vs.\ the i.i.d.\ \OSE {} scaling curve ($K\in \{2,4,8,12\}$) and matched-NFE \OSE {}-Tuned, \textsc {ReMDM}-$K4$, and \textsc {EB-Sampler}-$K4$}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Untouched Confirmatory Set, Transfer, and Precision Audit}{6}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Amortized NFE Break-Even.}{6}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion and Limitations}{6}{section.6}\protected@file@percent }
+\newlabel{sec:limitations}{{6}{6}{Discussion and Limitations}{section.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Primary non-overlapping stratified 5-fold CV results on \textbf  {unquantized FP16} ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model). $\mathrm  {HV}_3$ evaluates exactly $3$ train-selected points per multi-point method.}}{7}{table.caption.11}\protected@file@percent }
+\newlabel{tab:main_m24}{{4}{7}{Primary non-overlapping stratified 5-fold CV results on \textbf {unquantized FP16} ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model). $\mathrm {HV}_3$ evaluates exactly $3$ train-selected points per multi-point method}{table.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces (a) Anytime train 2D hypervolume vs.\ unique candidate evaluations on non-enumerable $M{=}48$ (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc  {Random-Pareto} on both FP16 backbones. (b) Cardinality-matched fair 3-point test $\mathrm  {HV}_3$ under non-overlapping 5-fold CV ($M{=}48$).}}{7}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:convergence}{{3}{7}{(a) Anytime train 2D hypervolume vs.\ unique candidate evaluations on non-enumerable $M{=}48$ (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc {Random-Pareto} on both FP16 backbones. (b) Cardinality-matched fair 3-point test $\mathrm {HV}_3$ under non-overlapping 5-fold CV ($M{=}48$)}{figure.caption.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Summary of \textbf  {non-enumerable $M{=}48$ FP16} scaling ($K{=}4$, $K{=}8$) and complete \textbf  {6-pair Leave-One-Domain-Out (LODO)} transfer ($\mathrm  {Pass}/\mathrm  {Vote}$).}}{7}{table.caption.13}\protected@file@percent }
+\newlabel{tab:m48_and_lodo}{{5}{7}{Summary of \textbf {non-enumerable $M{=}48$ FP16} scaling ($K{=}4$, $K{=}8$) and complete \textbf {6-pair Leave-One-Domain-Out (LODO)} transfer ($\mathrm {Pass}/\mathrm {Vote}$)}{table.caption.13}{}}
 \bibstyle{ACM-Reference-Format}
 \bibdata{references}
 \bibcite{aman2026logicdiff}{{1}{2026}{{Aman}}{{}}}
 \bibcite{austin2021d3pm}{{2}{2021}{{Austin et~al\mbox  {.}}}{{}}}
 \bibcite{benhamu2025ebsampler}{{3}{2025}{{Ben-Hamu et~al\mbox  {.}}}{{}}}
 \bibcite{bie2025llada2}{{4}{2025}{{Bie et~al\mbox  {.}}}{{}}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Main 5-Fold Unique CV Results ($M{=}24$, $K{=}4$)}{6}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Zero-Shot Transfer, Non-Transductive Calibration, and Pending Extensions}{6}{subsection.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Amortized NFE Break-Even.}{6}{section*.16}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Active GPU Extensions in Progress.}{6}{section*.17}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion and Limitations}{6}{section.6}\protected@file@percent }
-\newlabel{sec:limitations}{{6}{6}{Discussion and Limitations}{section.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{6}{section.7}\protected@file@percent }
-\newlabel{sec:conclusion}{{7}{6}{Conclusion}{section.7}{}}
-\@writefile{toc}{\contentsline {section}{References}{6}{section*.19}\protected@file@percent }
 \bibcite{brown2024monkeys}{{5}{2024}{{Brown et~al\mbox  {.}}}{{}}}
 \bibcite{chandra2006divace}{{6}{2006}{{Chandra and Yao}}{{}}}
 \bibcite{deb2002nsgaii}{{7}{2002}{{Deb et~al\mbox  {.}}}{{}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces (a) Zero-shot cross-model transfer $\mathrm  {Vote}@4$ ($M{=}48$ FP16, exact 95\% Wilson CIs, $N{=}150$ unique target tasks). (b) Untouched confirmatory test set ($N{=}150$ disjoint unseen prompts/model, $M{=}48$ FP16) including \textsc  {OSE}{}-Tuned, \textsc  {ReMDM}-$K4$, and \textsc  {EB-Sampler}-$K4$.}}{8}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:transfer}{{4}{8}{(a) Zero-shot cross-model transfer $\mathrm {Vote}@4$ ($M{=}48$ FP16, exact 95\% Wilson CIs, $N{=}150$ unique target tasks). (b) Untouched confirmatory test set ($N{=}150$ disjoint unseen prompts/model, $M{=}48$ FP16) including \OSE {}-Tuned, \textsc {ReMDM}-$K4$, and \textsc {EB-Sampler}-$K4$}{figure.caption.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces (a) Untouched confirmatory FP16 set ($M{=}48$, $N{=}150$/model; exact McNemar $p_{\mathrm  {raw}}$ / $p_{\mathrm  {Holm}}$, $m{=}8$ family). (b) FP16 vs.\ 4-bit NF4 audit ($M{=}24$, $N{=}150$ shared tasks/model).}}{8}{table.caption.14}\protected@file@percent }
+\newlabel{tab:conf_and_prec}{{6}{8}{(a) Untouched confirmatory FP16 set ($M{=}48$, $N{=}150$/model; exact McNemar $p_{\mathrm {raw}}$ / $p_{\mathrm {Holm}}$, $m{=}8$ family). (b) FP16 vs.\ 4-bit NF4 audit ($M{=}24$, $N{=}150$ shared tasks/model)}{table.caption.14}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{8}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{7}{8}{Conclusion}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{References}{8}{section*.18}\protected@file@percent }
 \bibcite{fernando2024promptbreeder}{{8}{2024}{{Fernando et~al\mbox  {.}}}{{}}}
 \bibcite{guo2024evoprompt}{{9}{2024}{{Guo et~al\mbox  {.}}}{{}}}
 \bibcite{hashemzadeh2027ose}{{10}{2027}{{Hashemzadeh et~al\mbox  {.}}}{{}}}
 \bibcite{jazbec2026unmaskpolicy}{{11}{2026}{{Jazbec et~al\mbox  {.}}}{{}}}
 \bibcite{kasa2026fastdllmpp}{{12}{2026}{{Kasa et~al\mbox  {.}}}{{}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Non-overlapping 5-fold out-of-fold $(\mathrm  {Pass}@4, \mathrm  {Vote}@4)$ trade-off on $M{=}24$ ($N{=}150$ unique tasks/model) vs.\ the i.i.d.\ \textsc  {OSE}{} scaling curve ($K\in \{2,4,8,12\}$). \textsc  {MO-EvoTeam}{} matches \textsc  {Exact-PF} identically on both backbones and dominates \textsc  {OSE}{}-$K4$ decisively, exceeding \textsc  {OSE}{}-$K12$ on verifier-free $\mathrm  {Vote}@K$ ($\mathrm  {ECM}_{\mathrm  {Vote}}>3.0\times $).}}{7}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:pareto}{{2}{7}{Non-overlapping 5-fold out-of-fold $(\mathrm {Pass}@4, \mathrm {Vote}@4)$ trade-off on $M{=}24$ ($N{=}150$ unique tasks/model) vs.\ the i.i.d.\ \OSE {} scaling curve ($K\in \{2,4,8,12\}$). \MO {} matches \textsc {Exact-PF} identically on both backbones and dominates \OSE {}-$K4$ decisively, exceeding \OSE {}-$K12$ on verifier-free $\mathrm {Vote}@K$ ($\mathrm {ECM}_{\mathrm {Vote}}>3.0\times $)}{figure.caption.12}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Primary non-overlapping stratified 5-fold CV results ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model, 4-bit NF4). Exact Wilson 95\% CIs computed on unique out-of-fold tasks. $\mathrm  {HV}_3$ evaluates exactly $3$ train-selected points for every multi-point method.}}{7}{table.caption.13}\protected@file@percent }
-\newlabel{tab:main_m24}{{4}{7}{Primary non-overlapping stratified 5-fold CV results ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model, 4-bit NF4). Exact Wilson 95\% CIs computed on unique out-of-fold tasks. $\mathrm {HV}_3$ evaluates exactly $3$ train-selected points for every multi-point method}{table.caption.13}{}}
 \bibcite{kulesza2012dpp}{{13}{2012}{{Kulesza and Taskar}}{{}}}
 \bibcite{lehman2023elm}{{14}{2023}{{Lehman et~al\mbox  {.}}}{{}}}
 \bibcite{li2026quasimotto}{{15}{2026}{{Li et~al\mbox  {.}}}{{}}}
@@ -134,10 +142,6 @@
 \bibcite{miles2026stitching}{{18}{2026}{{Miles et~al\mbox  {.}}}{{}}}
 \bibcite{misaki2026unmaskfork}{{19}{2026}{{Misaki and Akiba}}{{}}}
 \bibcite{mouret2015mapelites}{{20}{2015}{{Mouret and Clune}}{{}}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces (a) Anytime train 2D hypervolume vs.\ unique candidate evaluations (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc  {Random-Pareto}. (b) Cardinality-matched fair 3-point test $\mathrm  {HV}_3$ under non-overlapping 5-fold CV.}}{8}{figure.caption.14}\protected@file@percent }
-\newlabel{fig:convergence}{{3}{8}{(a) Anytime train 2D hypervolume vs.\ unique candidate evaluations (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc {Random-Pareto}. (b) Cardinality-matched fair 3-point test $\mathrm {HV}_3$ under non-overlapping 5-fold CV}{figure.caption.14}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces (a) Zero-shot cross-model transfer $\mathrm  {Vote}@4$ with exact 95\% Wilson CIs ($N{=}150$ unique target tasks). (b) Untouched confirmatory test set (\textcolor {blue}{\emph  {[Pending GPU: 150 brand-new disjoint prompts/model]}}).}}{8}{figure.caption.15}\protected@file@percent }
-\newlabel{fig:transfer}{{4}{8}{(a) Zero-shot cross-model transfer $\mathrm {Vote}@4$ with exact 95\% Wilson CIs ($N{=}150$ unique target tasks). (b) Untouched confirmatory test set (\pending {150 brand-new disjoint prompts/model})}{figure.caption.15}{}}
 \bibcite{nadeau2003inference}{{21}{2003}{{Nadeau and Bengio}}{{}}}
 \bibcite{nemhauser1978submodular}{{22}{1978}{{Nemhauser et~al\mbox  {.}}}{{}}}
 \bibcite{nie2025llada}{{23}{2025}{{Nie et~al\mbox  {.}}}{{}}}

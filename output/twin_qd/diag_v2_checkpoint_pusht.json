@@ -1,0 +1,363 @@
+{
+  "env_name": "pusht",
+  "calibration": {
+    "env_name": "pusht",
+    "split": "B",
+    "n_independent_pairs": 300,
+    "tau0": 1.0482557117938995,
+    "d0_min": 0.717104971408844,
+    "d0_p05": 1.0482557117938995,
+    "d0_p10": 1.1444650292396545,
+    "d0_median": 1.7734642624855042,
+    "eps_pred": 0.7241870880126954,
+    "pred_margin_median": 4.356006145477295,
+    "pred_margin_p90": 10.444195795059205,
+    "alpha_proprio": 1.0,
+    "gamma_phys": 0.1,
+    "wall_dist_scale": 1.0,
+    "ledger": {
+      "primitive_transitions": 10500,
+      "resets_restores": 1800,
+      "cache_adjusted_vit_encodes": 2100,
+      "vit_cache_hits": 0,
+      "predictor_transitions": 1800,
+      "predictor_backward_passes": 0,
+      "atomic_interactions": 0,
+      "wall_clock_sec": 83.7755
+    }
+  },
+  "anchor_pool_b_ledger": {
+    "primitive_transitions": 60,
+    "resets_restores": 16,
+    "cache_adjusted_vit_encodes": 4,
+    "vit_cache_hits": 0,
+    "predictor_transitions": 0,
+    "predictor_backward_passes": 0,
+    "atomic_interactions": 0,
+    "wall_clock_sec": 0.3013
+  },
+  "methods": {
+    "twin_qd_coev": {
+      "split": "B",
+      "wall_s": 174.34,
+      "funnel": {
+        "constructed_pairs": 287,
+        "invalid_physics": 117,
+        "prescreen_rejected": 1,
+        "atomic_interactions": 309,
+        "latent_ok": 87,
+        "physical_ok": 1,
+        "blindness_ok": 306,
+        "latent_and_physical_ok": 1,
+        "all_three_predicates_ok": 1,
+        "provisional_unique_cells": 1,
+        "primary_replay_pass": 0,
+        "fresh_replay_pass": 0,
+        "shared_regret_pass": 1,
+        "first_block_regret_pass": 0,
+        "confirmed_unique_witnesses": 0,
+        "d0_quantiles": [
+          0.70714,
+          1.0314,
+          1.43881,
+          2.00091
+        ],
+        "min_m_quantiles": [
+          -0.0482,
+          0.0,
+          0.02227,
+          0.11531
+        ],
+        "min_mhat_quantiles": [
+          -12.62184,
+          -4.02612,
+          -0.304
+        ]
+      },
+      "search_ledger": {
+        "primitive_transitions": 24280,
+        "resets_restores": 1810,
+        "cache_adjusted_vit_encodes": 498,
+        "vit_cache_hits": 522,
+        "predictor_transitions": 3708,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 309,
+        "wall_clock_sec": 152.0463
+      },
+      "confirm_ledger": {
+        "primitive_transitions": 4720,
+        "resets_restores": 328,
+        "cache_adjusted_vit_encodes": 120,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 240,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 0,
+        "wall_clock_sec": 22.292
+      },
+      "opt_archive_a_cells": 11,
+      "opt_archive_b_cells": 15
+    },
+    "joint_cem": {
+      "split": "B",
+      "wall_s": 280.78,
+      "funnel": {
+        "constructed_pairs": 382,
+        "invalid_physics": 62,
+        "prescreen_rejected": 0,
+        "atomic_interactions": 320,
+        "latent_ok": 209,
+        "physical_ok": 5,
+        "blindness_ok": 317,
+        "latent_and_physical_ok": 5,
+        "all_three_predicates_ok": 5,
+        "provisional_unique_cells": 5,
+        "primary_replay_pass": 0,
+        "fresh_replay_pass": 1,
+        "shared_regret_pass": 5,
+        "first_block_regret_pass": 5,
+        "confirmed_unique_witnesses": 0,
+        "d0_quantiles": [
+          0.58343,
+          0.76519,
+          0.91772,
+          1.7934
+        ],
+        "min_m_quantiles": [
+          -0.09955,
+          0.0,
+          0.03141,
+          0.1797
+        ],
+        "min_mhat_quantiles": [
+          -10.68532,
+          -3.45226,
+          -0.0581
+        ]
+      },
+      "search_ledger": {
+        "primitive_transitions": 26840,
+        "resets_restores": 2044,
+        "cache_adjusted_vit_encodes": 1920,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 3840,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 320,
+        "wall_clock_sec": 169.1972
+      },
+      "confirm_ledger": {
+        "primitive_transitions": 23600,
+        "resets_restores": 1640,
+        "cache_adjusted_vit_encodes": 600,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 1200,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 0,
+        "wall_clock_sec": 111.5783
+      },
+      "opt_archive_a_cells": null,
+      "opt_archive_b_cells": null
+    },
+    "alt_br_cmaes": {
+      "split": "B",
+      "wall_s": 151.1,
+      "funnel": {
+        "constructed_pairs": 199,
+        "invalid_physics": 73,
+        "prescreen_rejected": 0,
+        "atomic_interactions": 320,
+        "latent_ok": 173,
+        "physical_ok": 0,
+        "blindness_ok": 319,
+        "latent_and_physical_ok": 0,
+        "all_three_predicates_ok": 0,
+        "provisional_unique_cells": 0,
+        "primary_replay_pass": 0,
+        "fresh_replay_pass": 0,
+        "shared_regret_pass": 0,
+        "first_block_regret_pass": 0,
+        "confirmed_unique_witnesses": 0,
+        "d0_quantiles": [
+          0.79354,
+          0.86296,
+          1.00138,
+          1.7384
+        ],
+        "min_m_quantiles": [
+          -0.00363,
+          0.0,
+          0.0,
+          0.03677
+        ],
+        "min_mhat_quantiles": [
+          -10.18766,
+          -4.10197,
+          -0.25234
+        ]
+      },
+      "search_ledger": {
+        "primitive_transitions": 23180,
+        "resets_restores": 1678,
+        "cache_adjusted_vit_encodes": 696,
+        "vit_cache_hits": 60,
+        "predictor_transitions": 3840,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 320,
+        "wall_clock_sec": 151.1006
+      },
+      "confirm_ledger": {
+        "primitive_transitions": 0,
+        "resets_restores": 0,
+        "cache_adjusted_vit_encodes": 0,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 0,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 0,
+        "wall_clock_sec": 0.0
+      },
+      "opt_archive_a_cells": null,
+      "opt_archive_b_cells": null
+    },
+    "natural_nn_opt": {
+      "split": "B",
+      "wall_s": 158.77,
+      "funnel": {
+        "constructed_pairs": 64,
+        "invalid_physics": 25,
+        "prescreen_rejected": 0,
+        "atomic_interactions": 320,
+        "latent_ok": 242,
+        "physical_ok": 2,
+        "blindness_ok": 318,
+        "latent_and_physical_ok": 1,
+        "all_three_predicates_ok": 1,
+        "provisional_unique_cells": 1,
+        "primary_replay_pass": 1,
+        "fresh_replay_pass": 1,
+        "shared_regret_pass": 1,
+        "first_block_regret_pass": 1,
+        "confirmed_unique_witnesses": 1,
+        "d0_quantiles": [
+          0.52524,
+          0.70089,
+          0.77057,
+          1.10774
+        ],
+        "min_m_quantiles": [
+          -0.06715,
+          0.0,
+          0.03096,
+          0.15747
+        ],
+        "min_mhat_quantiles": [
+          -11.24086,
+          -5.16693,
+          -0.45269
+        ]
+      },
+      "search_ledger": {
+        "primitive_transitions": 19840,
+        "resets_restores": 1344,
+        "cache_adjusted_vit_encodes": 117,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 3840,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 320,
+        "wall_clock_sec": 136.2678
+      },
+      "confirm_ledger": {
+        "primitive_transitions": 4720,
+        "resets_restores": 328,
+        "cache_adjusted_vit_encodes": 120,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 240,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 0,
+        "wall_clock_sec": 22.498
+      },
+      "opt_archive_a_cells": null,
+      "opt_archive_b_cells": null
+    }
+  },
+  "stage2_closed_loop_setb": {
+    "n_episodes": 8,
+    "r_twin_fit": {
+      "trained": false,
+      "n_independent_witnesses": 0,
+      "n_samples": 0,
+      "train_mse": null,
+      "reason": "insufficient_witnesses (<3)"
+    },
+    "random_mined_fit": {
+      "trained": false,
+      "n_independent_witnesses": 0,
+      "n_samples": 0,
+      "train_mse": null,
+      "reason": "insufficient_witnesses (<3)"
+    },
+    "nominal_j_mean": 0.20229,
+    "r_twin_j_mean": 0.20229,
+    "random_mined_j_mean": 0.20229,
+    "delta_r_twin_vs_nom": 0.0,
+    "delta_r_twin_vs_nom_ci95": [
+      0.0,
+      0.0
+    ],
+    "delta_r_twin_vs_rand": 0.0,
+    "delta_r_twin_vs_rand_ci95": [
+      0.0,
+      0.0
+    ],
+    "risk_build_ledger": {
+      "primitive_transitions": 17360,
+      "resets_restores": 1300,
+      "cache_adjusted_vit_encodes": 394,
+      "vit_cache_hits": 216,
+      "predictor_transitions": 2052,
+      "predictor_backward_passes": 0,
+      "atomic_interactions": 151,
+      "wall_clock_sec": 197.6361
+    },
+    "eval_ledger": {
+      "primitive_transitions": 480,
+      "resets_restores": 128,
+      "cache_adjusted_vit_encodes": 224,
+      "vit_cache_hits": 0,
+      "predictor_transitions": 20736,
+      "predictor_backward_passes": 0,
+      "atomic_interactions": 0,
+      "wall_clock_sec": 362.1716
+    },
+    "per_episode": {
+      "nominal": [
+        0.192985898814411,
+        0.16913913537057465,
+        0.5910143460705781,
+        0.0,
+        0.11299859121025518,
+        0.19703628607387572,
+        0.17791639552789915,
+        0.1772472336221985
+      ],
+      "r_twin": [
+        0.192985898814411,
+        0.16913913537057465,
+        0.5910143460705781,
+        0.0,
+        0.11299859121025518,
+        0.19703628607387572,
+        0.17791639552789915,
+        0.1772472336221985
+      ],
+      "random_mined": [
+        0.192985898814411,
+        0.16913913537057465,
+        0.5910143460705781,
+        0.0,
+        0.11299859121025518,
+        0.19703628607387572,
+        0.17791639552789915,
+        0.1772472336221985
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "env_name": "pusht",
+  "split": "B",
+  "n_independent_pairs": 60,
+  "tau0": 0.7369625061750412,
+  "d0_min": 0.613159716129303,
+  "d0_p05": 0.7369625061750412,
+  "d0_p10": 0.7684960246086121,
+  "d0_median": 1.0186598896980286,
+  "eps_pred": 0.3917401313781738,
+  "pred_margin_median": 1.4380629062652588,
+  "pred_margin_p90": 3.7617523193359377,
+  "alpha_proprio": 1.0,
+  "gamma_phys": 0.1,
+  "wall_dist_scale": 1.0,
+  "ledger": {
+    "primitive_transitions": 2205,
+    "resets_restores": 367,
+    "cache_adjusted_vit_encodes": 420,
+    "vit_cache_hits": 0,
+    "predictor_transitions": 360,
+    "predictor_backward_passes": 0,
+    "atomic_interactions": 0,
+    "wall_clock_sec": 16.7773
+  }
+}

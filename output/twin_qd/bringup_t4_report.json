@@ -1,0 +1,57 @@
+{
+  "device": "Tesla T4",
+  "torch": "2.6.0+cu124",
+  "envs": {
+    "wall": {
+      "env_name": "wall",
+      "load_s": 9.76,
+      "peak_vram_gib": 0.429,
+      "num_hist": 1,
+      "frameskip": 5,
+      "block_horizon": 3,
+      "action_dim": 2,
+      "restore_max_diff": 0.0,
+      "cem_j_init_mean": 0.4543,
+      "cem_j_after_mean": 0.863,
+      "atomic_4cont_per_sec_no_vit": 8.865,
+      "vit_frames_per_sec_bs32": 247.59,
+      "est_hours_10k_atomic_no_cache": 0.31,
+      "cem_ledger": {
+        "primitive_transitions": 100,
+        "resets_restores": 10,
+        "cache_adjusted_vit_encodes": 10,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 5760,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 0,
+        "wall_clock_sec": 27.7158
+      }
+    },
+    "pusht": {
+      "env_name": "pusht",
+      "load_s": 4.17,
+      "peak_vram_gib": 0.445,
+      "num_hist": 3,
+      "frameskip": 5,
+      "block_horizon": 3,
+      "action_dim": 2,
+      "restore_max_diff": 0.0,
+      "cem_j_init_mean": 0.0006,
+      "cem_j_after_mean": 0.0065,
+      "atomic_4cont_per_sec_no_vit": 4.701,
+      "vit_frames_per_sec_bs32": 196.47,
+      "est_hours_10k_atomic_no_cache": 0.59,
+      "cem_ledger": {
+        "primitive_transitions": 125,
+        "resets_restores": 10,
+        "cache_adjusted_vit_encodes": 20,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 5760,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 0,
+        "wall_clock_sec": 194.1136
+      }
+    }
+  },
+  "est_total_hours_20k_atomic_pilot": 0.9
+}

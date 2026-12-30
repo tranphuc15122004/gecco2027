@@ -1,0 +1,24 @@
+{
+  "env_name": "wall",
+  "split": "B",
+  "n_natural_states": 149,
+  "n_pairs_sampled": 10000,
+  "tau0": 0.6005005925893784,
+  "d0_median": 0.8514788150787354,
+  "d0_p05": 0.6005005925893784,
+  "d0_p10": 0.7044902443885803,
+  "eps_pred": 0.006438601016998291,
+  "pred_margin_median": 0.03875410556793213,
+  "pred_margin_p90": 0.11979275941848769,
+  "gamma_phys": 0.1,
+  "ledger": {
+    "primitive_transitions": 745,
+    "resets_restores": 149,
+    "cache_adjusted_vit_encodes": 298,
+    "vit_cache_hits": 0,
+    "predictor_transitions": 894,
+    "predictor_backward_passes": 0,
+    "atomic_interactions": 0,
+    "wall_clock_sec": 7.2159
+  }
+}

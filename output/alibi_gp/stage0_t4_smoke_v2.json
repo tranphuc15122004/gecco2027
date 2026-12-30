@@ -1,0 +1,100 @@
+{
+  "llada": {
+    "model": "GSAI-ML/LLaDA-8B-Instruct",
+    "load_s": 21.05,
+    "peak_vram_gib": 6.61,
+    "draft_nan": false,
+    "graph_shape": [
+      64,
+      9
+    ],
+    "n_eligible_tokens": 57,
+    "n_eos_excluded": 1,
+    "caliper1_matched_sample": false,
+    "parity_bs1_vs_bs4_exact": true,
+    "realized_nfe_bs4": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "remdm_remask_counts_stochastic": [
+      16,
+      20,
+      18,
+      25
+    ],
+    "remdm_total_remasks": 79,
+    "true_12nfe_throughput_t4_nf4": {
+      "bs4_repairs_per_sec": 0.402,
+      "bs4_actual_nfe": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "bs4_nan": 0,
+      "bs8_repairs_per_sec": 0.44,
+      "bs8_actual_nfe": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "bs8_nan": 0
+    }
+  },
+  "dream": {
+    "model": "Dream-org/Dream-v0-Instruct-7B",
+    "load_s": 13.3,
+    "peak_vram_gib": 6.61,
+    "draft_nan": false,
+    "graph_shape": [
+      64,
+      9
+    ],
+    "n_eligible_tokens": 56,
+    "n_eos_excluded": 1,
+    "caliper1_matched_sample": false,
+    "parity_bs1_vs_bs4_exact": true,
+    "realized_nfe_bs4": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "remdm_remask_counts_stochastic": [
+      19,
+      27,
+      21,
+      23
+    ],
+    "remdm_total_remasks": 90,
+    "true_12nfe_throughput_t4_nf4": {
+      "bs4_repairs_per_sec": 0.216,
+      "bs4_actual_nfe": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "bs4_nan": 0,
+      "bs8_repairs_per_sec": 0.299,
+      "bs8_actual_nfe": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "bs8_nan": 0
+    }
+  }
+}

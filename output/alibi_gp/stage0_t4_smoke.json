@@ -1,0 +1,48 @@
+{
+  "model": "GSAI-ML/LLaDA-8B-Instruct",
+  "dtype": "nf4_t4_smoke",
+  "load_s": 21.01,
+  "peak_vram_gib": 6.61,
+  "draft_nan": false,
+  "draft_nfe": 16,
+  "graph_shape": [
+    64,
+    9
+  ],
+  "graph_nonzero_deg": {
+    "E_hid": 55,
+    "E_lex": 24,
+    "E_span": 57
+  },
+  "program_fired_in_50": true,
+  "placebo_matched": true,
+  "bs1_vs_bs4_parity_exact": true,
+  "remdm_remask_counts": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+  ],
+  "remdm_total_remasks": 192,
+  "eb_nfe": [
+    11,
+    11
+  ],
+  "eb_hit_step_cap": [
+    false,
+    false
+  ],
+  "stochastic_token_temp_diverse": true,
+  "throughput_t4_nf4": {
+    "bs4_repairs_per_sec": 0.287,
+    "bs4_wall_s": 13.922,
+    "bs4_nan": 0,
+    "bs8_repairs_per_sec": 0.423,
+    "bs8_wall_s": 18.905,
+    "bs8_nan": 0
+  }
+}

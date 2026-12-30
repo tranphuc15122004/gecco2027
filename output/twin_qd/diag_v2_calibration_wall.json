@@ -1,0 +1,26 @@
+{
+  "env_name": "wall",
+  "split": "B",
+  "n_independent_pairs": 300,
+  "tau0": 0.5016030296683311,
+  "d0_min": 0.1711944192647934,
+  "d0_p05": 0.5016030296683311,
+  "d0_p10": 0.645160174369812,
+  "d0_median": 0.9866055250167847,
+  "eps_pred": 0.04579522013664246,
+  "pred_margin_median": 0.30009716749191284,
+  "pred_margin_p90": 0.7718848466873172,
+  "alpha_proprio": 1.0,
+  "gamma_phys": 0.1,
+  "wall_dist_scale": 65.0,
+  "ledger": {
+    "primitive_transitions": 6000,
+    "resets_restores": 1500,
+    "cache_adjusted_vit_encodes": 900,
+    "vit_cache_hits": 0,
+    "predictor_transitions": 1800,
+    "predictor_backward_passes": 0,
+    "atomic_interactions": 0,
+    "wall_clock_sec": 24.7401
+  }
+}

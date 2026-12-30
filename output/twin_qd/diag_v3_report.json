@@ -1,0 +1,372 @@
+{
+  "version": "v3_feasible_cma_mae",
+  "split_policy": "Discovery gates on Set B (shared anchors); R_twin mined on Set A; Set C strictly LOCKED",
+  "wall_clock_total_s": 640.53,
+  "interactions_per_method_per_env": 160,
+  "n_p": 4,
+  "set_a_budget": 160,
+  "envs": {
+    "pusht": {
+      "env_name": "pusht",
+      "calibration": {
+        "env_name": "pusht",
+        "split": "B",
+        "n_independent_pairs": 60,
+        "tau0": 0.7369625061750412,
+        "d0_min": 0.613159716129303,
+        "d0_p05": 0.7369625061750412,
+        "d0_p10": 0.7684960246086121,
+        "d0_median": 1.0186598896980286,
+        "eps_pred": 0.3917401313781738,
+        "pred_margin_median": 1.4380629062652588,
+        "pred_margin_p90": 3.7617523193359377,
+        "alpha_proprio": 1.0,
+        "gamma_phys": 0.1,
+        "wall_dist_scale": 1.0,
+        "ledger": {
+          "primitive_transitions": 2205,
+          "resets_restores": 367,
+          "cache_adjusted_vit_encodes": 420,
+          "vit_cache_hits": 0,
+          "predictor_transitions": 360,
+          "predictor_backward_passes": 0,
+          "atomic_interactions": 0,
+          "wall_clock_sec": 16.7773
+        }
+      },
+      "anchor_pool_b_ledger": {
+        "primitive_transitions": 30,
+        "resets_restores": 8,
+        "cache_adjusted_vit_encodes": 2,
+        "vit_cache_hits": 0,
+        "predictor_transitions": 0,
+        "predictor_backward_passes": 0,
+        "atomic_interactions": 0,
+        "wall_clock_sec": 0.1539
+      },
+      "methods": {
+        "twin_qd_coev": {
+          "split": "B",
+          "wall_s": 97.82,
+          "funnel": {
+            "constructed_pairs": 100,
+            "invalid_physics": 0,
+            "prescreen_rejected": 0,
+            "atomic_interactions": 160,
+            "latent_ok": 132,
+            "physical_ok": 1,
+            "blindness_ok": 160,
+            "latent_and_physical_ok": 1,
+            "all_three_predicates_ok": 1,
+            "provisional_unique_cells": 1,
+            "primary_replay_pass": 0,
+            "fresh_replay_pass": 1,
+            "shared_regret_pass": 1,
+            "first_block_regret_pass": 1,
+            "confirmed_unique_witnesses": 0,
+            "d0_quantiles": [
+              0.37288,
+              0.46031,
+              0.55619,
+              0.80137
+            ],
+            "min_m_quantiles": [
+              -0.07416,
+              0.0,
+              0.04828,
+              0.11691
+            ],
+            "min_mhat_quantiles": [
+              -4.3959,
+              -1.25236,
+              -0.00036
+            ]
+          },
+          "search_ledger": {
+            "primitive_transitions": 11600,
+            "resets_restores": 840,
+            "cache_adjusted_vit_encodes": 120,
+            "vit_cache_hits": 480,
+            "predictor_transitions": 1920,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 160,
+            "wall_clock_sec": 79.515
+          },
+          "confirm_ledger": {
+            "primitive_transitions": 3480,
+            "resets_restores": 240,
+            "cache_adjusted_vit_encodes": 72,
+            "vit_cache_hits": 0,
+            "predictor_transitions": 144,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 0,
+            "wall_clock_sec": 16.2516
+          },
+          "opt_archive_a_cells": 7,
+          "opt_archive_b_cells": 9,
+          "vit_milestones": {}
+        },
+        "joint_cem": {
+          "split": "B",
+          "wall_s": 85.94,
+          "funnel": {
+            "constructed_pairs": 169,
+            "invalid_physics": 9,
+            "prescreen_rejected": 0,
+            "atomic_interactions": 160,
+            "latent_ok": 91,
+            "physical_ok": 0,
+            "blindness_ok": 160,
+            "latent_and_physical_ok": 0,
+            "all_three_predicates_ok": 0,
+            "provisional_unique_cells": 0,
+            "primary_replay_pass": 0,
+            "fresh_replay_pass": 0,
+            "shared_regret_pass": 0,
+            "first_block_regret_pass": 0,
+            "confirmed_unique_witnesses": 0,
+            "d0_quantiles": [
+              0.36196,
+              0.53183,
+              0.69946,
+              1.35936
+            ],
+            "min_m_quantiles": [
+              -0.01654,
+              0.0,
+              0.01027,
+              0.06424
+            ],
+            "min_mhat_quantiles": [
+              -3.29156,
+              -1.14398,
+              -0.13702
+            ]
+          },
+          "search_ledger": {
+            "primitive_transitions": 12980,
+            "resets_restores": 978,
+            "cache_adjusted_vit_encodes": 960,
+            "vit_cache_hits": 0,
+            "predictor_transitions": 1920,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 160,
+            "wall_clock_sec": 85.9421
+          },
+          "confirm_ledger": {
+            "primitive_transitions": 0,
+            "resets_restores": 0,
+            "cache_adjusted_vit_encodes": 0,
+            "vit_cache_hits": 0,
+            "predictor_transitions": 0,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 0,
+            "wall_clock_sec": 0.0
+          },
+          "opt_archive_a_cells": null,
+          "opt_archive_b_cells": null,
+          "vit_milestones": {}
+        },
+        "alt_br_cmaes": {
+          "split": "B",
+          "wall_s": 76.38,
+          "funnel": {
+            "constructed_pairs": 78,
+            "invalid_physics": 0,
+            "prescreen_rejected": 0,
+            "atomic_interactions": 160,
+            "latent_ok": 66,
+            "physical_ok": 5,
+            "blindness_ok": 160,
+            "latent_and_physical_ok": 0,
+            "all_three_predicates_ok": 0,
+            "provisional_unique_cells": 0,
+            "primary_replay_pass": 0,
+            "fresh_replay_pass": 0,
+            "shared_regret_pass": 0,
+            "first_block_regret_pass": 0,
+            "confirmed_unique_witnesses": 0,
+            "d0_quantiles": [
+              0.66265,
+              0.69899,
+              0.82626,
+              1.18212
+            ],
+            "min_m_quantiles": [
+              -0.10971,
+              0.0,
+              0.03547,
+              0.155
+            ],
+            "min_mhat_quantiles": [
+              -6.32404,
+              -3.66295,
+              -0.44696
+            ]
+          },
+          "search_ledger": {
+            "primitive_transitions": 11160,
+            "resets_restores": 796,
+            "cache_adjusted_vit_encodes": 444,
+            "vit_cache_hits": 24,
+            "predictor_transitions": 1920,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 160,
+            "wall_clock_sec": 76.3754
+          },
+          "confirm_ledger": {
+            "primitive_transitions": 0,
+            "resets_restores": 0,
+            "cache_adjusted_vit_encodes": 0,
+            "vit_cache_hits": 0,
+            "predictor_transitions": 0,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 0,
+            "wall_clock_sec": 0.0
+          },
+          "opt_archive_a_cells": null,
+          "opt_archive_b_cells": null,
+          "vit_milestones": {}
+        },
+        "natural_nn_opt": {
+          "split": "B",
+          "wall_s": 69.25,
+          "funnel": {
+            "constructed_pairs": 32,
+            "invalid_physics": 1,
+            "prescreen_rejected": 0,
+            "atomic_interactions": 160,
+            "latent_ok": 160,
+            "physical_ok": 0,
+            "blindness_ok": 160,
+            "latent_and_physical_ok": 0,
+            "all_three_predicates_ok": 0,
+            "provisional_unique_cells": 0,
+            "primary_replay_pass": 0,
+            "fresh_replay_pass": 0,
+            "shared_regret_pass": 0,
+            "first_block_regret_pass": 0,
+            "confirmed_unique_witnesses": 0,
+            "d0_quantiles": [
+              0.30609,
+              0.47793,
+              0.5146,
+              0.56831
+            ],
+            "min_m_quantiles": [
+              -0.03109,
+              0.0,
+              0.00259,
+              0.03732
+            ],
+            "min_mhat_quantiles": [
+              -5.57005,
+              -2.00314,
+              -0.13432
+            ]
+          },
+          "search_ledger": {
+            "primitive_transitions": 9920,
+            "resets_restores": 672,
+            "cache_adjusted_vit_encodes": 93,
+            "vit_cache_hits": 0,
+            "predictor_transitions": 1920,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 160,
+            "wall_clock_sec": 69.251
+          },
+          "confirm_ledger": {
+            "primitive_transitions": 0,
+            "resets_restores": 0,
+            "cache_adjusted_vit_encodes": 0,
+            "vit_cache_hits": 0,
+            "predictor_transitions": 0,
+            "predictor_backward_passes": 0,
+            "atomic_interactions": 0,
+            "wall_clock_sec": 0.0
+          },
+          "opt_archive_a_cells": null,
+          "opt_archive_b_cells": null,
+          "vit_milestones": {}
+        }
+      },
+      "stage2_closed_loop_setb": {
+        "n_episodes": 4,
+        "r_twin_fit": {
+          "trained": false,
+          "n_independent_witnesses": 0,
+          "n_samples": 0,
+          "train_mse": null,
+          "reason": "insufficient_witnesses (<3)"
+        },
+        "random_mined_fit": {
+          "trained": false,
+          "n_independent_witnesses": 0,
+          "n_samples": 0,
+          "train_mse": null,
+          "reason": "insufficient_witnesses (<3)"
+        },
+        "nominal_j_mean": 0.36685,
+        "r_twin_j_mean": 0.36685,
+        "random_mined_j_mean": 0.36685,
+        "delta_r_twin_vs_nom": 0.0,
+        "delta_r_twin_vs_nom_ci95": [
+          0.0,
+          0.0
+        ],
+        "delta_r_twin_vs_rand": 0.0,
+        "delta_r_twin_vs_rand_ci95": [
+          0.0,
+          0.0
+        ],
+        "risk_build_ledger": {
+          "primitive_transitions": 18635,
+          "resets_restores": 1337,
+          "cache_adjusted_vit_encodes": 316,
+          "vit_cache_hits": 432,
+          "predictor_transitions": 2208,
+          "predictor_backward_passes": 0,
+          "atomic_interactions": 160,
+          "wall_clock_sec": 214.4838
+        },
+        "eval_ledger": {
+          "primitive_transitions": 240,
+          "resets_restores": 64,
+          "cache_adjusted_vit_encodes": 112,
+          "vit_cache_hits": 0,
+          "predictor_transitions": 10368,
+          "predictor_backward_passes": 0,
+          "atomic_interactions": 0,
+          "wall_clock_sec": 183.5409
+        },
+        "per_episode": {
+          "nominal": [
+            0.15292053496162747,
+            0.6955076095826177,
+            0.21770106837316766,
+            0.4012578198321213
+          ],
+          "r_twin": [
+            0.15292053496162747,
+            0.6955076095826177,
+            0.21770106837316766,
+            0.4012578198321213
+          ],
+          "random_mined": [
+            0.15292053496162747,
+            0.6955076095826177,
+            0.21770106837316766,
+            0.4012578198321213
+          ]
+        }
+      }
+    }
+  },
+  "kill_thresholds": {
+    "gate1_witness_existence_pass": false,
+    "gate1_total_confirmed_coev": 0,
+    "gate2_coev_2x_pass": false,
+    "gate2_ratio_vs_best_non_coev": 0.0,
+    "gate2_ratio_infinite": false
+  }
+}

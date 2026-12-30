@@ -1,0 +1,2632 @@
+{
+  "llada": {
+    "cv5_k4": {
+      "k": 4,
+      "n_unique_tasks": 150,
+      "n_folds": 5,
+      "oracle_bank_pass": 0.8467,
+      "oracle_ose_pass": 0.8267,
+      "mean_evals": {
+        "mo_evoteam": 1300.9,
+        "random_pareto": 1300.6,
+        "scalarized_sweep": 1871.4
+      },
+      "alpha_wrong_inner_cv_choices": [
+        0.35,
+        0.15,
+        0.35,
+        0.35,
+        0.35
+      ],
+      "methods": {
+        "antithetic_k4": {
+          "pass_mean": 0.7267,
+          "vote_mean": 0.5733,
+          "zvote_mean": 0.5867,
+          "single_hv": 0.4166,
+          "hv3": 0.4218,
+          "hv_full": 0.4218,
+          "pf_size": 1.0,
+          "tie_rate": 0.4067,
+          "oof_pass": 0.7267,
+          "oof_vote": 0.5733,
+          "wilson_pass_95": [
+            0.6504,
+            0.7917
+          ],
+          "wilson_vote_95": [
+            0.4933,
+            0.6497
+          ]
+        },
+        "dpp_k4": {
+          "pass_mean": 0.7133,
+          "vote_mean": 0.5867,
+          "zvote_mean": 0.6,
+          "single_hv": 0.4185,
+          "hv3": 0.4236,
+          "hv_full": 0.4236,
+          "pf_size": 1.0,
+          "tie_rate": 0.2133,
+          "oof_pass": 0.7133,
+          "oof_vote": 0.5867,
+          "wilson_pass_95": [
+            0.6364,
+            0.7797
+          ],
+          "wilson_vote_95": [
+            0.5067,
+            0.6623
+          ]
+        },
+        "eb_sampler_k4": {
+          "pass_mean": 0.6267,
+          "vote_mean": 0.5467,
+          "zvote_mean": 0.5533,
+          "single_hv": 0.3426,
+          "hv3": 0.3478,
+          "hv_full": 0.3478,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.6267,
+          "oof_vote": 0.5467,
+          "wilson_pass_95": [
+            0.547,
+            0.7
+          ],
+          "wilson_vote_95": [
+            0.4668,
+            0.6242
+          ]
+        },
+        "exact_pf_k4_cov": {
+          "pass_mean": 0.74,
+          "vote_mean": 0.6267,
+          "zvote_mean": 0.62,
+          "single_hv": 0.4637,
+          "hv3": 0.4718,
+          "hv_full": 0.4718,
+          "pf_size": 1.0,
+          "tie_rate": 0.2667,
+          "oof_pass": 0.74,
+          "oof_vote": 0.6267,
+          "wilson_pass_95": [
+            0.6644,
+            0.8036
+          ],
+          "wilson_vote_95": [
+            0.547,
+            0.7
+          ]
+        },
+        "exact_pf_k4_knee": {
+          "pass_mean": 0.72,
+          "vote_mean": 0.6,
+          "zvote_mean": 0.5867,
+          "single_hv": 0.432,
+          "hv3": 0.4802,
+          "hv_full": 0.4991,
+          "pf_size": 20.0,
+          "tie_rate": 0.26,
+          "oof_pass": 0.72,
+          "oof_vote": 0.6,
+          "wilson_pass_95": [
+            0.6433,
+            0.7857
+          ],
+          "wilson_vote_95": [
+            0.52,
+            0.675
+          ]
+        },
+        "exact_pf_k4_vote": {
+          "pass_mean": 0.7267,
+          "vote_mean": 0.56,
+          "zvote_mean": 0.56,
+          "single_hv": 0.4069,
+          "hv3": 0.4111,
+          "hv_full": 0.4111,
+          "pf_size": 1.0,
+          "tie_rate": 0.22,
+          "oof_pass": 0.7267,
+          "oof_vote": 0.56,
+          "wilson_pass_95": [
+            0.6504,
+            0.7917
+          ],
+          "wilson_vote_95": [
+            0.48,
+            0.637
+          ]
+        },
+        "greedy_default_k1": {
+          "pass_mean": 0.5333,
+          "vote_mean": 0.5333,
+          "zvote_mean": 0.5333,
+          "single_hv": 0.2844,
+          "hv3": 0.2876,
+          "hv_full": 0.2876,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.5333,
+          "oof_vote": 0.5333,
+          "wilson_pass_95": [
+            0.4537,
+            0.6113
+          ],
+          "wilson_vote_95": [
+            0.4537,
+            0.6113
+          ]
+        },
+        "greedy_submod_k4": {
+          "pass_mean": 0.7267,
+          "vote_mean": 0.58,
+          "zvote_mean": 0.5867,
+          "single_hv": 0.4215,
+          "hv3": 0.4251,
+          "hv_full": 0.4251,
+          "pf_size": 1.0,
+          "tie_rate": 0.2067,
+          "oof_pass": 0.7267,
+          "oof_vote": 0.58,
+          "wilson_pass_95": [
+            0.6504,
+            0.7917
+          ],
+          "wilson_vote_95": [
+            0.5,
+            0.656
+          ]
+        },
+        "mo_evoteam_k4_cov": {
+          "pass_mean": 0.7373,
+          "vote_mean": 0.62,
+          "zvote_mean": 0.6133,
+          "single_hv": 0.4571,
+          "hv3": 0.464,
+          "hv_full": 0.464,
+          "pf_size": 1.0,
+          "tie_rate": 0.2587
+        },
+        "mo_evoteam_k4_knee": {
+          "pass_mean": 0.72,
+          "vote_mean": 0.6,
+          "zvote_mean": 0.5867,
+          "single_hv": 0.432,
+          "hv3": 0.472,
+          "hv_full": 0.4991,
+          "pf_size": 19.56,
+          "tie_rate": 0.2587,
+          "oof_pass": 0.72,
+          "oof_vote": 0.6,
+          "wilson_pass_95": [
+            0.6433,
+            0.7857
+          ],
+          "wilson_vote_95": [
+            0.52,
+            0.675
+          ]
+        },
+        "mo_evoteam_k4_vote": {
+          "pass_mean": 0.7227,
+          "vote_mean": 0.5613,
+          "zvote_mean": 0.5613,
+          "single_hv": 0.4057,
+          "hv3": 0.4104,
+          "hv_full": 0.4104,
+          "pf_size": 1.0,
+          "tie_rate": 0.216,
+          "oof_pass": 0.7267,
+          "oof_vote": 0.56,
+          "wilson_pass_95": [
+            0.6504,
+            0.7917
+          ],
+          "wilson_vote_95": [
+            0.48,
+            0.637
+          ]
+        },
+        "mo_memetic_k4_knee": {
+          "pass_mean": 0.72,
+          "vote_mean": 0.6,
+          "zvote_mean": 0.5867,
+          "single_hv": 0.432,
+          "hv3": 0.4802,
+          "hv_full": 0.4991,
+          "pf_size": 20.0,
+          "tie_rate": 0.26,
+          "oof_pass": 0.72,
+          "oof_vote": 0.6,
+          "wilson_pass_95": [
+            0.6433,
+            0.7857
+          ],
+          "wilson_vote_95": [
+            0.52,
+            0.675
+          ]
+        },
+        "mo_unified_cv_k4_knee": {
+          "pass_mean": 0.6933,
+          "vote_mean": 0.5667,
+          "zvote_mean": 0.5667,
+          "single_hv": 0.3929,
+          "hv3": 0.424,
+          "hv_full": 0.4973,
+          "pf_size": 19.4,
+          "tie_rate": 0.1933,
+          "oof_pass": 0.6933,
+          "oof_vote": 0.5667,
+          "wilson_pass_95": [
+            0.6155,
+            0.7615
+          ],
+          "wilson_vote_95": [
+            0.4867,
+            0.6433
+          ]
+        },
+        "mo_v1_legacy_k4_knee": {
+          "pass_mean": 0.6933,
+          "vote_mean": 0.5933,
+          "zvote_mean": 0.6,
+          "single_hv": 0.4114,
+          "hv3": 0.4282,
+          "hv_full": 0.506,
+          "pf_size": 17.0,
+          "tie_rate": 0.3933,
+          "oof_pass": 0.6933,
+          "oof_vote": 0.5933,
+          "wilson_pass_95": [
+            0.6155,
+            0.7615
+          ],
+          "wilson_vote_95": [
+            0.5133,
+            0.6687
+          ]
+        },
+        "mo_wo_f3_k4_knee": {
+          "pass_mean": 0.7,
+          "vote_mean": 0.5867,
+          "zvote_mean": 0.5867,
+          "single_hv": 0.4107,
+          "hv3": 0.4489,
+          "hv_full": 0.4489,
+          "pf_size": 7.0,
+          "tie_rate": 0.1667,
+          "oof_pass": 0.7,
+          "oof_vote": 0.5867,
+          "wilson_pass_95": [
+            0.6224,
+            0.7676
+          ],
+          "wilson_vote_95": [
+            0.5067,
+            0.6623
+          ]
+        },
+        "ose_k4": {
+          "pass_mean": 0.7,
+          "vote_mean": 0.5333,
+          "zvote_mean": 0.5267,
+          "single_hv": 0.3733,
+          "hv3": 0.3809,
+          "hv_full": 0.3809,
+          "pf_size": 1.0,
+          "tie_rate": 0.44,
+          "oof_pass": 0.7,
+          "oof_vote": 0.5333,
+          "wilson_pass_95": [
+            0.6224,
+            0.7676
+          ],
+          "wilson_vote_95": [
+            0.4537,
+            0.6113
+          ]
+        },
+        "ose_t10": {
+          "pass_mean": 0.6533,
+          "vote_mean": 0.5667,
+          "zvote_mean": 0.5667,
+          "single_hv": 0.3702,
+          "hv3": 0.3771,
+          "hv_full": 0.3771,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.6533,
+          "oof_vote": 0.5667,
+          "wilson_pass_95": [
+            0.5742,
+            0.7248
+          ],
+          "wilson_vote_95": [
+            0.4867,
+            0.6433
+          ]
+        },
+        "ose_t20": {
+          "pass_mean": 0.7,
+          "vote_mean": 0.5533,
+          "zvote_mean": 0.5533,
+          "single_hv": 0.3873,
+          "hv3": 0.3869,
+          "hv_full": 0.3869,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.7,
+          "oof_vote": 0.5533,
+          "wilson_pass_95": [
+            0.6224,
+            0.7676
+          ],
+          "wilson_vote_95": [
+            0.4734,
+            0.6306
+          ]
+        },
+        "ose_t50": {
+          "pass_mean": 0.62,
+          "vote_mean": 0.46,
+          "zvote_mean": 0.4667,
+          "single_hv": 0.2852,
+          "hv3": 0.29,
+          "hv_full": 0.29,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.62,
+          "oof_vote": 0.46,
+          "wilson_pass_95": [
+            0.5402,
+            0.6938
+          ],
+          "wilson_vote_95": [
+            0.3822,
+            0.5398
+          ]
+        },
+        "ose_tuned_k4": {
+          "pass_mean": 0.7,
+          "vote_mean": 0.5533,
+          "zvote_mean": 0.5533,
+          "single_hv": 0.3873,
+          "hv3": 0.3869,
+          "hv_full": 0.3869,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.7,
+          "oof_vote": 0.5533,
+          "wilson_pass_95": [
+            0.6224,
+            0.7676
+          ],
+          "wilson_vote_95": [
+            0.4734,
+            0.6306
+          ]
+        },
+        "random_bank_k4": {
+          "pass_mean": 0.6733,
+          "vote_mean": 0.5733,
+          "zvote_mean": 0.5667,
+          "single_hv": 0.386,
+          "hv3": 0.3918,
+          "hv_full": 0.3918,
+          "pf_size": 1.0,
+          "tie_rate": 0.3,
+          "oof_pass": 0.6733,
+          "oof_vote": 0.5733,
+          "wilson_pass_95": [
+            0.5948,
+            0.7432
+          ],
+          "wilson_vote_95": [
+            0.4933,
+            0.6497
+          ]
+        },
+        "random_pareto_k4_knee": {
+          "pass_mean": 0.6867,
+          "vote_mean": 0.56,
+          "zvote_mean": 0.5533,
+          "single_hv": 0.3845,
+          "hv3": 0.4462,
+          "hv_full": 0.4469,
+          "pf_size": 4.8,
+          "tie_rate": 0.1933,
+          "oof_pass": 0.6867,
+          "oof_vote": 0.56,
+          "wilson_pass_95": [
+            0.6086,
+            0.7555
+          ],
+          "wilson_vote_95": [
+            0.48,
+            0.637
+          ]
+        },
+        "remdm_k4": {
+          "pass_mean": 0.6667,
+          "vote_mean": 0.56,
+          "zvote_mean": 0.56,
+          "single_hv": 0.3733,
+          "hv3": 0.3758,
+          "hv_full": 0.3758,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.6667,
+          "oof_vote": 0.56,
+          "wilson_pass_95": [
+            0.5879,
+            0.7371
+          ],
+          "wilson_vote_95": [
+            0.48,
+            0.637
+          ]
+        },
+        "scalarized_sweep_k4_knee": {
+          "pass_mean": 0.7,
+          "vote_mean": 0.5867,
+          "zvote_mean": 0.5867,
+          "single_hv": 0.4107,
+          "hv3": 0.4489,
+          "hv_full": 0.4489,
+          "pf_size": 4.6,
+          "tie_rate": 0.1867,
+          "oof_pass": 0.7,
+          "oof_vote": 0.5867,
+          "wilson_pass_95": [
+            0.6224,
+            0.7676
+          ],
+          "wilson_vote_95": [
+            0.5067,
+            0.6623
+          ]
+        },
+        "so_evoteam_k4": {
+          "pass_mean": 0.7,
+          "vote_mean": 0.5667,
+          "zvote_mean": 0.5733,
+          "single_hv": 0.3967,
+          "hv3": 0.4024,
+          "hv_full": 0.4024,
+          "pf_size": 1.0,
+          "tie_rate": 0.1933,
+          "oof_pass": 0.7,
+          "oof_vote": 0.5667,
+          "wilson_pass_95": [
+            0.6224,
+            0.7676
+          ],
+          "wilson_vote_95": [
+            0.4867,
+            0.6433
+          ]
+        },
+        "topk_indiv_k4": {
+          "pass_mean": 0.6667,
+          "vote_mean": 0.54,
+          "zvote_mean": 0.5333,
+          "single_hv": 0.36,
+          "hv3": 0.3636,
+          "hv_full": 0.3636,
+          "pf_size": 1.0,
+          "tie_rate": 0.0867,
+          "oof_pass": 0.6667,
+          "oof_vote": 0.54,
+          "wilson_pass_95": [
+            0.5879,
+            0.7371
+          ],
+          "wilson_vote_95": [
+            0.4602,
+            0.6178
+          ]
+        }
+      },
+      "ose_scaling_curve": {
+        "2": {
+          "pass_at_k": 0.5667,
+          "vote_at_k": 0.492
+        },
+        "4": {
+          "pass_at_k": 0.6853,
+          "vote_at_k": 0.536
+        },
+        "8": {
+          "pass_at_k": 0.7733,
+          "vote_at_k": 0.5693
+        },
+        "12": {
+          "pass_at_k": 0.8267,
+          "vote_at_k": 0.6
+        }
+      },
+      "ecm_pass_linear": 1.39,
+      "ecm_vote_linear": 1.76,
+      "mcnemar_unique_oof_knee_vs": {
+        "greedy_default_k1": {
+          "pass": {
+            "wins_a": 31,
+            "wins_b": 3,
+            "p_value": 0.0,
+            "p_holm": 0.0
+          },
+          "vote": {
+            "wins_a": 17,
+            "wins_b": 7,
+            "p_value": 0.06391,
+            "p_holm": 1.0
+          }
+        },
+        "topk_indiv_k4": {
+          "pass": {
+            "wins_a": 15,
+            "wins_b": 7,
+            "p_value": 0.1338,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 12,
+            "wins_b": 3,
+            "p_value": 0.03516,
+            "p_holm": 0.80868
+          }
+        },
+        "greedy_submod_k4": {
+          "pass": {
+            "wins_a": 7,
+            "wins_b": 8,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 11,
+            "wins_b": 8,
+            "p_value": 0.64761,
+            "p_holm": 1.0
+          }
+        },
+        "dpp_k4": {
+          "pass": {
+            "wins_a": 8,
+            "wins_b": 7,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 7,
+            "wins_b": 5,
+            "p_value": 0.77441,
+            "p_holm": 1.0
+          }
+        },
+        "antithetic_k4": {
+          "pass": {
+            "wins_a": 13,
+            "wins_b": 14,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 15,
+            "wins_b": 11,
+            "p_value": 0.5572,
+            "p_holm": 1.0
+          }
+        },
+        "ose_k4": {
+          "pass": {
+            "wins_a": 16,
+            "wins_b": 13,
+            "p_value": 0.71107,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 23,
+            "wins_b": 13,
+            "p_value": 0.1325,
+            "p_holm": 1.0
+          }
+        },
+        "ose_tuned_k4": {
+          "pass": {
+            "wins_a": 10,
+            "wins_b": 7,
+            "p_value": 0.62906,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 15,
+            "wins_b": 8,
+            "p_value": 0.21004,
+            "p_holm": 1.0
+          }
+        },
+        "remdm_k4": {
+          "pass": {
+            "wins_a": 14,
+            "wins_b": 6,
+            "p_value": 0.11532,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 15,
+            "wins_b": 9,
+            "p_value": 0.30746,
+            "p_holm": 1.0
+          }
+        },
+        "eb_sampler_k4": {
+          "pass": {
+            "wins_a": 19,
+            "wins_b": 5,
+            "p_value": 0.00661,
+            "p_holm": 0.15203
+          },
+          "vote": {
+            "wins_a": 14,
+            "wins_b": 6,
+            "p_value": 0.11532,
+            "p_holm": 1.0
+          }
+        },
+        "ose_t10": {
+          "pass": {
+            "wins_a": 16,
+            "wins_b": 6,
+            "p_value": 0.05248,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 12,
+            "wins_b": 7,
+            "p_value": 0.35928,
+            "p_holm": 1.0
+          }
+        },
+        "ose_t20": {
+          "pass": {
+            "wins_a": 10,
+            "wins_b": 7,
+            "p_value": 0.62906,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 15,
+            "wins_b": 8,
+            "p_value": 0.21004,
+            "p_holm": 1.0
+          }
+        },
+        "ose_t50": {
+          "pass": {
+            "wins_a": 25,
+            "wins_b": 10,
+            "p_value": 0.01667,
+            "p_holm": 0.36674
+          },
+          "vote": {
+            "wins_a": 36,
+            "wins_b": 15,
+            "p_value": 0.0046,
+            "p_holm": 0.1104
+          }
+        },
+        "random_bank_k4": {
+          "pass": {
+            "wins_a": 11,
+            "wins_b": 4,
+            "p_value": 0.11847,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 12,
+            "wins_b": 8,
+            "p_value": 0.50344,
+            "p_holm": 1.0
+          }
+        },
+        "exact_pf_k4_knee": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "exact_pf_k4_cov": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 3,
+            "p_value": 0.25,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 1,
+            "wins_b": 5,
+            "p_value": 0.21875,
+            "p_holm": 1.0
+          }
+        },
+        "exact_pf_k4_vote": {
+          "pass": {
+            "wins_a": 5,
+            "wins_b": 6,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 9,
+            "wins_b": 3,
+            "p_value": 0.146,
+            "p_holm": 1.0
+          }
+        },
+        "mo_evoteam_k4_vote": {
+          "pass": {
+            "wins_a": 5,
+            "wins_b": 6,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 9,
+            "wins_b": 3,
+            "p_value": 0.146,
+            "p_holm": 1.0
+          }
+        },
+        "random_pareto_k4_knee": {
+          "pass": {
+            "wins_a": 10,
+            "wins_b": 5,
+            "p_value": 0.30176,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 10,
+            "wins_b": 4,
+            "p_value": 0.17957,
+            "p_holm": 1.0
+          }
+        },
+        "scalarized_sweep_k4_knee": {
+          "pass": {
+            "wins_a": 9,
+            "wins_b": 6,
+            "p_value": 0.60724,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 7,
+            "wins_b": 5,
+            "p_value": 0.77441,
+            "p_holm": 1.0
+          }
+        },
+        "so_evoteam_k4": {
+          "pass": {
+            "wins_a": 9,
+            "wins_b": 6,
+            "p_value": 0.60724,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 8,
+            "wins_b": 3,
+            "p_value": 0.22656,
+            "p_holm": 1.0
+          }
+        },
+        "mo_v1_legacy_k4_knee": {
+          "pass": {
+            "wins_a": 10,
+            "wins_b": 6,
+            "p_value": 0.4545,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 7,
+            "wins_b": 6,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "mo_wo_f3_k4_knee": {
+          "pass": {
+            "wins_a": 9,
+            "wins_b": 6,
+            "p_value": 0.60724,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 7,
+            "wins_b": 5,
+            "p_value": 0.77441,
+            "p_holm": 1.0
+          }
+        },
+        "mo_memetic_k4_knee": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "mo_unified_cv_k4_knee": {
+          "pass": {
+            "wins_a": 8,
+            "wins_b": 4,
+            "p_value": 0.3877,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 8,
+            "wins_b": 3,
+            "p_value": 0.22656,
+            "p_holm": 1.0
+          }
+        }
+      },
+      "sample_trace_mo": [
+        [
+          48,
+          0.428909586056645
+        ],
+        [
+          249,
+          0.45587792755991297
+        ],
+        [
+          416,
+          0.46420894607843144
+        ],
+        [
+          549,
+          0.46576947167755994
+        ],
+        [
+          660,
+          0.4692937091503269
+        ],
+        [
+          745,
+          0.4692937091503269
+        ],
+        [
+          825,
+          0.4692937091503269
+        ],
+        [
+          886,
+          0.4692937091503269
+        ],
+        [
+          962,
+          0.4692937091503269
+        ],
+        [
+          1033,
+          0.4692937091503269
+        ],
+        [
+          1110,
+          0.4692937091503269
+        ],
+        [
+          1151,
+          0.4692937091503269
+        ],
+        [
+          1210,
+          0.4692937091503269
+        ]
+      ],
+      "sample_trace_rp": [
+        [
+          121,
+          0.4440477941176472
+        ],
+        [
+          242,
+          0.4440477941176472
+        ],
+        [
+          363,
+          0.4479323257080611
+        ],
+        [
+          484,
+          0.4479323257080611
+        ],
+        [
+          605,
+          0.45402301198257083
+        ],
+        [
+          726,
+          0.45402301198257083
+        ],
+        [
+          847,
+          0.4658203976034859
+        ],
+        [
+          968,
+          0.4658203976034859
+        ],
+        [
+          1089,
+          0.4658203976034859
+        ],
+        [
+          1210,
+          0.4658203976034859
+        ],
+        [
+          1218,
+          0.4658203976034859
+        ]
+      ]
+    },
+    "nadeau_bengio_10splits": {
+      "n_splits": 10,
+      "n_tr": 75,
+      "n_te": 75,
+      "hv3_mo_vs": {
+        "rp": {
+          "mean_diff": -0.01808,
+          "t_stat": -0.5378,
+          "p_value": 0.60378
+        },
+        "sw": {
+          "mean_diff": -0.01634,
+          "t_stat": -0.8554,
+          "p_value": 0.4145
+        },
+        "dpp": {
+          "mean_diff": 0.00034,
+          "t_stat": 0.0097,
+          "p_value": 0.99247
+        },
+        "gdiv": {
+          "mean_diff": 0.00341,
+          "t_stat": 0.1284,
+          "p_value": 0.90064
+        },
+        "ose": {
+          "mean_diff": 0.07095,
+          "t_stat": 1.5171,
+          "p_value": 0.16355
+        }
+      },
+      "pass_mo_vs": {
+        "dpp": {
+          "mean_diff": -0.01333,
+          "t_stat": -0.4129,
+          "p_value": 0.68937
+        },
+        "gdiv": {
+          "mean_diff": -0.004,
+          "t_stat": -0.1515,
+          "p_value": 0.88295
+        },
+        "ose": {
+          "mean_diff": 0.04,
+          "t_stat": 0.7054,
+          "p_value": 0.49843
+        }
+      },
+      "vote_mo_vs": {
+        "dpp": {
+          "mean_diff": -0.008,
+          "t_stat": -0.3015,
+          "p_value": 0.76987
+        },
+        "gdiv": {
+          "mean_diff": -0.01067,
+          "t_stat": -0.6719,
+          "p_value": 0.51854
+        },
+        "ose": {
+          "mean_diff": 0.052,
+          "t_stat": 1.0407,
+          "p_value": 0.32516
+        }
+      }
+    }
+  },
+  "dream": {
+    "cv5_k4": {
+      "k": 4,
+      "n_unique_tasks": 150,
+      "n_folds": 5,
+      "oracle_bank_pass": 0.8133,
+      "oracle_ose_pass": 0.7733,
+      "mean_evals": {
+        "mo_evoteam": 1189.0,
+        "random_pareto": 1188.6,
+        "scalarized_sweep": 1765.8
+      },
+      "alpha_wrong_inner_cv_choices": [
+        0.35,
+        0.0,
+        0.0,
+        0.15,
+        0.35
+      ],
+      "methods": {
+        "antithetic_k4": {
+          "pass_mean": 0.58,
+          "vote_mean": 0.5067,
+          "zvote_mean": 0.5,
+          "single_hv": 0.2939,
+          "hv3": 0.298,
+          "hv_full": 0.298,
+          "pf_size": 1.0,
+          "tie_rate": 0.4333,
+          "oof_pass": 0.58,
+          "oof_vote": 0.5067,
+          "wilson_pass_95": [
+            0.5,
+            0.656
+          ],
+          "wilson_vote_95": [
+            0.4275,
+            0.5855
+          ]
+        },
+        "dpp_k4": {
+          "pass_mean": 0.6667,
+          "vote_mean": 0.54,
+          "zvote_mean": 0.5267,
+          "single_hv": 0.36,
+          "hv3": 0.3629,
+          "hv_full": 0.3629,
+          "pf_size": 1.0,
+          "tie_rate": 0.1933,
+          "oof_pass": 0.6667,
+          "oof_vote": 0.54,
+          "wilson_pass_95": [
+            0.5879,
+            0.7371
+          ],
+          "wilson_vote_95": [
+            0.4602,
+            0.6178
+          ]
+        },
+        "eb_sampler_k4": {
+          "pass_mean": 0.58,
+          "vote_mean": 0.5,
+          "zvote_mean": 0.5067,
+          "single_hv": 0.29,
+          "hv3": 0.292,
+          "hv_full": 0.292,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.58,
+          "oof_vote": 0.5,
+          "wilson_pass_95": [
+            0.5,
+            0.656
+          ],
+          "wilson_vote_95": [
+            0.421,
+            0.579
+          ]
+        },
+        "exact_pf_k4_cov": {
+          "pass_mean": 0.6667,
+          "vote_mean": 0.52,
+          "zvote_mean": 0.5,
+          "single_hv": 0.3467,
+          "hv3": 0.35,
+          "hv_full": 0.35,
+          "pf_size": 1.0,
+          "tie_rate": 0.2667,
+          "oof_pass": 0.6667,
+          "oof_vote": 0.52,
+          "wilson_pass_95": [
+            0.5879,
+            0.7371
+          ],
+          "wilson_vote_95": [
+            0.4406,
+            0.5984
+          ]
+        },
+        "exact_pf_k4_knee": {
+          "pass_mean": 0.6533,
+          "vote_mean": 0.5133,
+          "zvote_mean": 0.5,
+          "single_hv": 0.3354,
+          "hv3": 0.3542,
+          "hv_full": 0.4138,
+          "pf_size": 18.6,
+          "tie_rate": 0.2467,
+          "oof_pass": 0.6533,
+          "oof_vote": 0.5133,
+          "wilson_pass_95": [
+            0.5742,
+            0.7248
+          ],
+          "wilson_vote_95": [
+            0.434,
+            0.592
+          ]
+        },
+        "exact_pf_k4_vote": {
+          "pass_mean": 0.6467,
+          "vote_mean": 0.52,
+          "zvote_mean": 0.52,
+          "single_hv": 0.3363,
+          "hv3": 0.3402,
+          "hv_full": 0.3402,
+          "pf_size": 1.0,
+          "tie_rate": 0.24,
+          "oof_pass": 0.6467,
+          "oof_vote": 0.52,
+          "wilson_pass_95": [
+            0.5674,
+            0.7186
+          ],
+          "wilson_vote_95": [
+            0.4406,
+            0.5984
+          ]
+        },
+        "greedy_default_k1": {
+          "pass_mean": 0.36,
+          "vote_mean": 0.36,
+          "zvote_mean": 0.36,
+          "single_hv": 0.1296,
+          "hv3": 0.1329,
+          "hv_full": 0.1329,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.36,
+          "oof_vote": 0.36,
+          "wilson_pass_95": [
+            0.2876,
+            0.4394
+          ],
+          "wilson_vote_95": [
+            0.2876,
+            0.4394
+          ]
+        },
+        "greedy_submod_k4": {
+          "pass_mean": 0.6733,
+          "vote_mean": 0.54,
+          "zvote_mean": 0.5667,
+          "single_hv": 0.3636,
+          "hv3": 0.3673,
+          "hv_full": 0.3673,
+          "pf_size": 1.0,
+          "tie_rate": 0.3867,
+          "oof_pass": 0.6733,
+          "oof_vote": 0.54,
+          "wilson_pass_95": [
+            0.5948,
+            0.7432
+          ],
+          "wilson_vote_95": [
+            0.4602,
+            0.6178
+          ]
+        },
+        "mo_evoteam_k4_cov": {
+          "pass_mean": 0.6667,
+          "vote_mean": 0.52,
+          "zvote_mean": 0.5,
+          "single_hv": 0.3467,
+          "hv3": 0.35,
+          "hv_full": 0.35,
+          "pf_size": 1.0,
+          "tie_rate": 0.2667
+        },
+        "mo_evoteam_k4_knee": {
+          "pass_mean": 0.6533,
+          "vote_mean": 0.5133,
+          "zvote_mean": 0.5,
+          "single_hv": 0.3354,
+          "hv3": 0.3542,
+          "hv_full": 0.4138,
+          "pf_size": 18.48,
+          "tie_rate": 0.2467,
+          "oof_pass": 0.6533,
+          "oof_vote": 0.5133,
+          "wilson_pass_95": [
+            0.5742,
+            0.7248
+          ],
+          "wilson_vote_95": [
+            0.434,
+            0.592
+          ]
+        },
+        "mo_evoteam_k4_vote": {
+          "pass_mean": 0.6453,
+          "vote_mean": 0.52,
+          "zvote_mean": 0.5227,
+          "single_hv": 0.3356,
+          "hv3": 0.3394,
+          "hv_full": 0.3394,
+          "pf_size": 1.0,
+          "tie_rate": 0.24,
+          "oof_pass": 0.64,
+          "oof_vote": 0.52,
+          "wilson_pass_95": [
+            0.5606,
+            0.7124
+          ],
+          "wilson_vote_95": [
+            0.4406,
+            0.5984
+          ]
+        },
+        "mo_memetic_k4_knee": {
+          "pass_mean": 0.6533,
+          "vote_mean": 0.5133,
+          "zvote_mean": 0.5,
+          "single_hv": 0.3354,
+          "hv3": 0.3542,
+          "hv_full": 0.4138,
+          "pf_size": 18.6,
+          "tie_rate": 0.2467,
+          "oof_pass": 0.6533,
+          "oof_vote": 0.5133,
+          "wilson_pass_95": [
+            0.5742,
+            0.7248
+          ],
+          "wilson_vote_95": [
+            0.434,
+            0.592
+          ]
+        },
+        "mo_unified_cv_k4_knee": {
+          "pass_mean": 0.64,
+          "vote_mean": 0.52,
+          "zvote_mean": 0.5133,
+          "single_hv": 0.3328,
+          "hv3": 0.3562,
+          "hv_full": 0.4227,
+          "pf_size": 22.8,
+          "tie_rate": 0.2333,
+          "oof_pass": 0.64,
+          "oof_vote": 0.52,
+          "wilson_pass_95": [
+            0.5606,
+            0.7124
+          ],
+          "wilson_vote_95": [
+            0.4406,
+            0.5984
+          ]
+        },
+        "mo_v1_legacy_k4_knee": {
+          "pass_mean": 0.6467,
+          "vote_mean": 0.4933,
+          "zvote_mean": 0.5067,
+          "single_hv": 0.319,
+          "hv3": 0.352,
+          "hv_full": 0.4269,
+          "pf_size": 15.6,
+          "tie_rate": 0.46,
+          "oof_pass": 0.6467,
+          "oof_vote": 0.4933,
+          "wilson_pass_95": [
+            0.5674,
+            0.7186
+          ],
+          "wilson_vote_95": [
+            0.4145,
+            0.5725
+          ]
+        },
+        "mo_wo_f3_k4_knee": {
+          "pass_mean": 0.6467,
+          "vote_mean": 0.5267,
+          "zvote_mean": 0.5333,
+          "single_hv": 0.3406,
+          "hv3": 0.3693,
+          "hv_full": 0.3989,
+          "pf_size": 7.8,
+          "tie_rate": 0.24,
+          "oof_pass": 0.6467,
+          "oof_vote": 0.5267,
+          "wilson_pass_95": [
+            0.5674,
+            0.7186
+          ],
+          "wilson_vote_95": [
+            0.4471,
+            0.6049
+          ]
+        },
+        "ose_k4": {
+          "pass_mean": 0.5867,
+          "vote_mean": 0.4667,
+          "zvote_mean": 0.4067,
+          "single_hv": 0.2738,
+          "hv3": 0.2791,
+          "hv_full": 0.2791,
+          "pf_size": 1.0,
+          "tie_rate": 0.44,
+          "oof_pass": 0.5867,
+          "oof_vote": 0.4667,
+          "wilson_pass_95": [
+            0.5067,
+            0.6623
+          ],
+          "wilson_vote_95": [
+            0.3887,
+            0.5463
+          ]
+        },
+        "ose_t10": {
+          "pass_mean": 0.5933,
+          "vote_mean": 0.4867,
+          "zvote_mean": 0.5,
+          "single_hv": 0.2888,
+          "hv3": 0.2989,
+          "hv_full": 0.2989,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.5933,
+          "oof_vote": 0.4867,
+          "wilson_pass_95": [
+            0.5133,
+            0.6687
+          ],
+          "wilson_vote_95": [
+            0.408,
+            0.566
+          ]
+        },
+        "ose_t20": {
+          "pass_mean": 0.56,
+          "vote_mean": 0.4133,
+          "zvote_mean": 0.4,
+          "single_hv": 0.2315,
+          "hv3": 0.2333,
+          "hv_full": 0.2333,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.56,
+          "oof_vote": 0.4133,
+          "wilson_pass_95": [
+            0.48,
+            0.637
+          ],
+          "wilson_vote_95": [
+            0.3377,
+            0.4933
+          ]
+        },
+        "ose_t50": {
+          "pass_mean": 0.48,
+          "vote_mean": 0.34,
+          "zvote_mean": 0.34,
+          "single_hv": 0.1632,
+          "hv3": 0.1636,
+          "hv_full": 0.1636,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.48,
+          "oof_vote": 0.34,
+          "wilson_pass_95": [
+            0.4016,
+            0.5594
+          ],
+          "wilson_vote_95": [
+            0.269,
+            0.419
+          ]
+        },
+        "ose_tuned_k4": {
+          "pass_mean": 0.5933,
+          "vote_mean": 0.4867,
+          "zvote_mean": 0.5,
+          "single_hv": 0.2888,
+          "hv3": 0.2989,
+          "hv_full": 0.2989,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.5933,
+          "oof_vote": 0.4867,
+          "wilson_pass_95": [
+            0.5133,
+            0.6687
+          ],
+          "wilson_vote_95": [
+            0.408,
+            0.566
+          ]
+        },
+        "random_bank_k4": {
+          "pass_mean": 0.6533,
+          "vote_mean": 0.4533,
+          "zvote_mean": 0.4667,
+          "single_hv": 0.2962,
+          "hv3": 0.3029,
+          "hv_full": 0.3029,
+          "pf_size": 1.0,
+          "tie_rate": 0.5467,
+          "oof_pass": 0.6533,
+          "oof_vote": 0.4533,
+          "wilson_pass_95": [
+            0.5742,
+            0.7248
+          ],
+          "wilson_vote_95": [
+            0.3758,
+            0.5332
+          ]
+        },
+        "random_pareto_k4_knee": {
+          "pass_mean": 0.6467,
+          "vote_mean": 0.5133,
+          "zvote_mean": 0.52,
+          "single_hv": 0.332,
+          "hv3": 0.3791,
+          "hv_full": 0.4071,
+          "pf_size": 4.8,
+          "tie_rate": 0.24,
+          "oof_pass": 0.6467,
+          "oof_vote": 0.5133,
+          "wilson_pass_95": [
+            0.5674,
+            0.7186
+          ],
+          "wilson_vote_95": [
+            0.434,
+            0.592
+          ]
+        },
+        "remdm_k4": {
+          "pass_mean": 0.6067,
+          "vote_mean": 0.4733,
+          "zvote_mean": 0.48,
+          "single_hv": 0.2872,
+          "hv3": 0.2929,
+          "hv_full": 0.2929,
+          "pf_size": 1.0,
+          "tie_rate": 0.0,
+          "oof_pass": 0.6067,
+          "oof_vote": 0.4733,
+          "wilson_pass_95": [
+            0.5268,
+            0.6812
+          ],
+          "wilson_vote_95": [
+            0.3951,
+            0.5529
+          ]
+        },
+        "scalarized_sweep_k4_knee": {
+          "pass_mean": 0.6467,
+          "vote_mean": 0.52,
+          "zvote_mean": 0.5267,
+          "single_hv": 0.3363,
+          "hv3": 0.3653,
+          "hv_full": 0.3824,
+          "pf_size": 4.2,
+          "tie_rate": 0.26,
+          "oof_pass": 0.6467,
+          "oof_vote": 0.52,
+          "wilson_pass_95": [
+            0.5674,
+            0.7186
+          ],
+          "wilson_vote_95": [
+            0.4406,
+            0.5984
+          ]
+        },
+        "so_evoteam_k4": {
+          "pass_mean": 0.6333,
+          "vote_mean": 0.5133,
+          "zvote_mean": 0.5133,
+          "single_hv": 0.3251,
+          "hv3": 0.3293,
+          "hv_full": 0.3293,
+          "pf_size": 1.0,
+          "tie_rate": 0.2533,
+          "oof_pass": 0.6333,
+          "oof_vote": 0.5133,
+          "wilson_pass_95": [
+            0.5538,
+            0.7062
+          ],
+          "wilson_vote_95": [
+            0.434,
+            0.592
+          ]
+        },
+        "topk_indiv_k4": {
+          "pass_mean": 0.5933,
+          "vote_mean": 0.5267,
+          "zvote_mean": 0.5067,
+          "single_hv": 0.3125,
+          "hv3": 0.3202,
+          "hv_full": 0.3202,
+          "pf_size": 1.0,
+          "tie_rate": 0.2,
+          "oof_pass": 0.5933,
+          "oof_vote": 0.5267,
+          "wilson_pass_95": [
+            0.5133,
+            0.6687
+          ],
+          "wilson_vote_95": [
+            0.4471,
+            0.6049
+          ]
+        }
+      },
+      "ose_scaling_curve": {
+        "2": {
+          "pass_at_k": 0.452,
+          "vote_at_k": 0.384
+        },
+        "4": {
+          "pass_at_k": 0.6067,
+          "vote_at_k": 0.46
+        },
+        "8": {
+          "pass_at_k": 0.7133,
+          "vote_at_k": 0.492
+        },
+        "12": {
+          "pass_at_k": 0.7733,
+          "vote_at_k": 0.5267
+        }
+      },
+      "ecm_pass_linear": 1.44,
+      "ecm_vote_linear": 2.81,
+      "mcnemar_unique_oof_knee_vs": {
+        "greedy_default_k1": {
+          "pass": {
+            "wins_a": 47,
+            "wins_b": 3,
+            "p_value": 0.0,
+            "p_holm": 0.0
+          },
+          "vote": {
+            "wins_a": 28,
+            "wins_b": 5,
+            "p_value": 7e-05,
+            "p_holm": 0.00161
+          }
+        },
+        "topk_indiv_k4": {
+          "pass": {
+            "wins_a": 15,
+            "wins_b": 6,
+            "p_value": 0.07835,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 3,
+            "wins_b": 5,
+            "p_value": 0.72656,
+            "p_holm": 1.0
+          }
+        },
+        "greedy_submod_k4": {
+          "pass": {
+            "wins_a": 2,
+            "wins_b": 5,
+            "p_value": 0.45312,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 3,
+            "wins_b": 7,
+            "p_value": 0.34375,
+            "p_holm": 1.0
+          }
+        },
+        "dpp_k4": {
+          "pass": {
+            "wins_a": 3,
+            "wins_b": 5,
+            "p_value": 0.72656,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 1,
+            "wins_b": 5,
+            "p_value": 0.21875,
+            "p_holm": 1.0
+          }
+        },
+        "antithetic_k4": {
+          "pass": {
+            "wins_a": 21,
+            "wins_b": 10,
+            "p_value": 0.07076,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 12,
+            "wins_b": 11,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "ose_k4": {
+          "pass": {
+            "wins_a": 23,
+            "wins_b": 13,
+            "p_value": 0.1325,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 21,
+            "wins_b": 14,
+            "p_value": 0.3105,
+            "p_holm": 1.0
+          }
+        },
+        "ose_tuned_k4": {
+          "pass": {
+            "wins_a": 20,
+            "wins_b": 11,
+            "p_value": 0.14961,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 12,
+            "wins_b": 8,
+            "p_value": 0.50344,
+            "p_holm": 1.0
+          }
+        },
+        "remdm_k4": {
+          "pass": {
+            "wins_a": 21,
+            "wins_b": 14,
+            "p_value": 0.3105,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 11,
+            "wins_b": 5,
+            "p_value": 0.21011,
+            "p_holm": 1.0
+          }
+        },
+        "eb_sampler_k4": {
+          "pass": {
+            "wins_a": 24,
+            "wins_b": 13,
+            "p_value": 0.09887,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 16,
+            "wins_b": 14,
+            "p_value": 0.85554,
+            "p_holm": 1.0
+          }
+        },
+        "ose_t10": {
+          "pass": {
+            "wins_a": 20,
+            "wins_b": 11,
+            "p_value": 0.14961,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 12,
+            "wins_b": 8,
+            "p_value": 0.50344,
+            "p_holm": 1.0
+          }
+        },
+        "ose_t20": {
+          "pass": {
+            "wins_a": 32,
+            "wins_b": 18,
+            "p_value": 0.06491,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 25,
+            "wins_b": 10,
+            "p_value": 0.01667,
+            "p_holm": 0.36674
+          }
+        },
+        "ose_t50": {
+          "pass": {
+            "wins_a": 38,
+            "wins_b": 12,
+            "p_value": 0.00031,
+            "p_holm": 0.00713
+          },
+          "vote": {
+            "wins_a": 33,
+            "wins_b": 7,
+            "p_value": 4e-05,
+            "p_holm": 0.00096
+          }
+        },
+        "random_bank_k4": {
+          "pass": {
+            "wins_a": 14,
+            "wins_b": 14,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 16,
+            "wins_b": 7,
+            "p_value": 0.09314,
+            "p_holm": 1.0
+          }
+        },
+        "exact_pf_k4_knee": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "exact_pf_k4_cov": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 2,
+            "p_value": 0.5,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 0,
+            "wins_b": 1,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "exact_pf_k4_vote": {
+          "pass": {
+            "wins_a": 1,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 3,
+            "wins_b": 4,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "mo_evoteam_k4_vote": {
+          "pass": {
+            "wins_a": 3,
+            "wins_b": 1,
+            "p_value": 0.625,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 4,
+            "wins_b": 5,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "random_pareto_k4_knee": {
+          "pass": {
+            "wins_a": 6,
+            "wins_b": 5,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 6,
+            "wins_b": 6,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "scalarized_sweep_k4_knee": {
+          "pass": {
+            "wins_a": 10,
+            "wins_b": 9,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 7,
+            "wins_b": 8,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "so_evoteam_k4": {
+          "pass": {
+            "wins_a": 7,
+            "wins_b": 4,
+            "p_value": 0.54883,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 5,
+            "wins_b": 5,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "mo_v1_legacy_k4_knee": {
+          "pass": {
+            "wins_a": 9,
+            "wins_b": 8,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 11,
+            "wins_b": 8,
+            "p_value": 0.64761,
+            "p_holm": 1.0
+          }
+        },
+        "mo_wo_f3_k4_knee": {
+          "pass": {
+            "wins_a": 10,
+            "wins_b": 9,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 5,
+            "wins_b": 7,
+            "p_value": 0.77441,
+            "p_holm": 1.0
+          }
+        },
+        "mo_memetic_k4_knee": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        },
+        "mo_unified_cv_k4_knee": {
+          "pass": {
+            "wins_a": 3,
+            "wins_b": 1,
+            "p_value": 0.625,
+            "p_holm": 1.0
+          },
+          "vote": {
+            "wins_a": 1,
+            "wins_b": 2,
+            "p_value": 1.0,
+            "p_holm": 1.0
+          }
+        }
+      },
+      "sample_trace_mo": [
+        [
+          48,
+          0.3481222766884531
+        ],
+        [
+          251,
+          0.36876245915032674
+        ],
+        [
+          435,
+          0.3750494961873639
+        ],
+        [
+          558,
+          0.3773440223311547
+        ],
+        [
+          661,
+          0.37739712690631816
+        ],
+        [
+          755,
+          0.37743287037037043
+        ],
+        [
+          835,
+          0.3774389978213508
+        ],
+        [
+          910,
+          0.3774389978213508
+        ],
+        [
+          987,
+          0.3774389978213508
+        ],
+        [
+          1045,
+          0.3774389978213508
+        ],
+        [
+          1115,
+          0.3774389978213508
+        ],
+        [
+          1164,
+          0.3774389978213508
+        ],
+        [
+          1211,
+          0.3774389978213508
+        ]
+      ],
+      "sample_trace_rp": [
+        [
+          124,
+          0.35905718954248367
+        ],
+        [
+          248,
+          0.36529411764705877
+        ],
+        [
+          372,
+          0.37072828159041393
+        ],
+        [
+          496,
+          0.37072828159041393
+        ],
+        [
+          620,
+          0.37072828159041393
+        ],
+        [
+          744,
+          0.37072828159041393
+        ],
+        [
+          868,
+          0.37072828159041393
+        ],
+        [
+          992,
+          0.37072828159041393
+        ],
+        [
+          1116,
+          0.37072828159041393
+        ],
+        [
+          1240,
+          0.3711422249455338
+        ],
+        [
+          1245,
+          0.3711422249455338
+        ]
+      ]
+    },
+    "nadeau_bengio_10splits": {
+      "n_splits": 10,
+      "n_tr": 75,
+      "n_te": 75,
+      "hv3_mo_vs": {
+        "rp": {
+          "mean_diff": -0.0115,
+          "t_stat": -0.4488,
+          "p_value": 0.6642
+        },
+        "sw": {
+          "mean_diff": -0.01616,
+          "t_stat": -0.5972,
+          "p_value": 0.56511
+        },
+        "dpp": {
+          "mean_diff": 0.01074,
+          "t_stat": 0.4135,
+          "p_value": 0.6889
+        },
+        "gdiv": {
+          "mean_diff": 0.01609,
+          "t_stat": 0.3632,
+          "p_value": 0.72484
+        },
+        "ose": {
+          "mean_diff": 0.05134,
+          "t_stat": 0.8279,
+          "p_value": 0.42916
+        }
+      },
+      "pass_mo_vs": {
+        "dpp": {
+          "mean_diff": -0.01067,
+          "t_stat": -0.3015,
+          "p_value": 0.76987
+        },
+        "gdiv": {
+          "mean_diff": -0.01867,
+          "t_stat": -0.3015,
+          "p_value": 0.76987
+        },
+        "ose": {
+          "mean_diff": 0.01733,
+          "t_stat": 0.2238,
+          "p_value": 0.82792
+        }
+      },
+      "vote_mo_vs": {
+        "dpp": {
+          "mean_diff": 0.004,
+          "t_stat": 0.1469,
+          "p_value": 0.88641
+        },
+        "gdiv": {
+          "mean_diff": 0.02133,
+          "t_stat": 0.4982,
+          "p_value": 0.63031
+        },
+        "ose": {
+          "mean_diff": 0.04933,
+          "t_stat": 1.2641,
+          "p_value": 0.23796
+        }
+      }
+    }
+  },
+  "cross_model": {
+    "llada_to_dream": {
+      "n_target_tasks": 150,
+      "spearman_rho": 0.5061,
+      "spearman_p": 0.01162,
+      "inner_cv_alpha_wrong": 0.15,
+      "methods": {
+        "mo_evoteam_knee": {
+          "pass": 0.6133,
+          "vote": 0.5,
+          "zvote_nontrans": 0.5067,
+          "wilson_pass_95": [
+            0.5335,
+            0.6875
+          ],
+          "wilson_vote_95": [
+            0.421,
+            0.579
+          ],
+          "team": [
+            0,
+            3,
+            7,
+            13
+          ]
+        },
+        "mo_unified_cv": {
+          "pass": 0.6133,
+          "vote": 0.5,
+          "zvote_nontrans": 0.5067,
+          "wilson_pass_95": [
+            0.5335,
+            0.6875
+          ],
+          "wilson_vote_95": [
+            0.421,
+            0.579
+          ],
+          "team": [
+            0,
+            3,
+            7,
+            13
+          ]
+        },
+        "dpp": {
+          "pass": 0.6333,
+          "vote": 0.52,
+          "zvote_nontrans": 0.5267,
+          "wilson_pass_95": [
+            0.5538,
+            0.7062
+          ],
+          "wilson_vote_95": [
+            0.4406,
+            0.5984
+          ],
+          "team": [
+            3,
+            7,
+            8,
+            13
+          ]
+        },
+        "greedy_submod": {
+          "pass": 0.6533,
+          "vote": 0.5133,
+          "zvote_nontrans": 0.5067,
+          "wilson_pass_95": [
+            0.5742,
+            0.7248
+          ],
+          "wilson_vote_95": [
+            0.434,
+            0.592
+          ],
+          "team": [
+            0,
+            7,
+            8,
+            9
+          ]
+        },
+        "topk_indiv": {
+          "pass": 0.5867,
+          "vote": 0.4933,
+          "zvote_nontrans": 0.4933,
+          "wilson_pass_95": [
+            0.5067,
+            0.6623
+          ],
+          "wilson_vote_95": [
+            0.4145,
+            0.5725
+          ],
+          "team": [
+            0,
+            2,
+            8,
+            14
+          ]
+        },
+        "antithetic": {
+          "pass": 0.58,
+          "vote": 0.5067,
+          "zvote_nontrans": 0.5,
+          "wilson_pass_95": [
+            0.5,
+            0.656
+          ],
+          "wilson_vote_95": [
+            0.4275,
+            0.5855
+          ],
+          "team": [
+            0,
+            9,
+            16,
+            19
+          ]
+        },
+        "ose_k4": {
+          "pass": 0.6333,
+          "vote": 0.4733,
+          "wilson_pass_95": [
+            0.5538,
+            0.7062
+          ],
+          "wilson_vote_95": [
+            0.3951,
+            0.5529
+          ]
+        },
+        "ose_tuned_k4": {
+          "source_best_key": "ose_t20",
+          "pass": 0.56,
+          "vote": 0.4133
+        },
+        "remdm_k4": {
+          "pass": 0.6067,
+          "vote": 0.4733
+        },
+        "eb_sampler_k4": {
+          "pass": 0.58,
+          "vote": 0.5
+        }
+      },
+      "mcnemar_knee_vs": {
+        "mo_unified_cv": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0
+          },
+          "vote": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0
+          }
+        },
+        "dpp": {
+          "pass": {
+            "wins_a": 4,
+            "wins_b": 7,
+            "p_value": 0.54883
+          },
+          "vote": {
+            "wins_a": 3,
+            "wins_b": 6,
+            "p_value": 0.50781
+          }
+        },
+        "greedy_submod": {
+          "pass": {
+            "wins_a": 4,
+            "wins_b": 10,
+            "p_value": 0.17957
+          },
+          "vote": {
+            "wins_a": 5,
+            "wins_b": 7,
+            "p_value": 0.77441
+          }
+        },
+        "topk_indiv": {
+          "pass": {
+            "wins_a": 13,
+            "wins_b": 9,
+            "p_value": 0.52347
+          },
+          "vote": {
+            "wins_a": 9,
+            "wins_b": 8,
+            "p_value": 1.0
+          }
+        },
+        "antithetic": {
+          "pass": {
+            "wins_a": 12,
+            "wins_b": 7,
+            "p_value": 0.35928
+          },
+          "vote": {
+            "wins_a": 11,
+            "wins_b": 12,
+            "p_value": 1.0
+          }
+        },
+        "ose_k4": {
+          "pass": {
+            "wins_a": 14,
+            "wins_b": 17,
+            "p_value": 0.7201
+          },
+          "vote": {
+            "wins_a": 15,
+            "wins_b": 11,
+            "p_value": 0.5572
+          }
+        },
+        "ose_tuned_k4": {
+          "pass": {
+            "wins_a": 30,
+            "wins_b": 22,
+            "p_value": 0.33175
+          },
+          "vote": {
+            "wins_a": 26,
+            "wins_b": 13,
+            "p_value": 0.05325
+          }
+        },
+        "remdm_k4": {
+          "pass": {
+            "wins_a": 13,
+            "wins_b": 12,
+            "p_value": 1.0
+          },
+          "vote": {
+            "wins_a": 10,
+            "wins_b": 6,
+            "p_value": 0.4545
+          }
+        },
+        "eb_sampler_k4": {
+          "pass": {
+            "wins_a": 17,
+            "wins_b": 12,
+            "p_value": 0.45826
+          },
+          "vote": {
+            "wins_a": 11,
+            "wins_b": 11,
+            "p_value": 1.0
+          }
+        }
+      }
+    },
+    "dream_to_llada": {
+      "n_target_tasks": 150,
+      "spearman_rho": 0.5061,
+      "spearman_p": 0.01162,
+      "inner_cv_alpha_wrong": 0.0,
+      "methods": {
+        "mo_evoteam_knee": {
+          "pass": 0.7133,
+          "vote": 0.58,
+          "zvote_nontrans": 0.58,
+          "wilson_pass_95": [
+            0.6364,
+            0.7797
+          ],
+          "wilson_vote_95": [
+            0.5,
+            0.656
+          ],
+          "team": [
+            1,
+            6,
+            8,
+            15
+          ]
+        },
+        "mo_unified_cv": {
+          "pass": 0.7133,
+          "vote": 0.58,
+          "zvote_nontrans": 0.58,
+          "wilson_pass_95": [
+            0.6364,
+            0.7797
+          ],
+          "wilson_vote_95": [
+            0.5,
+            0.656
+          ],
+          "team": [
+            1,
+            6,
+            8,
+            15
+          ]
+        },
+        "dpp": {
+          "pass": 0.7333,
+          "vote": 0.5933,
+          "zvote_nontrans": 0.6267,
+          "wilson_pass_95": [
+            0.6574,
+            0.7976
+          ],
+          "wilson_vote_95": [
+            0.5133,
+            0.6687
+          ],
+          "team": [
+            1,
+            7,
+            8,
+            20
+          ]
+        },
+        "greedy_submod": {
+          "pass": 0.7267,
+          "vote": 0.58,
+          "zvote_nontrans": 0.56,
+          "wilson_pass_95": [
+            0.6504,
+            0.7917
+          ],
+          "wilson_vote_95": [
+            0.5,
+            0.656
+          ],
+          "team": [
+            1,
+            7,
+            8,
+            17
+          ]
+        },
+        "topk_indiv": {
+          "pass": 0.7,
+          "vote": 0.6,
+          "zvote_nontrans": 0.6,
+          "wilson_pass_95": [
+            0.6224,
+            0.7676
+          ],
+          "wilson_vote_95": [
+            0.52,
+            0.675
+          ],
+          "team": [
+            3,
+            6,
+            8,
+            21
+          ]
+        },
+        "antithetic": {
+          "pass": 0.7267,
+          "vote": 0.5733,
+          "zvote_nontrans": 0.58,
+          "wilson_pass_95": [
+            0.6504,
+            0.7917
+          ],
+          "wilson_vote_95": [
+            0.4933,
+            0.6497
+          ],
+          "team": [
+            0,
+            9,
+            16,
+            19
+          ]
+        },
+        "ose_k4": {
+          "pass": 0.6867,
+          "vote": 0.5333,
+          "wilson_pass_95": [
+            0.6086,
+            0.7555
+          ],
+          "wilson_vote_95": [
+            0.4537,
+            0.6113
+          ]
+        },
+        "ose_tuned_k4": {
+          "source_best_key": "ose_t10",
+          "pass": 0.6533,
+          "vote": 0.5667
+        },
+        "remdm_k4": {
+          "pass": 0.6667,
+          "vote": 0.56
+        },
+        "eb_sampler_k4": {
+          "pass": 0.6267,
+          "vote": 0.5467
+        }
+      },
+      "mcnemar_knee_vs": {
+        "mo_unified_cv": {
+          "pass": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0
+          },
+          "vote": {
+            "wins_a": 0,
+            "wins_b": 0,
+            "p_value": 1.0
+          }
+        },
+        "dpp": {
+          "pass": {
+            "wins_a": 3,
+            "wins_b": 6,
+            "p_value": 0.50781
+          },
+          "vote": {
+            "wins_a": 7,
+            "wins_b": 9,
+            "p_value": 0.80362
+          }
+        },
+        "greedy_submod": {
+          "pass": {
+            "wins_a": 3,
+            "wins_b": 5,
+            "p_value": 0.72656
+          },
+          "vote": {
+            "wins_a": 11,
+            "wins_b": 11,
+            "p_value": 1.0
+          }
+        },
+        "topk_indiv": {
+          "pass": {
+            "wins_a": 8,
+            "wins_b": 6,
+            "p_value": 0.79053
+          },
+          "vote": {
+            "wins_a": 5,
+            "wins_b": 8,
+            "p_value": 0.58105
+          }
+        },
+        "antithetic": {
+          "pass": {
+            "wins_a": 10,
+            "wins_b": 12,
+            "p_value": 0.83181
+          },
+          "vote": {
+            "wins_a": 13,
+            "wins_b": 12,
+            "p_value": 1.0
+          }
+        },
+        "ose_k4": {
+          "pass": {
+            "wins_a": 19,
+            "wins_b": 15,
+            "p_value": 0.60759
+          },
+          "vote": {
+            "wins_a": 25,
+            "wins_b": 18,
+            "p_value": 0.36038
+          }
+        },
+        "ose_tuned_k4": {
+          "pass": {
+            "wins_a": 14,
+            "wins_b": 5,
+            "p_value": 0.06357
+          },
+          "vote": {
+            "wins_a": 10,
+            "wins_b": 8,
+            "p_value": 0.81453
+          }
+        },
+        "remdm_k4": {
+          "pass": {
+            "wins_a": 15,
+            "wins_b": 8,
+            "p_value": 0.21004
+          },
+          "vote": {
+            "wins_a": 14,
+            "wins_b": 11,
+            "p_value": 0.69004
+          }
+        },
+        "eb_sampler_k4": {
+          "pass": {
+            "wins_a": 18,
+            "wins_b": 5,
+            "p_value": 0.01062
+          },
+          "vote": {
+            "wins_a": 15,
+            "wins_b": 10,
+            "p_value": 0.42436
+          }
+        }
+      }
+    }
+  }
+}

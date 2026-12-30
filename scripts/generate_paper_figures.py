@@ -70,6 +70,32 @@ def _short_policy_label(name: str) -> str:
     return f"{p_map.get(parts[0], parts[0])}·{m_map.get(parts[1], parts[1])}·{t_map.get(parts[2], parts[2])}"
 
 
+def _load_bank_prefer_m24(banks_dir: Path, mt: str, dom: str) -> dict[str, Any] | None:
+    """Load plain M=24 bank, or slice first 24 policies from _m48 bank (for B200 FP16/BF16 layout)."""
+    b = _load_json(banks_dir / f"bank_{mt}_{dom}.json")
+    if b is not None:
+        return b
+    b48 = _load_json(banks_dir / f"bank_{mt}_{dom}_m48.json")
+    if b48 is None:
+        return None
+    out = dict(b48)
+    out["policies"] = list(b48["policies"][:24])
+    out["corr_mat"] = [row[:24] for row in b48["corr_mat"]]
+    out["ans_mat"] = [row[:24] for row in b48["ans_mat"]]
+    return out
+
+
+def _wilson_ci(p: float, n: int, z: float = 1.959963984540054) -> tuple[float, float]:
+    if n <= 0:
+        return 0.0, 0.0
+    k = round(p * n)
+    ph = k / float(n)
+    denom = 1.0 + z * z / n
+    center = (ph + z * z / (2.0 * n)) / denom
+    half = (z / denom) * np.sqrt((ph * (1.0 - ph) / n) + (z * z / (4.0 * n * n)))
+    return float(max(0.0, center - half)), float(min(1.0, center + half))
+
+
 def fig1_order_landscape(banks_dir: Path, out_dir: Path) -> Path:
     """Fig 1: (a) M=24 policy accuracy heatmap (2 models x 3 domains); (b) wrong-answer collision matrix."""
     domains = ["sudoku_hard", "countdown3", "gsm8k"]
@@ -77,21 +103,21 @@ def fig1_order_landscape(banks_dir: Path, out_dir: Path) -> Path:
     cols = []
     col_labels = []
     policies = None
-    ll_sud_corr = None
-    ll_sud_ans = None
+    dtype_lbl = ""
 
     for mt, m_lbl in (("llada", "LLaDA"), ("dream", "Dream")):
         for dom, dl in zip(domains, d_labels):
-            b = _load_json(banks_dir / f"bank_{mt}_{dom}.json")
+            b = _load_bank_prefer_m24(banks_dir, mt, dom)
             if b is None:
                 continue
             policies = b["policies"]
+            dtype_lbl = str(b.get("dtype", "")).upper()
             c = np.asarray(b["corr_mat"], dtype=np.float64)
             cols.append(c.mean(axis=0))
             col_labels.append(f"{m_lbl}\n{dl}")
-            if mt == "llada" and dom == "sudoku_hard":
-                ll_sud_corr = c
-                ll_sud_ans = b["ans_mat"]
+
+    if not cols or policies is None:
+        raise FileNotFoundError(f"No bank_*.json or bank_*_m48.json found in {banks_dir}")
 
     mat = np.stack(cols, axis=1)  # (24, 6)
     # Sort rows by mean accuracy across all 6 columns for clean visual structure.
@@ -103,10 +129,10 @@ def fig1_order_landscape(banks_dir: Path, out_dir: Path) -> Path:
 
     im1 = ax1.imshow(mat_s, aspect="auto", cmap="viridis", vmin=0.0, vmax=0.80)
     ax1.set_xticks(range(len(col_labels)))
-    ax1.set_xticklabels(col_labels, fontsize=6.5)
+    ax1.set_xticklabels(col_labels, fontsize=5.9)
     ax1.set_yticks(range(len(y_lbls)))
     ax1.set_yticklabels(y_lbls, fontsize=5.6)
-    ax1.set_title("(a) Policy Accuracy Across Models & Domains")
+    ax1.set_title(f"(a) Policy Accuracy ({dtype_lbl}, M=24)" if dtype_lbl else "(a) Policy Accuracy Across Models & Domains")
     for r in range(mat_s.shape[0]):
         for c_i in range(mat_s.shape[1]):
             val = mat_s[r, c_i]
@@ -123,7 +149,7 @@ def fig1_order_landscape(banks_dir: Path, out_dir: Path) -> Path:
     cb1.ax.tick_params(labelsize=6.5)
 
     # Panel (b): Unconditional wrong-answer collision Gram W (including __INVALID__) on LLaDA 4x4 Sudoku
-    b_ll = [_load_json(banks_dir / f"bank_llada_{d}.json") for d in domains]
+    b_ll = [_load_bank_prefer_m24(banks_dir, "llada", d) for d in domains]
     corr_all = np.vstack([np.asarray(b["corr_mat"], dtype=np.int32) for b in b_ll if b])
     ans_all = []
     for b in b_ll:
@@ -246,7 +272,7 @@ def fig3_convergence_and_scaling(v3_dir: Path, out_dir: Path) -> Path:
     ax1.set_ylabel("Train 2D Hypervolume")
     ax1.set_title("(a) Anytime Convergence vs. Eval Budget" + (" (M=48)" if d48 else " (M=24)"))
     ax1.grid(alpha=0.25, linestyle="--", linewidth=0.5)
-    ax1.legend(frameon=False, fontsize=6.2, loc="lower right")
+    ax1.legend(frameon=False, fontsize=5.5, loc="center right", bbox_to_anchor=(1.0, 0.56))
 
     # Panel (b): Fair 3-Point Test HV3 bar chart across key methods
     order_keys = [
@@ -256,6 +282,9 @@ def fig3_convergence_and_scaling(v3_dir: Path, out_dir: Path) -> Path:
         ("dpp_k4", "k-DPP"),
         ("greedy_submod_k4", "GDiv"),
         ("mo_v1_legacy_k4_knee", "MO-v1"),
+        ("ose_tuned_k4", "OSE-Tun"),
+        ("remdm_k4", "ReMDM"),
+        ("eb_sampler_k4", "EB-Samp"),
         ("ose_k4", "OSE-K4"),
     ]
     present = [(k, lbl) for k, lbl in order_keys if k in src["llada"]["cv5_k4"]["methods"]]
@@ -268,7 +297,7 @@ def fig3_convergence_and_scaling(v3_dir: Path, out_dir: Path) -> Path:
     ax2.set_xticks(x)
     ax2.set_xticklabels([lbl for _, lbl in present], rotation=20, ha="right", fontsize=6.8)
     ax2.set_ylabel(r"Fair 3-Point Test $\mathrm{HV}_3$")
-    ax2.set_title("(b) Cardinality-Matched Test $\\mathrm{HV}_3$ (5-Fold CV)")
+    ax2.set_title(r"(b) Cardinality-Matched Test $\mathrm{HV}_3$ (5-Fold CV)")
     ax2.grid(axis="y", alpha=0.25, linestyle="--", linewidth=0.5)
     ax2.legend(frameon=False, fontsize=6.5, loc="upper right")
     for bars in (b1, b2):
@@ -303,6 +332,11 @@ def fig4_transfer_and_confirmatory(v3_dir: Path, out_dir: Path) -> Path:
         ("antithetic", "Anti.", COLORS["sw"]),
         ("ose_k4", "OSE-K4", COLORS["ose"]),
     ]
+    conf_methods = methods + [
+        ("ose_tuned_k4", "OSE-Tuned", COLORS["ose_t"]),
+        ("remdm_k4", "ReMDM", COLORS["remdm"]),
+        ("eb_sampler_k4", "EB-Samp.", COLORS["eb"]),
+    ]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.75))
     dirs = [k for k in ("llada_to_dream", "dream_to_llada") if k in xm]
@@ -313,7 +347,7 @@ def fig4_transfer_and_confirmatory(v3_dir: Path, out_dir: Path) -> Path:
         for dk in dirs:
             r = xm[dk]["methods"][mk]
             v = r["vote"]
-            ci = r["wilson_vote_95"]
+            ci = r.get("wilson_vote_95") or _wilson_ci(v, int(xm[dk].get("n_target_tasks", 150)))
             vals.append(v); lo_e.append(max(0.0, v - ci[0])); hi_e.append(max(0.0, ci[1] - v))
         ax1.bar(x + (mi - (len(methods) - 1) / 2) * mw, vals, mw * 0.92, yerr=[lo_e, hi_e],
                 capsize=1.8, error_kw={"lw": 0.6}, color=col, label=ml)
@@ -324,33 +358,38 @@ def fig4_transfer_and_confirmatory(v3_dir: Path, out_dir: Path) -> Path:
     ax1.set_ylim(0.0, 0.80)
     ax1.grid(axis="y", alpha=0.25, linestyle="--", linewidth=0.5)
 
-    # Panel (b): Confirmatory disjoint held-out set if available, else LODO 6-fold avg
+    # Panel (b): Confirmatory disjoint held-out set if available
+    legend_handles, legend_labels = ax1.get_legend_handles_labels()
     if conf:
         c_keys = [m for m in ("llada", "dream") if m in conf]
+        active_cm = [(mk, ml, col) for mk, ml, col in conf_methods if all(mk in conf[m]["methods"] for m in c_keys)]
         xc = np.arange(len(c_keys))
-        for mi, (mk, ml, col) in enumerate(methods):
+        mcw = 0.84 / max(1, len(active_cm))
+        known_labels = set(legend_labels)
+        for mi, (mk, ml, col) in enumerate(active_cm):
             vals, lo_e, hi_e = [], [], []
             for m_k in c_keys:
                 r = conf[m_k]["methods"][mk]
                 v = r["vote"]
-                ci = r["wilson_vote_95"]
+                ci = r.get("wilson_vote_95") or _wilson_ci(v, int(conf[m_k].get("n_target_tasks", 150)))
                 vals.append(v); lo_e.append(max(0.0, v - ci[0])); hi_e.append(max(0.0, ci[1] - v))
-            ax2.bar(xc + (mi - (len(methods) - 1) / 2) * mw, vals, mw * 0.92, yerr=[lo_e, hi_e],
-                    capsize=1.8, error_kw={"lw": 0.6}, color=col)
+            bars = ax2.bar(xc + (mi - (len(active_cm) - 1) / 2) * mcw, vals, mcw * 0.92, yerr=[lo_e, hi_e],
+                           capsize=1.5, error_kw={"lw": 0.55}, color=col, label=(ml if ml not in known_labels else None))
+            if ml not in known_labels:
+                legend_handles.append(bars[0])
+                legend_labels.append(ml)
+                known_labels.add(ml)
         ax2.set_xticks(xc)
         ax2.set_xticklabels([f"{m.upper()}\n(Unseen N={conf[m]['n_target_tasks']})" for m in c_keys], fontsize=7.2)
         ax2.set_ylabel(r"Confirmatory $\mathrm{Vote}@4$ (95% Wilson CI)")
         ax2.set_title("(b) Untouched Confirmatory Test Set")
     else:
-        q_aud = _load_json(v3_dir / "quantization_int8_audit.json")
         ax2.text(0.5, 0.5, "Pending confirmatory\n(run with --run-confirmatory)", ha="center", va="center", transform=ax2.transAxes)
         ax2.set_title("(b) Untouched Confirmatory Test Set")
-        _ = q_aud
-    ax2.set_ylim(0.0, 0.80)
+    ax2.set_ylim(0.0, 0.82)
     ax2.grid(axis="y", alpha=0.25, linestyle="--", linewidth=0.5)
 
-    handles, labels = ax1.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=6, frameon=False, bbox_to_anchor=(0.5, -0.09))
+    fig.legend(legend_handles, legend_labels, loc="lower center", ncol=min(len(legend_labels), 9), frameon=False, bbox_to_anchor=(0.5, -0.09), fontsize=6.2, columnspacing=0.9, handletextpad=0.35)
     plt.tight_layout(w_pad=1.6)
     out = out_dir / "fig4_transfer_confirmatory.pdf"
     fig.savefig(out, bbox_inches="tight")

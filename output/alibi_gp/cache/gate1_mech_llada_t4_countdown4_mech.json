@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "domain": "countdown4",
+    "n_scanned": 120,
+    "base_draft_acc": 0.0333,
+    "n_seed_ok": 0,
+    "n_caliper_matched": 0,
+    "caliper_coverage": 0.0,
+    "excluded_count": 120,
+    "excluded_acc": 0.0333,
+    "excluded_mean_elig_len": 0.23,
+    "n_wrong_eval": 0,
+    "n_correct_eval": 0,
+    "n_rewired_attempted": 0,
+    "n_rewired_matched": 0,
+    "n_nan_total": 0,
+    "stats_wrong_exact": {
+      "n_rows": 0,
+      "n_clusters": 0
+    },
+    "stats_wrong_tok": {
+      "n_rows": 0,
+      "n_clusters": 0
+    },
+    "stats_wrong_nll": {
+      "n_rows": 0,
+      "n_clusters": 0
+    },
+    "stats_correct_exact": {
+      "n_rows": 0,
+      "n_clusters": 0
+    },
+    "stats_rewired_exact": {
+      "n_rows": 0,
+      "n_clusters": 0
+    }
+  },
+  "wrong": [],
+  "correct": [],
+  "rewired_wrong": []
+}

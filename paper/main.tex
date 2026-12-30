@@ -23,7 +23,6 @@
 
 \newcommand{\MO}{\textsc{MO-EvoTeam}}
 \newcommand{\OSE}{\textsc{OSE}}
-\newcommand{\pending}[1]{\textcolor{blue}{\emph{[Pending GPU: #1]}}}
 
 \begin{document}
 
@@ -52,8 +51,8 @@
 
 \keywords{Masked diffusion language models, evolutionary machine learning, multi-objective optimization, test-time scaling, ensemble selection}
 
-\begin{abstract}
-Masked diffusion language models (dLLMs) generate tokens iteratively in arbitrary parallel orders, creating an inference-time control space absent from causal autoregressive models. Prior decoding methods optimize a \emph{single} trajectory policy per checkpoint, while Order-Space Exploration (\OSE{}) perturbs a single default heuristic via i.i.d.\ draws. Across $300$ reasoning instances ($4{\times}4$ Sudoku-Hard, 3-number Countdown, and GSM8K) on frozen LLaDA-8B-Instruct and Dream-v0-Instruct-7B ($10{,}800+$ cached rollouts), we uncover three structural phenomena: (i) unmasking policy accuracy varies $3.6\times$--$3.9\times$ overall ($0\%$--$78\%$ on $4{\times}4$ Sudoku), (ii) policy rankings shift across domains and invert across architectures (\texttt{center\_out$\cdot$margin$\cdot$t0}: $78\%$ on LLaDA vs.\ $0\%$ on Dream), and (iii) co-failing policies emit identical wrong answers up to $83.3\%$ of the time. A controlled study on $115$ wrong-parent pairs further shows that disagreement-remasking token crossover fails to beat matched-NFE mutation or \OSE{}. We introduce \MO{}, an evolutionary machine learning framework decoupling GPU-once extraction of a factorized policy bank ($M{=}24$, extended to non-enumerable $M{=}48$) from CPU-side fixed-cardinality NSGA-II optimizing normalized fault-tolerant submodular coverage ($\widetilde{\mathrm{SoftPass}}@K$), tie-unbiased expected consensus ($\mathrm{SmoothVote}@K$), and spectral quality--diversity ($\mathrm{SQD}$ / wrong-answer collision-aware $\mathrm{A\text{-}SQD}$). Under strictly non-overlapping 5-fold CV ($N{=}150$ unique tasks/model, zero pseudo-replication), \MO{} recovers the exact $10{,}626$-team Pareto front on $5/5$ folds at $9.5\times$ fewer evaluations, outperforms \OSE{}-$K{=}4$ by $+8.7$--$10.0\,\mathrm{pp}$ $\mathrm{Pass}@4$ and $+12.0$--$19.3\,\mathrm{pp}$ $\mathrm{Vote}@4$ ($p_{\mathrm{Holm}}{=}0.0003$ on Dream; linear $\mathrm{ECM}_{\mathrm{Vote}}{>}3.0\times$), beats scalarized sweeps ($p_{\mathrm{Holm}}{=}0.0011$) and single-objective EA ($p_{\mathrm{Holm}}{=}0.0410$) on Dream, and transfers zero-shot across architectures.
+\begin{abstract}\sloppy
+Masked diffusion language models (dLLMs) generate tokens iteratively in arbitrary parallel orders, creating an inference-time control space absent from causal autoregressive models. Prior decoding methods optimize a \emph{single} trajectory policy per checkpoint, while Order-Space Exploration (\OSE{}) perturbs one heuristic via i.i.d.\ draws. Across \textbf{45,600 unquantized FP16 rollouts} ($\mathrm{NaN}{=}0$; $600$ model--task evaluations: $150$ dev $+$ $150$ strictly disjoint confirmatory tasks/model on $4{\times}4$ Sudoku-Hard, 3-number Countdown, and GSM8K) on frozen LLaDA-8B-Instruct and Dream-v0-Instruct-7B, we uncover three structural phenomena: (i) unmasking policy accuracy varies $3.04\times$--$5.85\times$ overall ($0\%$--$88\%$ on $4{\times}4$ Sudoku), (ii) policy rankings are mostly uncorrelated across domains within a backbone and invert sharply across architectures (\texttt{center\_out}$\cdot$\texttt{margin}$\cdot$\texttt{t0}: $80\%$ LLaDA vs.\ $0\%$ Dream, identical in FP16 and 4-bit NF4; $\rho{=}0.941/0.854$), and (iii) co-failing policies collide on identical wrong answers up to $81.4\%$ of the time. A 4-bit NF4 pilot ($115$ wrong-parent pairs) further shows that disagreement-remasking token crossover fails to beat matched-NFE mutation or \OSE{}. We introduce \MO{}, an evolutionary machine learning framework decoupling GPU-once extraction of a factorized policy bank ($M{=}24$, expanded to $M{=}48$, up to $3.77{\times}10^8$ teams at $K{=}8$) from CPU-side fixed-cardinality NSGA-II optimizing normalized fault-tolerant coverage ($\widetilde{\mathrm{SoftPass}}@K$), tie-unbiased expected consensus ($\mathrm{SmoothVote}@K$), and PSD spectral quality--diversity ($\mathrm{SQD}$/$\mathrm{A\text{-}SQD}$). On $M{=}24$ under non-overlapping 5-fold CV ($N{=}150$ unique/model), NSGA-II matches \textsc{Exact-PF} ($10{,}626$ teams) on Knee accuracy and $\mathrm{HV}_{\mathrm{full}}$ at $8.2\times$--$8.9\times$ fewer evals. On the \emph{untouched} confirmatory set ($N{=}150$/model, $0\%$ overlap), \MO{} improves over \OSE{}-$K4$ on both metrics for both models (nominal McNemar $p_{\mathrm{raw}}{\le}0.047$; $+8.0$--$8.7\,\mathrm{pp}$ $\mathrm{Pass}@4$, $+8.7$--$10.7\,\mathrm{pp}$ $\mathrm{Vote}@4$; Holm-adjusted $p_{\mathrm{Holm}}{=}0.072$--$0.246$), achieves Holm-significant $\mathrm{Pass}@4$ gains over \texttt{topk\_indiv} ($p_{\mathrm{Holm}}{=}0.002$, LLaDA) and \texttt{antithetic} ($p_{\mathrm{Holm}}{=}0.042$, Dream), matches \OSE{}-Tuned, \textsc{ReMDM}-$K4$, \textsc{EB-Sampler}-$K4$, and $k$-DPP, and transfers zero-shot across architectures. We candidly report that matched-budget \textsc{Random-Pareto} and 2-objective ablation remain strong on finite-sample $\mathrm{HV}_3$, framing \MO{} as an effective offline policy-team framework rather than a universally dominant optimizer.
 \end{abstract}
 
 \maketitle
@@ -62,19 +61,19 @@ Masked diffusion language models (dLLMs) generate tokens iteratively in arbitrar
 \section{Introduction}
 \label{sec:intro}
 
-Masked diffusion language models (dLLMs)---such as LLaDA-8B~\cite{nie2025llada}, trained from scratch without causal masking, and Dream-7B~\cite{ye2025dream}, initialized from autoregressive (AR) Qwen2---generate sequences by iteratively unmasking a canvas of \texttt{[MASK]} tokens over $T$ denoising steps. Unlike AR models restricted to left-to-right decoding, dLLMs expose an explicit \emph{unmasking order} decision at every denoising step.
+Masked diffusion language models (dLLMs)---such as LLaDA-8B~\cite{nie2025llada}, trained from scratch without causal masking, and Dream-7B~\cite{ye2025dream}, initialized from autoregressive (AR) Qwen2---generate sequences by iteratively unmasking \texttt{[MASK]} tokens over $T$ denoising steps. Unlike AR models restricted to left-to-right decoding, dLLMs expose an explicit \emph{unmasking order} decision at every step.
 
-Existing training-free decoders~\cite{wu2026fastdllm,benhamu2025ebsampler,kasa2026fastdllmpp,peng2025p2,aman2026logicdiff,wang2025remdm,zuo2026freqremask} and reinforcement learning (RL) controllers~\cite{jazbec2026unmaskpolicy,shibaev2026remarl} optimize a \emph{single} decoding rule for one fixed checkpoint. However, our empirical audit on frozen LLaDA-8B and Dream-7B across three verifiable domains ($4{\times}4$ Sudoku-Hard, Countdown-3, and GSM8K) exposes a striking paradox: no single unmasking heuristic suffices. Overall single-policy accuracy spans $0.160{\to}0.580$ ($3.6\times$) on LLaDA-8B and $0.107{\to}0.413$ ($3.9\times$) on Dream-7B, with $4{\times}4$ Sudoku spanning $0.0\%$--$78.0\%$. Within the same backbone, cross-domain rank correlations are weak (LLaDA: Spearman $\rho\in[0.157,0.292]$, all $p>0.16$; Dream Countdown-3 vs.\ GSM8K: $\rho{=}-0.021$, $p{=}0.922$), and individual policies invert completely across architectures (\texttt{center\_out$\cdot$margin$\cdot$t0}: $78.0\%$ on LLaDA Sudoku vs.\ $0.0\%$ on Dream Sudoku). Moreover, when multiple trajectories fail simultaneously, they collide on the \emph{exact same wrong answer} up to $83.3\%$ of the time, crippling naive majority voting.
+Existing training-free decoders~\cite{wu2026fastdllm,benhamu2025ebsampler,kasa2026fastdllmpp,peng2025p2,aman2026logicdiff,wang2025remdm,zuo2026freqremask} and reinforcement learning (RL) controllers~\cite{jazbec2026unmaskpolicy,shibaev2026remarl} optimize a \emph{single} decoding rule for one checkpoint. Our unquantized FP16 audit on frozen LLaDA-8B and Dream-7B across $4{\times}4$ Sudoku-Hard, Countdown-3, and GSM8K reveals why no single heuristic suffices: overall single-policy accuracy spans $0.187{\to}0.567$ ($3.04\times$) on LLaDA-8B and $0.087{\to}0.507$ ($5.85\times$) on Dream-7B ($4{\times}4$ Sudoku: $0\%$--$88\%$ LLaDA, $0\%$--$84\%$ Dream). Within each backbone, cross-domain rank correlations are mostly null (LLaDA: $\rho\in[0.029,0.256]$, all $p>0.22$; Dream Countdown-3 vs.\ Sudoku/GSM8K: $\rho{=}-0.003,-0.184$). Across architectures, \texttt{center\_out}$\cdot$\texttt{margin}$\cdot$\texttt{t0} scores $80.0\%$ on LLaDA Sudoku yet $0.0\%$ on Dream Sudoku---identically in both FP16 and 4-bit NF4. Co-failing policies also emit identical wrong answers up to $81.4\%$ of the time, crippling naive majority voting.
 
-For test-time compute scaling, Order-Space Exploration (\OSE{})~\cite{hashemzadeh2027ose} diversifies dLLM unmasking via i.i.d.\ Plackett--Luce noise around a single confidence heuristic. While effective at raising coverage at large $K$, i.i.d.\ perturbations repeat correlated failure modes and yield low verifier-free plurality-vote accuracy ($\mathrm{Vote}@4{=}0.4933$ LLaDA, $0.3933$ Dream under 5-fold CV). Alternative search methods require either dynamic MCTS trees~\cite{misaki2026unmaskfork} or external process reward models~\cite{miles2026stitching}, while single-chain evolutionary logit mutation~\cite{sun2026evodecoding} does not construct parallel complementary teams. Conversely, classic subset selectors optimize either coverage alone (greedy submodular set cover~\cite{nemhauser1978submodular}, which degrades $\mathrm{Vote}@K$) or binary correctness determinants ($k$-DPP~\cite{kulesza2012dpp}, blind to answer-level wrong-answer collisions and non-submodular voting).
+For test-time compute scaling, Order-Space Exploration (\OSE{})~\cite{hashemzadeh2027ose} perturbs one confidence heuristic with i.i.d.\ Plackett--Luce noise. Even its \emph{temperature} inverts across domains (low $\tau{=}0.10$ leads Sudoku while high $\tau{=}0.50$ leads Countdown-3), and i.i.d.\ draws tie on $44.0\%$ of instances on both models in FP16. Alternative search methods require dynamic MCTS trees~\cite{misaki2026unmaskfork} or external PRMs~\cite{miles2026stitching}, while single-chain evolutionary logit mutation~\cite{sun2026evodecoding} does not build parallel complementary teams. Classic selectors optimize coverage alone (greedy submodular~\cite{nemhauser1978submodular}) or binary correctness determinants ($k$-DPP~\cite{kulesza2012dpp}), ignoring answer-level wrong-answer collisions and plurality voting.
 
 \paragraph{Contributions (EML Primary / EMO Secondary).}
-We frame complementary unmasking-team selection as an offline evolutionary machine learning (EML) problem over a frozen dLLM's factorized policy space, making four grounded contributions:
+We frame offline selection of heterogeneous unmasking-order teams over a frozen dLLM's factorized policy space as an evolutionary machine learning (EML) problem:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-    \item \textbf{C1 (Empirical Discovery):} Quantitative characterization across $300$ model--task evaluations of $3.6\times$--$3.9\times$ policy spread, weak cross-domain rank stability, cross-architecture inversions, wrong-answer voting collisions ($0\%$--$83.3\%$), and cross-mode confidence offsets ($+0.0417$ between \texttt{margin} and \texttt{neg\_entropy} on LLaDA vs.\ $+0.0251$ correctness gap).
-    \item \textbf{C2 (Algorithm \& Theory --- \MO{}):} A decoupled \emph{GPU-once, CPU-evolution} framework pairing a full-factorial policy bank ($M{=}24$, expanded to non-enumerable $M{=}48$) with fixed-cardinality NSGA-II optimizing three generalization-aware objectives: normalized fault-tolerant submodular $\widetilde{\mathrm{SoftPass}}@K$ (Prop.~\ref{prop:softpass}), tie-unbiased $\mathrm{SmoothVote}@K$, and PSD spectral quality--diversity ($\mathrm{SQD}$ / collision-aware $\mathrm{A\text{-}SQD}$), grounded by a multi-class plurality-vote collision bound (Thm.~\ref{thm:plurality}).
-    \item \textbf{C3 (Rigorous Evaluation \& Transfer):} Non-overlapping stratified 5-fold CV ($N{=}150$ unique tasks/model, zero pseudo-replication), Nadeau--Bengio corrected 10-split $t$-tests, exact Pareto-front enumeration ($\binom{24}{4}{=}10{,}626$), fair cardinality-matched $\mathrm{HV}_3$, piecewise-linear $\mathrm{ECM}$, zero-shot cross-model and leave-one-domain-out transfer, plus \pending{$M{=}48$, \OSE{}-Tuned, ReMDM, EB-Sampler, INT8 audit, and disjoint confirmatory test set}.
-    \item \textbf{C4 (Negative Result on Token Crossover):} Controlled evidence on $115$ wrong-parent pairs showing that disagreement-remasking two-parent token crossover fails to beat matched-NFE mutation or \OSE{} on structured constraint puzzles ($4{\times}4$ Sudoku, Countdown-3), motivating policy-space evolution.
+    \item \textbf{C1 (FP16 Empirical Discovery \& Precision Audit):} Across $45{,}600$ FP16 rollouts, we quantify $3.04\times$--$5.85\times$ policy spread, weak within-model cross-domain rank stability, architecture inversions ($80\%{\to}0\%$), wrong-answer collisions ($0\%$--$81.4\%$), \OSE{} temperature inversion, and a $300$-task FP16-vs-NF4 audit ($\rho{=}0.941/0.854$).
+    \item \textbf{C2 (Framework \& Theory --- \MO{}):} A decoupled \emph{GPU-once, CPU-evolution} pipeline pairing a factorized bank ($M{=}24/48$) with fixed-cardinality NSGA-II optimizing normalized submodular $\widetilde{\mathrm{SoftPass}}@K$ (Prop.~\ref{prop:softpass}), tie-unbiased $\mathrm{SmoothVote}@K$, and PSD spectral quality--diversity ($\mathrm{SQD}$/$\mathrm{A\text{-}SQD}$), plus a multi-class plurality collision bound (Thm.~\ref{thm:plurality}).
+    \item \textbf{C3 (Rigorous Evaluation \& Candid Findings):} Non-overlapping 5-fold CV ($N{=}150$ unique/model), Nadeau--Bengio 10-split $t$-tests, \textsc{Exact-PF} enumeration ($\binom{24}{4}{=}10{,}626$), fair 3-point $\mathrm{HV}_3$, linear $\mathrm{ECM}$, matched-NFE \OSE{}-Tuned, \textsc{ReMDM}-$K4$, and \textsc{EB-Sampler}-$K4$, $K{=}8$ scaling, cross-model and 6-way LODO transfer, and an untouched confirmatory set ($N{=}150$/model, $0\%$ overlap)---explicitly distinguishing nominal vs.\ Holm-adjusted significance and candidly reporting parity with $k$-DPP / \textsc{Random-Pareto}.
+    \item \textbf{C4 (Negative Result on Token Crossover):} Controlled 4-bit NF4 evidence on $115$ wrong-parent pairs showing disagreement-remasking two-parent token crossover fails to beat matched-NFE mutation or \OSE{} on $4{\times}4$ Sudoku and Countdown-3.
 \end{itemize}
 
 % ==========================================================================
@@ -84,48 +83,47 @@ We frame complementary unmasking-team selection as an offline evolutionary machi
 \section{Empirical and Mechanistic Analysis}
 \label{sec:analysis}
 
-We analyze six cached policy banks covering $N{=}50$ tasks per domain across three verifiable benchmarks---$4{\times}4$ \textsc{Sudoku-Hard} ($9$ blanks, $L{=}64, T{=}20$), \textsc{Countdown-3} ($L{=}64, T{=}20$, safe-AST verifier), and \textsc{GSM8K} ($L{=}128, T{=}32$, \texttt{\#\#\#\# <num>})---on frozen \texttt{GSAI-ML/\allowbreak LLaDA-8B-\allowbreak Instruct} and \texttt{Dream-org/\allowbreak Dream-v0-\allowbreak Instruct-7B} (4-bit NF4 on Tesla T4; $\mathrm{NaN}{=}0$; $10{,}800$ initial rollouts plus $12$ dedicated i.i.d.\ \OSE{} draws at $\tau{=}0.35$ per task).
+Our benchmark extracts unquantized \textbf{FP16} policy banks on an NVIDIA B200 ($\mathrm{NaN}{=}0$, $bs{=}32$, $4/4$ exact text parity vs.\ $bs{=}1$) over $N{=}50$ dev tasks/domain on $4{\times}4$ \textsc{Sudoku-Hard} ($9$ blanks, $L{=}64, T{=}20$, $k_t{\approx}3.2$/step), \textsc{Countdown-3} ($L{=}64, T{=}20$, safe-AST verifier), and \textsc{GSM8K} ($L{=}128, T{=}32$, \texttt{\#\#\#\# <num>}), plus $N{=}50$/domain strictly disjoint confirmatory tasks ($0\%$ prompt overlap) on frozen \texttt{LLaDA-8B-Instruct} and \texttt{Dream-v0-Instruct-7B}. Exact rollout accounting totals \textbf{45,600}: $6$ dev banks $\times 50 \times (48\text{ pol}{+}12\text{ \OSE{}}{+}12\text{ \OSE{} temp}{+}4\text{ ReMDM}{+}4\text{ EB}){=}24{,}000$ plus $6$ confirmatory banks $\times 50 \times (48{+}4{+}12{+}4{+}4){=}21{,}600$.
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig1_order_landscape.pdf}
-    \caption{(a) Accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three reasoning domains (sorted by mean accuracy). Red border highlights \texttt{center\_out$\cdot$margin$\cdot$t0}, which achieves $0.78$ on LLaDA $4{\times}4$ Sudoku yet collapses to $0.00$ on Dream. (b) Pairwise conditional wrong-answer collision probability $P(\hat{y}_a{=}\hat{y}_b \mid \text{both wrong \& valid})$ on LLaDA (range $0.018$--$0.833$, mean $0.220$), exposing strongly correlated error blocs that undermine naive plurality voting.}
+    \caption{(a) Unquantized FP16 accuracy of all $M{=}24$ full-factorial unmasking policies across both frozen dLLMs and all three domains (sorted by mean accuracy). Red border highlights \texttt{center\_out}$\cdot$\texttt{margin}$\cdot$\texttt{t0}, scoring $0.80$ on LLaDA $4{\times}4$ Sudoku yet $0.00$ on Dream. (b) Conditional wrong-answer collision probability $P(\hat{y}_a{=}\hat{y}_b \mid \text{both wrong \& valid})$ on LLaDA FP16 (range $0.030$--$0.803$, mean $0.232$).}
     \label{fig:landscape}
 \end{figure*}
 
-\subsection{Policy Sensitivity and Cross-Architecture Shifts}
-Table~\ref{tab:main_effects} and Figure~\ref{fig:landscape}(a) summarize factorial main effects across the $M{=}24$ bank ($4$ positional priors $\times$ $3$ scoring rules $\times$ $2$ Gumbel temperatures). No single factor dominates universally: \texttt{ltr} leads LLaDA GSM8K ($0.530$) yet trails on LLaDA $4{\times}4$ Sudoku ($0.360$); \texttt{second\_half} leads LLaDA Sudoku ($0.603$) yet lags on GSM8K ($0.323$); \texttt{center\_out} collapses on Dream Sudoku ($0.107$, with \texttt{center\_out}\-/\texttt{margin}\-/\texttt{t0} at $0.000$ vs.\ $0.780$ on LLaDA); and \texttt{order\_temp}$=0.25$ lowers LLaDA Sudoku by $-25.5\,\mathrm{pp}$ while helping Dream Countdown-3 ($+2.7\,\mathrm{pp}$). Within LLaDA, pairwise cross-domain Spearman correlations are all non-significant ($\rho{=}0.192, p{=}0.369$ Sudoku--CD3; $\rho{=}0.157, p{=}0.463$ Sudoku--GSM8K; $\rho{=}0.292, p{=}0.166$ CD3--GSM8K). Within Dream, Countdown-3 vs.\ GSM8K is uncorrelated ($\rho{=}-0.021, p{=}0.922$), Sudoku--CD3 is weak ($\rho{=}0.206, p{=}0.335$), and Sudoku--GSM8K is moderate ($\rho{=}0.500, p{=}0.013$). Between LLaDA and Dream, per-domain rank correlation is $\rho\in[0.451,0.483]$ ($p\in[0.017,0.027]$) and combined $\rho{=}0.614$ ($p{=}0.001$).
+\subsection{Policy Sensitivity, \OSE{} Temp Inversion, and Collisions}
+Table~\ref{tab:main_effects} and Figure~\ref{fig:landscape}(a) summarize FP16 factorial main effects on $M{=}24$ ($4$ priors $\times$ $3$ scoring rules $\times$ $2$ Gumbel temperatures). No single factor wins everywhere: \texttt{ltr} leads GSM8K ($0.52/0.41$) yet trails on LLaDA Sudoku ($0.35$); \texttt{second\_half} leads both backbones on Sudoku ($0.67/0.68$) yet drops to $0.35/0.32$ on GSM8K; \texttt{center\_out} collapses to $0.06$ on Dream Sudoku (\texttt{center\_out}/\texttt{margin}/\texttt{t0}: $0.000$ vs.\ $0.800$ on LLaDA); and $\tau{=}0.25$ cuts LLaDA Sudoku by $-29\,\mathrm{pp}$ ($0.67{\to}0.38$) while raising Dream Countdown-3 ($0.12{\to}0.17$). Within LLaDA, all cross-domain Spearman correlations are null ($\rho\in[0.029,0.256]$, $p{>}0.22$); within Dream, Countdown-3 is null/negative vs.\ Sudoku ($\rho{=}-0.003, p{=}0.987$) and GSM8K ($\rho{=}-0.184, p{=}0.390$), while Sudoku--GSM8K is moderate ($\rho{=}0.530, p{=}0.008$). Between backbones, $\rho{=}0.515$ ($p{=}0.010$) on Sudoku, $-0.273$ ($p{=}0.196$) on Countdown-3, and $0.498$ ($p{=}0.013$) on GSM8K (combined $M{=}24$: $\rho{=}0.506, p{=}0.012$; $M{=}48$: $\rho{=}0.616, p{<}0.001$). Even \OSE{} exhibits \emph{temperature inversion} on $\mathrm{Pass}@4$ ($K{=}4$): on \textsc{Sudoku-Hard}, $\tau{=}0.10/0.35/0.50$ gives $0.92/0.78/0.62$ (LLaDA) and $0.88/0.94/0.52$ (Dream), whereas on \textsc{Countdown-3} it reverses to $0.42/0.56/0.56$ (LLaDA) and $0.24/0.26/0.38$ (Dream); GSM8K stays flat ($0.62/0.66/0.68$ and $0.66/0.58/0.54$).
 
 \begin{table}[t]
 \centering
-\caption{Policy spread and factorial main effects on $M{=}24$ (4-bit NF4, $N{=}50$/domain; \texttt{O24}/\texttt{O12}: oracle over bank vs.\ $12$ i.i.d.\ \OSE{} draws).}
+\caption{FP16 policy spread and factorial main effects ($N{=}50$/domain; \texttt{O24}/\texttt{O48}/\texttt{O12}: oracle over $M{=}24$, $M{=}48$, and $12$ \OSE{} draws).}
 \label{tab:main_effects}
 \scriptsize
-\setlength{\tabcolsep}{2.8pt}
+\setlength{\tabcolsep}{2.3pt}
 \begin{tabular}{@{}l c c c c c@{}}
 \toprule
-\textbf{Model / Dom.} & \textbf{Min$\to$Max} & \textbf{O24/O12} & \textbf{Conf/Marg/NegE} & \textbf{U/L/C/2nd} & \textbf{t0 / t.25} \\
+\textbf{Model / Dom.} & \textbf{Min$\to$Max} & \textbf{O24/48/12} & \textbf{C/M/NegE} & \textbf{U/L/Ctr/2nd} & \textbf{t0 / t.25} \\
 \midrule
-LLaDA Sud.\ $4{\times}4$ & .00$\to$.78 & .94/.88 & .62/.61/.27 & .55/.36/.48/.60 & .63/.37 \\
-LLaDA CD-3 & .10$\to$.48 & .64/.70 & .33/.33/.26 & .32/.33/.29/.28 & .31/.30 \\
-LLaDA GSM8K & .24$\to$.62 & .90/.84 & .45/.44/.35 & .42/.53/.38/.32 & .42/.41 \\
+LLaDA Sud.\ $4{\times}4$ & .00$\to$.88 & .98/.98/.94 & .65/.68/.25 & .62/.35/.47/.67 & .67/.38 \\
+LLaDA CD-3 & .12$\to$.46 & .66/.72/.70 & .30/.31/.28 & .29/.35/.28/.26 & .30/.29 \\
+LLaDA GSM8K & .26$\to$.60 & .90/.92/.84 & .46/.46/.38 & .43/.52/.42/.35 & .44/.43 \\
 \midrule
-Dream Sud.\ $4{\times}4$ & .00$\to$.62 & 1.0/.92 & .42/.38/.20 & .48/.33/.11/.42 & .36/.30 \\
-Dream CD-3 & .14$\to$.34 & .78/.74 & .23/.19/.20 & .20/.21/.20/.22 & .19/.22 \\
-Dream GSM8K & .14$\to$.46 & .84/.72 & .32/.32/.19 & .31/.31/.23/.25 & .30/.26 \\
+Dream Sud.\ $4{\times}4$ & .00$\to$.84 & 1.0/1.0/.98 & .56/.47/.25 & .48/.48/.06/.68 & .49/.36 \\
+Dream CD-3 & .02$\to$.32 & .58/.88/.60 & .16/.14/.14 & .15/.14/.14/.14 & .12/.17 \\
+Dream GSM8K & .20$\to$.54 & .86/.88/.74 & .34/.42/.30 & .36/.41/.31/.32 & .36/.34 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Wrong-Answer Collisions, Ties, and Invalid Abstentions}
-Figure~\ref{fig:landscape}(b) reveals a failure mechanism invisible to binary correctness matrices $C$: conditional wrong-answer collision probability $P(\hat{y}_a{=}\hat{y}_b \mid \text{both wrong \& valid})$ averages $0.220{\pm}0.166$ (range $0.018$--$0.833$) on LLaDA and $0.193{\pm}0.138$ (range $0.000$--$0.803$) on Dream. Furthermore, mean token confidence exhibits a $+0.0417$ group-level offset between \texttt{margin} ($0.9182$) and \texttt{neg\_entropy} ($0.8765$) on LLaDA---exceeding the $+0.0251$ correct-vs-wrong confidence gap. Consequently, under $K{=}4$ plurality voting (Split 0 test, $k$-DPP team, $N{=}75$), ties occur on $29.3\%$ (LLaDA) and $44.0\%$ (Dream) of instances; although the true answer lies inside the tied set in $63.6\%$ ($14/22$) and $48.5\%$ ($16/33$) of ties, raw \texttt{sum(conf)} tie-breaking recovers only $31.8\%$ ($7/22$) and $27.3\%$ ($9/33$). Unextractable (\texttt{\_\_INVALID\_\_}) outputs range $0.0\%$--$34.7\%$ (mean $5.0\%$) on LLaDA and $1.3\%$--$36.0\%$ (mean $16.0\%$) on Dream.
+Figure~\ref{fig:landscape}(b) shows conditional wrong-answer collisions averaging $0.232{\pm}0.166$ ($0.030$--$0.803$) on LLaDA and $0.241{\pm}0.157$ ($0.000$--$0.814$) on Dream. Mean token confidence exhibits a $+0.0475$ group offset between \texttt{margin} ($0.9205$) and \texttt{neg\_entropy} ($0.8730$) on LLaDA---larger than the $+0.0343$ correct-vs-wrong gap ($0.9238$ vs.\ $0.8895$)---and $+0.0212$ vs.\ $+0.0346$ on Dream. Under 5-fold CV, \OSE{}-$K4$ ties on $44.0\%$ of instances on \emph{both} models, vs.\ $25.9\%$ (LLaDA) and $24.7\%$ (Dream) for \MO{}. Unextractable (\texttt{\_\_INVALID\_\_}) outputs average $6.1\%$ ($0.0\%$--$34.0\%$) on LLaDA and $14.2\%$ ($0.7\%$--$38.0\%$) on Dream in FP16.
 
 \subsection{Negative Result: Token-Level Crossover (\textsc{MaskCross})}
-Before evolving teams of unmasking policies, we tested the natural dLLM analogue of genetic recombination: two-parent token-level crossover (\textsc{MaskCross}), remasking disagreeing positions between two incorrect parent trajectories on $96$ tasks/model ($48$ $4{\times}4$ Sudoku $+$ $48$ Countdown-3) while balancing dual-parent token inheritance ($0.6827$ LLaDA, $0.5744$ Dream). Strictly on wrong-parent pairs (Table~\ref{tab:maskcross}), \textsc{MaskCross} never beats \textsc{Random-Span} and trails matched-NFE single-parent mutation by $2.0\times$--$3.5\times$ and \OSE{} by $3.6\times$--$5.3\times$. On tightly constrained puzzles, mixing conflicting partial assignments breaks global constraints, empirically motivating moving the evolutionary genotype from tokens to \emph{factorized order-policy teams}.
+We tested two-parent token crossover (\textsc{MaskCross}), remasking disagreeing positions between two incorrect trajectories on $96$ tasks/model (4-bit NF4 pilot, $48$ $4{\times}4$ Sudoku $+$ $48$ Countdown-3; \textbf{Dual Inh.} = fraction of child tokens inherited from either parent: $0.6827/0.5744$). On wrong-parent pairs (Table~\ref{tab:maskcross}), \textsc{MaskCross} never beats \textsc{Random-Span} and trails matched-NFE mutation ($2.0\times$--$3.5\times$) and \OSE{} ($3.6\times$--$5.3\times$), motivating policy-space evolution.
 
 \begin{table}[t]
 \centering
-\caption{Controlled ablation on wrong-parent pairs ($4{\times}4$ Sudoku $+$ Countdown-3): token-level \textsc{MaskCross} rescue rate vs.\ matched-NFE baselines.}
+\caption{Controlled 4-bit NF4 ablation on wrong-parent pairs ($4{\times}4$ Sudoku $+$ Countdown-3): \textsc{MaskCross} rescue rate vs.\ matched-NFE baselines.}
 \label{tab:maskcross}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -143,120 +141,132 @@ Dream-7B & 58 & 0.0161 & 0.0185 & 0.0323 & \textbf{0.0854} & 0.5744 \\
 \section{Method: \MO{}}
 \label{sec:method}
 
-\MO{} decouples expensive GPU inference from fast CPU multi-objective search in three leak-free stages.
+\MO{} decouples GPU inference from CPU multi-objective search in three leak-free stages (Algorithm~\ref{alg:mo_evoteam}).
 
 \subsection{Stage 1: GPU-Once Factorized Policy Bank}
-At denoising step $t$, for every still-masked position $i\in\mathcal{M}_t$ (with the \texttt{[MASK]} logit suppressed to $-\infty$ before softmax), policy $\pi_j \in \Pi$ scores priority via
+At denoising step $t$, for every masked token $i\in\mathcal{M}_t$ (with \texttt{[MASK]} logit masked to $-\infty$ and normalized token position $u_i{=}i/\max(1,L{-}1)\in[0,1]$), policy $\pi_j \in \Pi$ scores priority via
 \begin{equation}
-s_j^{(t)}(i) = \phi_{\mathrm{mode}_j}\!\big(p_i^{(t)}\big) + b_{\mathrm{prior}_j}(i) + \tau_j g_i^{(t)}, \quad g_i^{(t)} \stackrel{\text{i.i.d.}}{\sim} \mathrm{Gumbel}(0,1),
+s_j^{(t)}(i) = \phi_{\mathrm{mode}_j}\!\big(p_i^{(t)}\big) + b_{\mathrm{prior}_j}(u_i) + \tau_j g_i^{(t)}, \quad g_i^{(t)} \stackrel{\text{i.i.d.}}{\sim} \mathrm{Gumbel}(0,1),
 \end{equation}
-committing the top-$k_t$ positions. The core $M{=}24$ full-factorial bank crosses $3$ scoring rules (\texttt{confidence}: $\max_v p_{iv}$; \texttt{margin}: $p_{i,(1)}{-}p_{i,(2)}$; \texttt{neg\_entropy}: $1{+}\sum_v p_{iv}\log p_{iv}/\log V$), $4$ positional priors (\texttt{uniform}: $0$; \texttt{ltr}: $0.18(1{-}2t)$; \texttt{center\_out}: $0.18(1{-}4|t{-}0.5|)$; \texttt{second\_half}: $\pm 0.18$ split at $t{=}0.5$), and $2$ noise levels ($\tau\in\{0.0,0.25\}$, fixed seed $2000{+}j$). We also define an extended $M{=}48$ superset ($\binom{48}{4}{=}194{,}580$, $\binom{48}{8}{=}3.77{\times}10^8$) adding $\tau{=}0.40$ across all $12$ prior--mode pairs plus \texttt{rtl} and \texttt{edges\_in} priors at $\tau\in\{0.0,0.25\}$. Policies sharing an identical prompt run in zero-padding batches (\texttt{bs}${=}4$; verified $1.0$ exact token parity vs.\ \texttt{bs}${=}1$ on both backbones), storing binary correctness $C\in\{0,1\}^{N\times M}$, strictly verifier-free canonical extracted answers $Y$ (\texttt{-1} for \texttt{\_\_INVALID\_\_}), and mean token confidence $P$.
+committing the top-$k_t$ positions. The $M{=}24$ bank crosses $3$ scoring rules (\texttt{confidence}: $\max_v p_{iv}$; \texttt{margin}: $p_{i,(1)}{-}p_{i,(2)}$; \texttt{neg\_entropy}: $1{+}\sum_v p_{iv}\log p_{iv}/\log V$), $4$ positional priors (\texttt{uniform}: $0$; \texttt{ltr}: $0.18(1{-}2u_i)$; \texttt{center\_out}: $0.18(1{-}4|u_i{-}0.5|)$; \texttt{second\_half}: $\pm 0.18$ split at $u_i{=}0.5$), and $2$ temperatures ($\tau\in\{0.0,0.25\}$, seed $2000{+}j$). The $M{=}48$ superset ($\binom{48}{4}{=}194{,}580$; \mbox{$\binom{48}{8}{\approx}3.77{\times}10^8$}) adds $\tau{=}0.40$ across all $12$ prior--mode pairs plus \texttt{rtl} and \texttt{edges\_in} at $\tau\in\{0.0,0.25\}$. Zero-padded batches store correctness $C$, verifier-free canonical answers $Y$ (\texttt{-1} for \texttt{\_\_INVALID\_\_}), and mean confidences $P$.
 
 \subsection{Stage 2: Anti-Overfit Multi-Objective Evolution}
-Diagnostic exploration on an earlier \MO{} v1 (which optimized hard $\mathrm{Pass}@K$, hard-tie $\mathrm{Vote}@K$, and pairwise disagreement $p_{\mathrm{div}}{+}\text{uniform stratum balance}$) revealed severe Winner's Curse overfitting on finite training splits: $p_{\mathrm{div}}$ correlated strongly with the train--test Pass gap ($r{=}+0.356$ LLaDA, $+0.483$ Dream) by rewarding pairing $0\%$-accuracy policies with strong ones, whereas spectral determinant $\log\det(L_{S,S})$ exhibited near-zero gap correlation ($r{=}-0.042, -0.013$) and higher test correlation ($r{=}0.374, 0.544$).
-
-Given fixed cardinality $|S|{=}K$ ($S\subseteq\{1,\dots,M\}$), \MO{} maximizes three objectives strictly on the training split $I_{\mathrm{tr}}$:
-\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]\sloppy
+Diagnostic analysis of an earlier \MO{} v1 (hard $\mathrm{Pass}@K$, hard-tie $\mathrm{Vote}@K$, pairwise disagreement $p_{\mathrm{div}}$) showed Winner's Curse overfitting ($p_{\mathrm{div}}$ train--test gap $r{=}+0.356/+0.483$), whereas $\log\det(L_{S,S})$ had near-zero gap correlation ($r{=}-0.042/-0.013$). For fixed $|S|{=}K$, \MO{} maximizes three objectives strictly on training split $I_{\mathrm{tr}}$:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]\sloppy
     \item \textbf{Normalized Fault-Tolerant Coverage ($\widetilde{\mathrm{SoftPass}}@K$):}
     \begin{equation}
     f_1(S) = \frac{1}{|I_{\mathrm{tr}}|}\sum_{i\in I_{\mathrm{tr}}} \frac{1 - \delta^{m_i(S)}}{1 - \delta^K}, \quad m_i(S) = \sum_{j\in S} C_{i,j}, \quad \delta = \frac{1}{K}.
     \label{eq:softpass}
     \end{equation}
-    \item \textbf{De-Biased Expected Consensus ($\mathrm{SmoothVote}@K$):} Let $\mathcal{T}_i(S)$ be the set of distinct valid canonical answers tied for maximum plurality count on task $i$ (if all $K$ outputs are \texttt{\_\_INVALID\_\_}, $\mathcal{T}_i(S){=}\emptyset$ contributes $0$). Defining $c_i(a){=}1$ iff $a$ satisfies task $i$'s verifier,
+    \item \textbf{De-Biased Expected Consensus ($\mathrm{SmoothVote}@K$):} Let $\mathcal{T}_i(S)$ be distinct valid canonical answers tied for maximum plurality count ($\emptyset$ if all $K$ are \texttt{\_\_INVALID\_\_}), and $c_i(a){=}1$ iff $a$ satisfies the verifier:
     \begin{equation}
     f_2(S) = \frac{1}{|I_{\mathrm{tr}}|}\sum_{i\in I_{\mathrm{tr}}} \frac{\sum_{a\in\mathcal{T}_i(S)} c_i(a)}{\max(1, |\mathcal{T}_i(S)|)},
     \label{eq:smoothvote}
     \end{equation}
-    which equals the exact expected accuracy under uniform random tie-breaking, preventing the EA from memorizing noisy confidence tie-breaks, and handles multiple mathematically valid expressions (e.g., Countdown-3).
-    \item \textbf{Spectral Quality--Diversity ($\mathrm{SQD}$ / $\mathrm{A\text{-}SQD}$):} With individual quality $q_j{=}0.05{+}\frac{1}{|I_{\mathrm{tr}}|}\sum_i C_{i,j}$, correctness cosine Gram $S^{\mathrm{corr}}_{ab}{=}\cos(C_{:,a}, C_{:,b})$ ($0$ off-diagonal if either column is zero-norm; $1$ on diagonal), and wrong-answer collision Gram (treating \texttt{\_\_INVALID\_\_} as a shared failure symbol rather than orthogonal):
+    equaling expected accuracy under uniform random tie-breaking and handling multi-valid Countdown-3 expressions.
+    \item \textbf{Spectral Quality--Diversity ($\mathrm{SQD}$ / $\mathrm{A\text{-}SQD}$):} With $q_j{=}0.05{+}\frac{1}{|I_{\mathrm{tr}}|}\sum_i C_{i,j}$, correctness cosine Gram $S^{\mathrm{corr}}_{ab}{=}\cos(C_{:,a}, C_{:,b})$ ($0$ off-diagonal if zero-norm; $1$ diagonal), and wrong-answer collision Gram (treating \texttt{\_\_INVALID\_\_} as a shared failure symbol):
     \begin{equation}
     W_{ab} = \frac{1}{|I_{\mathrm{tr}}|}\sum_{i\in I_{\mathrm{tr}}} \mathbb{I}\!\big[C_{ia}{=}0 \wedge C_{ib}{=}0 \wedge Y_{ia}{=}Y_{ib}\big].
     \end{equation}
-    We form $W_{\mathrm{psd}}{=}W{+}\operatorname{diag}(\max(0, 1{-}\operatorname{diag}(W)))$, $S{=}(1{-}\alpha_w)S^{\mathrm{corr}}{+}\alpha_w W_{\mathrm{psd}}$, and $L{=}(qq^\top)\odot S + \varepsilon I$ ($\varepsilon{=}10^{-4}$), maximizing
+    Setting $W_{\mathrm{psd}}{=}W{+}\operatorname{diag}(\max(0, 1{-}\operatorname{diag}(W)))$, $S{=}(1{-}\alpha_w)S^{\mathrm{corr}}{+}\alpha_w W_{\mathrm{psd}}$, and $L{=}(qq^\top)\odot S + \varepsilon I$ ($\varepsilon{=}10^{-4}$), we maximize
     \begin{equation}
     f_3(S) = \frac{1}{K}\log\det(L_{S,S}).
     \label{eq:sqd}
     \end{equation}
-    Here $\alpha_w{=}0$ gives $\mathrm{SQD}$, while our unified variant selects $\alpha_w\in\{0.0,0.15,0.35\}$ via train-only inner 3-fold CV (\textsc{MO-Unified-CV}).
+    Here $\alpha_w{=}0$ gives $\mathrm{SQD}$; \textsc{MO-Unified-CV} chooses $\alpha_w\in\{0.0,0.15,0.35\}$ via train-only 3-fold inner CV.
 \end{enumerate}
 
-\begin{proposition}[Normalized $\widetilde{\mathrm{SoftPass}}@K$ Properties]
+\begin{proposition}[Normalized $\widetilde{\mathrm{SoftPass}}@K$]
 \label{prop:softpass}
-For fixed $K\ge 2$ and $\delta\in(0,1)$, $f_1(S)$ in Eq.~\eqref{eq:softpass} is monotone non-decreasing, normalized to $[0,1]$, and submodular in $S$. Moreover, $\lim_{\delta\to 0^+} f_1(S) = \mathrm{Pass}@K(S)$ and $\lim_{\delta\to 1^-} f_1(S) = \frac{1}{K}\sum_{j\in S}\hat{p}_j$ (mean individual accuracy).
+For fixed $K\ge 2$, $\delta\in(0,1)$, and any $S$ with $|S|\le K$, $f_1(S)$ in Eq.~\eqref{eq:softpass} is monotone non-decreasing, bounded in $[0,1]$, and submodular in $S$, with $\lim_{\delta\to 0^+} f_1(S) = \mathrm{Pass}@K(S)$ and $\lim_{\delta\to 1^-} f_1(S) = \frac{1}{K}\sum_{j\in S}\hat{p}_j$.
 \end{proposition}
 \begin{proof}[Proof sketch]
-Each summand $g(m)=(1-\delta^m)/(1-\delta^K)$ has discrete marginal gain $g(m+1)-g(m) = \frac{(1-\delta)\delta^m}{1-\delta^K} > 0$, which strictly decreases in $m$; composition with the non-negative modular count $m_i(S)$ preserves monotonicity and submodularity. As $\delta\to 0^+$, $g(0)=0$ and $g(m)\to 1$ for $m\ge 1$. By L'H\^opital's rule as $\delta\to 1^-$, $\lim_{\delta\to 1^-} g(m) = \frac{-m\delta^{m-1}}{-K\delta^{K-1}} = m/K$.
+Since $0\le m_i(S)\le |S|\le K$, $g(m){=}(1{-}\delta^m)/(1{-}\delta^K)\in[0,1]$ has discrete marginal gain $g(m{+}1){-}g(m){=}\frac{(1{-}\delta)\delta^m}{1{-}\delta^K}{>}0$ strictly decreasing in $m$; composition with modular $m_i(S)$ preserves monotonicity and submodularity. As $\delta{\to}0^+$, $g(0){=}0$ and $g(m){\to}1$ ($m{\ge}1$). By L'H\^opital's rule, $\lim_{\delta\to 1^-} g(m){=}m/K$.
 \end{proof}
 
 \begin{theorem}[Wrong-Answer Collision Bound on Plurality Failure]
 \label{thm:plurality}
-Let $S$ be a $K$-policy team ($|S|{=}K$) evaluated on task $i$ with true answer $y_i^*$. Define the indicator of a wrong-answer collision for distinct $a,b\in S$ by $Z_{ab}^{(i)} = \mathbb{I}[C_{ia}{=}0 \wedge C_{ib}{=}0 \wedge Y_{ia}{=}Y_{ib}]$, and let $e_i(S) = \sum_{j\in S}(1-C_{ij})$ be the number of failing members. Whenever plurality vote fails on task $i$ despite at least one correct member ($m_i(S)\ge 1$), the winning wrong answer must attract a bloc of size $b_i \ge m_i(S)$, which forces $\sum_{\{a,b\}\subset S} Z_{ab}^{(i)} \ge \binom{b_i}{2} \ge \binom{m_i(S)}{2}$. Consequently, by Markov's inequality, for any task where $m_i(S) \ge 2$,
+For $K$-policy team $S$ on task $i$ sampled uniformly from task distribution $\mathcal{D}$, let $Z_{ab}^{(i)} = \mathbb{I}[C_{ia}{=}0 \wedge C_{ib}{=}0 \wedge Y_{ia}{=}Y_{ib}]$, and let $m_i^{\max}(S) = \max_{a \in \mathcal{C}_i} \sum_{j\in S} \mathbb{I}[Y_{ij}{=}a]$ denote the maximum vote count earned by any \emph{single} canonical correct answer $a\in\mathcal{C}_i$. (For unique-answer tasks such as Sudoku and GSM8K, $m_i^{\max}(S)=m_i(S)$.) Whenever plurality vote fails despite $m_i^{\max}(S){\ge}2$, some wrong answer earns $\ge m_i^{\max}(S)$ votes, forcing $\sum_{\{a,b\}\subset S} Z_{ab}^{(i)} \ge \binom{m_i^{\max}(S)}{2} \ge 1$. Taking expectations over $\mathcal{D}$ yields
 \begin{equation}
-\Pr\!\big[\mathrm{VoteFail}(S) \;\wedge\; m_i(S) \ge 2\big] \;\le\; \sum_{\{a,b\}\subset S} W_{ab}.
+\Pr\!\big[\mathrm{VoteFail}(S) \;\wedge\; m_i^{\max}(S) \ge 2\big] \;\le\; \sum_{\{a,b\}\subset S} \mathbb{E}\big[Z_{ab}^{(i)}\big].
 \label{eq:collision_bound}
 \end{equation}
 \end{theorem}
 \begin{proof}
-Suppose $m_i(S)\ge 2$ and plurality vote selects some wrong answer $\tilde{y}\neq y_i^*$. Then $\tilde{y}$ receives at least as many votes as $y_i^*$, so at least $m_i(S)\ge 2$ distinct policies in $S$ fail and output $\tilde{y}$. Thus at least $\binom{m_i(S)}{2}\ge 1$ unordered pair $\{a,b\}\subset S$ satisfies $Z_{ab}^{(i)}{=}1$. Taking expectations over tasks gives $\Pr[\mathrm{VoteFail}(S)\wedge m_i(S)\ge 2] \le \mathbb{E}\big[\sum_{\{a,b\}\subset S} Z_{ab}^{(i)}\big] = \sum_{\{a,b\}\subset S} W_{ab}$.
+If a wrong answer $\tilde{y}$ wins or ties plurality against the top-voted canonical correct answer (count $m_i^{\max}(S){\ge}2$), then at least $m_i^{\max}(S)$ distinct policies fail with $\tilde{y}$, creating $\ge \binom{m_i^{\max}(S)}{2}{\ge}1$ colliding pairs $\{a,b\}\subset S$ with $Z_{ab}^{(i)}{=}1$. Markov's inequality yields Eq.~\eqref{eq:collision_bound}; in practice, we estimate $\mathbb{E}[Z_{ab}^{(i)}]$ empirically on $I_{\mathrm{tr}}$ via $W_{ab}$.
 \end{proof}
-Theorem~\ref{thm:plurality} directly justifies $W_{\mathrm{psd}}$ in $\mathrm{A\text{-}SQD}$: beyond raising $m_i(S)$ via $f_1$ and $S^{\mathrm{corr}}$, reducing off-diagonal wrong-answer collisions $W_{ab}$ strictly tightens the upper bound on plurality-vote failure even when multiple policies solve a task. Note that $W_{\mathrm{psd}}$ is guaranteed PSD since $W$ is a sum of rank-1 task--answer indicator outer products plus a non-negative diagonal shift; by the Schur product theorem, $L=(qq^\top)\odot S+\varepsilon I\succ 0$. (Unlike $f_1$, $\log\det(L_{S,S})$ is submodular but not necessarily monotone when $q_j$ yields eigenvalues below $1$.)
+Note that on Countdown-3 confirmatory tasks, $29/50$ (LLaDA) and $28/50$ (Dream) contain $>1$ distinct valid canonical expression, motivating the exact $m_i^{\max}(S)$ statement. $W_{\mathrm{psd}}$ is PSD (rank-1 outer products plus non-negative diagonal shift), so $L\succ 0$ by the Schur product theorem.
 
-\paragraph{Operators and Leak-Free Selection.}
-We run standard fixed-cardinality NSGA-II~\cite{deb2002nsgaii} (\texttt{pop}${=}48$, \texttt{gen}${=}60$, intersection-preserving crossover $p_c{=}0.7$, 1-swap mutation $p_m{=}0.8$, deduplicated vectorized evaluation; optional memetic 1-swap evaluated as an ablation). From the train-only Rank-0 front normalized to $[0,1]^3$, we pick \textbf{Knee} (closest to $(1,1,1)$), \textbf{Cov} (weighted $(2.0,0.5,1.0)$), and \textbf{Vote} (weighted $(0.5,2.0,1.0)$). At test time, the $K$ evolved policies execute in parallel at identical $K{\times}T$ NFE to \OSE{}-$K$, aggregating answers via equal-weight plurality vote (with deterministic \texttt{sum(conf)} tie-break).
+\begin{algorithm}[t]
+\caption{\MO{}: Decoupled Policy-Team Evolution}
+\label{alg:mo_evoteam}
+\scriptsize
+\begin{algorithmic}[1]
+\REQUIRE Frozen dLLM $\mathcal{M}$; bank $\Pi{=}\{\pi_1,\dots,\pi_M\}$; train split $I_{\mathrm{tr}}$; team size $K$; NSGA-II budget $(N_{\mathrm{pop}}{=}48, G{=}60)$; grid $\mathcal{A}$
+\STATE \textbf{Stage 1 (GPU-once):} Run $\pi_j \in \Pi$ on $I_{\mathrm{tr}}$; cache $C$, canonical answers $Y$ (\texttt{-1} for \texttt{\_\_INVALID\_\_}), and mean confidences $P$.
+\STATE \textbf{Stage 2 (CPU):} Build $S^{\mathrm{corr}}, W_{\mathrm{psd}}$ on $I_{\mathrm{tr}}$; pick $\alpha_w^*\in\mathcal{A}$ via 3-fold inner CV (\textsc{MO-Unified-CV}) or set $\alpha_w^*{=}0$ ($\mathrm{SQD}$).
+\STATE Form $L=(qq^\top)\odot((1{-}\alpha_w^*)S^{\mathrm{corr}}{+}\alpha_w^* W_{\mathrm{psd}})+\varepsilon I$; init unique population $\mathcal{P}_0$.
+\FOR{$g = 1$ \TO $G$}
+    \STATE Intersection-preserving crossover ($p_c{=}0.7$), 1-swap mutation ($p_m{=}0.8$); skip cached duplicates.
+    \STATE Evaluate $\mathbf{f}(S){=}\big(\widetilde{\mathrm{SoftPass}}@K,\, \mathrm{SmoothVote}@K,\, \frac{1}{K}\log\det L_{S,S}\big)$ on $I_{\mathrm{tr}}$; select $\mathcal{P}_g$ via NSGA-II~\cite{deb2002nsgaii}.
+\ENDFOR
+\STATE Extract \textbf{Knee} (closest to $(1,1,1)$), \textbf{Cov}, \textbf{Vote} from normalized Rank-0 front.
+\STATE \textbf{Stage 3 (Test, $K{\times}T$ NFE):} Run $S^*$ in parallel; aggregate by equal-weight plurality vote (deterministic \texttt{sum(conf)} tie-break; all-invalid outputs score $0$).
+\end{algorithmic}
+\end{algorithm}
 
 % ==========================================================================
 \section{Experimental Setup and Results}
 \label{sec:experiments}
 
-\subsection{Protocol, Baselines, and Statistical Rigor}
-To eliminate pseudo-replication, our \textbf{primary evaluation} uses \textbf{non-overlapping stratified 5-fold CV} ($N{=}150$ unique out-of-fold predictions per model, exact Wilson 95\% CIs and exact paired McNemar tests with Holm--Bonferroni correction computed strictly on unique tasks---never repeated resamples). As a sensitivity check, we report \textbf{Nadeau--Bengio corrected resampled $t$-tests}~\cite{nadeau2003inference} across $10$ stratified 50/50 splits. Effective compute multiplier ($\mathrm{ECM}$) uses exact \emph{piecewise-linear interpolation} along the dedicated i.i.d.\ \OSE{} curve ($K_{\mathrm{OSE}}\in\{2,4,8,12\}$), never rounding up. Archive quality is compared fairly via \textbf{cardinality-matched 3-point $\mathrm{HV}_3$} ($\{\text{Knee, Cov, Vote}\}$ extracted on train from \emph{every} multi-point baseline) alongside full-front $\mathrm{HV}_{\mathrm{full}}$ and mean front size $|\mathrm{PF}|$.
-
-\paragraph{Baselines.}
-{\sloppy Single-policy (\texttt{greedy\_default\_k1}); \OSE{} ($K{=}4$, fixed $\tau{=}0.35$, plus \pending{\OSE{}-Tuned $\tau\in\{.10,.20,.35,.50\}$, ReMDM-$K4$, EB-Sampler-$K4$}); \texttt{random\_bank\_k4}; \texttt{topk\_indiv\_k4}; \texttt{antithetic\_k4} (stratified, label-free); \texttt{greedy\_submod\_k4}; \texttt{dpp\_k4} (MAP $k$-DPP on $L^{\mathrm{corr}}$); \texttt{so\_evoteam\_k4} ($0.5\widetilde{\mathrm{SoftPass}}{+}0.5\mathrm{SmoothVote}$); \texttt{scalarized\_sweep\_k4} ($5$ convex weights $w\in\{0,.25,.5,.75,1\}$ on $(f_1,f_2)$); matched-budget \texttt{random\_pareto\_k4}; \texttt{exact\_pf\_k4} (exhaustive $\binom{24}{4}{=}10{,}626$ enumeration); and ablations (\texttt{mo\_v1\_legacy}, \texttt{mo\_wo\_f3}, \texttt{mo\_memetic}, \texttt{mo\_unified\_cv}).\par}
+\subsection{Protocol, Metrics, and Baselines}
+{\sloppy Primary evaluation uses \textbf{non-overlapping stratified 5-fold CV} ($N{=}150$ unique tasks/model, $5$ NSGA-II seeds/fold averaged per fold; $(N_{\mathrm{pop}}{=}48, G{=}60)$; Wilson 95\% CIs and paired McNemar with Holm--Bonferroni correction computed strictly on seed-0 unique out-of-fold predictions), supplemented by \textbf{Nadeau--Bengio corrected 10-split $t$-tests}~\cite{nadeau2003inference}. Metrics: $\mathrm{Pass}@4$ (verifier-assisted), $\mathrm{Vote}@4$ (verifier-free equal-weight plurality with raw \texttt{sum(conf)} tie-break), \textbf{ZV@4} (non-transductive z-scored confidence tie-break using train stats), \textbf{SHV}$\,{=}\,\mathrm{Pass}{\times}\mathrm{Vote}$ (2D dominated area), \textbf{HV$_3$} (fair 2D hypervolume over exactly $3$ train-selected points $\{\text{Knee, Cov, Vote}\}$ per multi-point baseline), \textbf{HV$_{\mathrm{full}}$} (full Rank-0 front hypervolume), and \textbf{ECM} (exact piecewise-linear compute multiplier along the dedicated i.i.d.\ \OSE{} curve at $K\in\{2,4,8,12\}$: LLaDA Pass/Vote $.567/.492$, $.685/.536$, $.773/.569$, $.827/.600$; Dream $.452/.384$, $.607/.460$, $.713/.492$, $.773/.527$). Baselines: \texttt{greedy\_default\_k1}, \OSE{}-$K4$ ($\tau{=}0.35$), \textbf{\OSE{}-Tuned} (train-selected $\tau\in\{.10,.20,.35,.50\}$), \textbf{\textsc{ReMDM}-$K4$}~\cite{wang2025remdm} ($4{\times}T$ NFE), \textbf{\textsc{EB-Sampler}-$K4$}~\cite{benhamu2025ebsampler} (${\le}4{\times}T$ NFE), \texttt{random\_bank\_k4}, \texttt{topk\_indiv\_k4}, \texttt{antithetic\_k4}, \textsc{GDiv} (\texttt{greedy\_submod\_k4}), \texttt{dpp\_k4}, \texttt{so\_evoteam\_k4} ($0.5\widetilde{\mathrm{SoftPass}}{+}0.5\mathrm{SmoothVote}$), \texttt{scalarized\_sweep} ($5$ convex weights on $(f_1,f_2)$), matched-budget \texttt{random\_pareto}, \texttt{exact\_pf\_k4} ($\binom{24}{4}{=}10{,}626$), and ablations (\texttt{mo\_v1\_legacy}, \texttt{mo\_wo\_f3}, \texttt{mo\_memetic}, \texttt{mo\_unified\_cv}).\par}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig2_pareto_geometry.pdf}
-    \caption{Non-overlapping 5-fold out-of-fold $(\mathrm{Pass}@4, \mathrm{Vote}@4)$ trade-off on $M{=}24$ ($N{=}150$ unique tasks/model) vs.\ the i.i.d.\ \OSE{} scaling curve ($K\in\{2,4,8,12\}$). \MO{} matches \textsc{Exact-PF} identically on both backbones and dominates \OSE{}-$K4$ decisively, exceeding \OSE{}-$K12$ on verifier-free $\mathrm{Vote}@K$ ($\mathrm{ECM}_{\mathrm{Vote}}>3.0\times$).}
+    \caption{Non-overlapping 5-fold out-of-fold $(\mathrm{Pass}@4, \mathrm{Vote}@4)$ trade-off on unquantized FP16 ($M{=}48$, $N{=}150$ unique/model) vs.\ the i.i.d.\ \OSE{} scaling curve ($K\in\{2,4,8,12\}$) and matched-NFE \OSE{}-Tuned, \textsc{ReMDM}-$K4$, and \textsc{EB-Sampler}-$K4$.}
     \label{fig:pareto}
 \end{figure*}
 
-\subsection{Main 5-Fold Unique CV Results ($M{=}24$, $K{=}4$)}
-Table~\ref{tab:main_m24} and Figure~\ref{fig:pareto} report the primary non-overlapping 5-fold CV results on $M{=}24$:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-    \item \textbf{Exact Pareto recovery at $9.5\times$ speedup:} Across $5/5$ folds on \emph{both} LLaDA and Dream, NSGA-II matches exhaustive enumeration of all $10{,}626$ teams (\texttt{exact\_pf\_k4}) identically on every metric using only $1{,}117.1$ (LLaDA) and $1{,}104.6$ (Dream) unique evaluations (Figure~\ref{fig:convergence}(a)). Memetic 1-swap yields zero extra gain at $M{=}24$, justifying removing it from the default pipeline.
-    \item \textbf{Strong separation from \OSE{} and simple baselines:} On LLaDA, \MO{} Knee gains $+8.7\,\mathrm{pp}$ $\mathrm{Pass}@4$ ($p_{\mathrm{raw}}{=}0.0351$) and $+12.0\,\mathrm{pp}$ $\mathrm{Vote}@4$ ($p_{\mathrm{raw}}{=}0.0096$) over \OSE{}-$K4$ (Nadeau--Bengio 10-split $t$-test: $\mathrm{HV}_3$ $p{=}0.0383$, $\mathrm{Pass}$ $p{=}0.0256$; linear $\mathrm{ECM}_{\mathrm{Pass}}{=}2.05\times$, $\mathrm{ECM}_{\mathrm{Vote}}{>}3.00\times$), and beats \texttt{topk\_indiv\_k4} ($18{:}3$, $p_{\mathrm{Holm}}{=}0.0253$). On Dream, \MO{} Knee outperforms \OSE{}-$K4$ by $+10.0\,\mathrm{pp}$ $\mathrm{Pass}@4$ and $+19.3\,\mathrm{pp}$ $\mathrm{Vote}@4$ ($38{:}9$, $p_{\mathrm{Holm}}{=}0.0003$; $\mathrm{ECM}_{\mathrm{Pass}}{=}1.78\times$, $\mathrm{ECM}_{\mathrm{Vote}}{>}3.00\times$), \texttt{random\_bank} ($29{:}4$, $p_{\mathrm{Holm}}{=}0.0002$), \texttt{antithetic} ($28{:}5$, $p_{\mathrm{Holm}}{=}0.0010$), \texttt{scalarized\_sweep} ($18{:}1$, $p_{\mathrm{Holm}}{=}0.0011$), and \texttt{so\_evoteam} ($12{:}1$, $p_{\mathrm{Holm}}{=}0.0410$).
-    \item \textbf{Competitive vs.\ $k$-DPP and \textsc{Greedy-Submod}:} On Dream, \MO{} achieves the highest fair $\mathrm{HV}_3$ ($0.4033$ vs.\ $k$-DPP $0.3858$, \textsc{Rand-PF} $0.3776$, \textsc{Scal-Swp} $0.3816$, \textsc{GDiv} $0.3489$), and \texttt{MO-Unified-CV} achieves the highest $\mathrm{Vote}@4$ ($0.5933$) and $\mathrm{SHV}$ ($0.3956$). On LLaDA, \textsc{GDiv} ($0.4907$) and $k$-DPP ($0.4762$) remain statistically tied with \MO{} ($\mathrm{HV}_3{=}0.4749$; unique McNemar $p_{\mathrm{Holm}}{=}1.0$). We emphasize transparently that at $N{=}150$, single-point separation from $k$-DPP requires larger sample sizes (\pending{$M{=}48$ \& Confirmatory}).
+\subsection{In-Model FP16 Results: $M{=}24$, $M{=}48$, and $K{=}8$}
+Table~\ref{tab:main_m24} reports primary FP16 5-fold CV results on $M{=}24$ ($K{=}4$), and Table~\ref{tab:m48_and_lodo} / Figure~\ref{fig:pareto} report non-enumerable $M{=}48$ ($K{=}4, 8$) and all $6$ LODO transfer pairs:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]\sloppy
+    \item \textbf{Near-exact Pareto recovery ($8.2\times$--$8.9\times$ speedup):} On $M{=}24$, NSGA-II matches exhaustive \texttt{exact\_pf\_k4} ($10{,}626$ teams) on Knee $(\mathrm{Pass}, \mathrm{Vote}, \mathrm{ZV}, \mathrm{SHV})$ ($0.720/0.600$ LLaDA; $0.653/0.513$ Dream) and full-front $\mathrm{HV}_{\mathrm{full}}$ ($0.4991$ LLaDA; $0.4138$ Dream) using $1{,}300.9$ and $1{,}189.0$ unique evals. Minor mean archive differences ($|\mathrm{PF}|$: $19.6$ vs.\ $20.0$ LLaDA, $18.5$ vs.\ $18.6$ Dream; LLaDA $\mathrm{HV}_3$: $.472$ vs.\ $.480$; \texttt{Cov}: $.737/.620$ vs.\ $.740/.627$) reflect rare finite-population truncation across the 5 search seeds.
+    \item \textbf{In-model $M{=}24$ \& $M{=}48$ candid comparison:} On LLaDA $M{=}24$, \MO{} Cov achieves highest overall $.737/.620$ ($\mathrm{SHV}{=}.457$), beating \textsc{EB-Sampler}-$K4$ (Knee Pass $19{:}5, p_{\mathrm{raw}}{=}.0066$) and \texttt{topk\_indiv} (Vote $12{:}3, p_{\mathrm{raw}}{=}.0352$); on $M{=}48$, \textsc{MO-Unified-CV} achieves highest $\mathrm{Vote}@4$ ($.613$) and $\mathrm{SHV}$ ($.442$). However, all 20 Nadeau--Bengio 10-split $t$-tests across $M{=}24/48$ are non-significant ($M{=}24$: $p\in[.164,.993]$; $M{=}48$: LLaDA vs.\ \OSE{} $p{=}.097$, others $p\in[.308,.828]$). Crucially, matched-budget \texttt{random\_pareto} and 2-objective \texttt{mo\_wo\_f3} outperform \MO{} Knee on fair $\mathrm{HV}_3$ in $3/4$ CV settings (Dream $M{=}24$: $.379/.369$ vs.\ $.354$; LLaDA $M{=}48$: $.486/.450$ vs.\ $.443$; Dream $M{=}48$: $.348/.323$ vs.\ $.316$), indicating finite-sample selection overfitting on larger Rank-0 fronts ($|\mathrm{PF}|{\approx}19$--$23$ at $N_{\mathrm{tr}}{=}120$). At $K{=}8$ ($\binom{48}{8}{\approx}3.77{\times}10^8$, ${\sim}2{,}525$ evals), \MO{} maintains strong fronts vs.\ \OSE{}-$K8$ (Table~\ref{tab:m48_and_lodo}).
 \end{itemize}
 
 \begin{table*}[t]
 \centering
-\caption{Primary non-overlapping stratified 5-fold CV results ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model, 4-bit NF4). Exact Wilson 95\% CIs computed on unique out-of-fold tasks. $\mathrm{HV}_3$ evaluates exactly $3$ train-selected points for every multi-point method.}
+\caption{Primary non-overlapping stratified 5-fold CV results on \textbf{unquantized FP16} ($M{=}24$, $K{=}4$, $N{=}150$ unique tasks/model). $\mathrm{HV}_3$ evaluates exactly $3$ train-selected points per multi-point method.}
 \label{tab:main_m24}
 \scriptsize
 \setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{@{}l c c c c c c c | c c c c c c c@{}}
 \toprule
-& \multicolumn{7}{c|}{\textbf{LLaDA-8B-Instruct} ($\text{Oracle}{=}0.827$, $\text{ECM}_{\mathrm{P}}{=}2.05\times$, $\text{ECM}_{\mathrm{V}}{>}3.0\times$)} & \multicolumn{7}{c}{\textbf{Dream-v0-Instruct-7B} ($\text{Oracle}{=}0.873$, $\text{ECM}_{\mathrm{P}}{=}1.78\times$, $\text{ECM}_{\mathrm{V}}{>}3.0\times$)} \\
+& \multicolumn{7}{c|}{\textbf{LLaDA-8B FP16} ($\text{Oracle}{=}0.847$, $\text{ECM}_{\mathrm{P}}{=}1.39\times$, $\text{ECM}_{\mathrm{V}}{=}1.76\times$)} & \multicolumn{7}{c}{\textbf{Dream-7B FP16} ($\text{Oracle}{=}0.813$, $\text{ECM}_{\mathrm{P}}{=}1.44\times$, $\text{ECM}_{\mathrm{V}}{=}2.81\times$)} \\
 \textbf{Method} & \textbf{P@4} & \textbf{V@4} & \textbf{ZV@4} & \textbf{SHV} & \textbf{HV$_3$} & \textbf{HV$_{\mathrm{full}}$} & \textbf{$|$PF$|$} & \textbf{P@4} & \textbf{V@4} & \textbf{ZV@4} & \textbf{SHV} & \textbf{HV$_3$} & \textbf{HV$_{\mathrm{full}}$} & \textbf{$|$PF$|$} \\
 \midrule
-\texttt{greedy\_default\_k1} & .520 & .520 & .520 & .270 & .273 & .273 & 1.0 & .347 & .347 & .347 & .120 & .122 & .122 & 1.0 \\
-\texttt{ose\_k4} ($\tau{=}0.35$) & .667 & .493 & .480 & .329 & .333 & .333 & 1.0 & .567 & .393 & .387 & .223 & .231 & .231 & 1.0 \\
-\texttt{random\_bank\_k4} & .667 & .560 & .553 & .373 & .376 & .376 & 1.0 & .573 & .420 & .433 & .241 & .252 & .252 & 1.0 \\
-\texttt{topk\_indiv\_k4} & .653 & .573 & .567 & .375 & .374 & .374 & 1.0 & .580 & .513 & .513 & .298 & .304 & .304 & 1.0 \\
-\texttt{antithetic\_k4} & .680 & .593 & .600 & .404 & .406 & .406 & 1.0 & .560 & .433 & .447 & .243 & .248 & .248 & 1.0 \\
-\texttt{greedy\_submod\_k4} & \textbf{.767} & \textbf{.633} & .620 & \textbf{.486} & \textbf{.491} & .491 & 1.0 & .647 & .533 & .540 & .345 & .349 & .349 & 1.0 \\
-\texttt{dpp\_k4} & .760 & .620 & \textbf{.660} & .471 & .476 & .476 & 1.0 & \textbf{.667} & .573 & .580 & .382 & .386 & .386 & 1.0 \\
-\texttt{so\_evoteam\_k4} & .760 & .593 & .633 & .451 & .455 & .455 & 1.0 & .600 & .513 & .513 & .308 & .323 & .323 & 1.0 \\
-\texttt{scalarized\_sweep} & .753 & .607 & .633 & .457 & .480 & .480 & 3.0 & .587 & .473 & .480 & .278 & .382 & .386 & 3.8 \\
-\texttt{random\_pareto} & .740 & .613 & .620 & .454 & .468 & .482 & 2.8 & .640 & .540 & .540 & .346 & .378 & .397 & 3.6 \\
+\texttt{greedy\_default\_k1} & .533 & .533 & .533 & .284 & .288 & .288 & 1.0 & .360 & .360 & .360 & .130 & .133 & .133 & 1.0 \\
+\texttt{ose\_k4} ($\tau{=}0.35$) & .700 & .533 & .527 & .373 & .381 & .381 & 1.0 & .587 & .467 & .407 & .274 & .279 & .279 & 1.0 \\
+\texttt{ose\_tuned\_k4} & .700 & .553 & .553 & .387 & .387 & .387 & 1.0 & .593 & .487 & .500 & .289 & .299 & .299 & 1.0 \\
+\texttt{remdm\_k4} & .667 & .560 & .560 & .373 & .376 & .376 & 1.0 & .607 & .473 & .480 & .287 & .293 & .293 & 1.0 \\
+\texttt{eb\_sampler\_k4} & .627 & .547 & .553 & .343 & .348 & .348 & 1.0 & .580 & .500 & .507 & .290 & .292 & .292 & 1.0 \\
+\texttt{random\_bank\_k4} & .673 & .573 & .567 & .386 & .392 & .392 & 1.0 & .653 & .453 & .467 & .296 & .303 & .303 & 1.0 \\
+\texttt{topk\_indiv\_k4} & .667 & .540 & .533 & .360 & .364 & .364 & 1.0 & .593 & .527 & .507 & .313 & .320 & .320 & 1.0 \\
+\texttt{antithetic\_k4} & .727 & .573 & .587 & .417 & .422 & .422 & 1.0 & .580 & .507 & .500 & .294 & .298 & .298 & 1.0 \\
+\texttt{greedy\_submod\_k4} & .727 & .580 & .587 & .422 & .425 & .425 & 1.0 & \textbf{.673} & \textbf{.540} & \textbf{.567} & \textbf{.364} & .367 & .367 & 1.0 \\
+\texttt{dpp\_k4} & .713 & .587 & .600 & .419 & .424 & .424 & 1.0 & .667 & \textbf{.540} & .527 & .360 & .363 & .363 & 1.0 \\
+\texttt{so\_evoteam\_k4} & .700 & .567 & .573 & .397 & .402 & .402 & 1.0 & .633 & .513 & .513 & .325 & .329 & .329 & 1.0 \\
+\texttt{scalarized\_sweep} & .700 & .587 & .587 & .411 & .449 & .449 & 4.6 & .647 & .520 & .527 & .336 & .365 & .382 & 4.2 \\
+\texttt{random\_pareto} & .687 & .560 & .553 & .385 & .446 & .447 & 4.8 & .647 & .513 & .520 & .332 & \textbf{.379} & .407 & 4.8 \\
 \midrule
-\texttt{mo\_v1\_legacy} & .747 & .587 & .620 & .438 & .465 & \textbf{.520} & 15.4 & .660 & .567 & .567 & .374 & .385 & .414 & 25.6 \\
-\texttt{mo\_wo\_f3} & .760 & .607 & .640 & .461 & .480 & .486 & 3.2 & .587 & .473 & .480 & .278 & .382 & .411 & 4.8 \\
-\texttt{exact\_pf\_k4\_knee} & .753 & .613 & .653 & .462 & .475 & .491 & 5.4 & \textbf{.667} & .587 & .587 & .391 & \textbf{.403} & .414 & 6.6 \\
-\texttt{mo\_evoteam\_knee} & .753 & .613 & .653 & .462 & .475 & .491 & 5.4 & \textbf{.667} & .587 & .587 & .391 & \textbf{.403} & .414 & 6.6 \\
-\texttt{mo\_evoteam\_vote} & .747 & .613 & .647 & .458 & .462 & .462 & 1.0 & .660 & .580 & .567 & .383 & .386 & .386 & 1.0 \\
-\texttt{mo\_unified\_cv} & .740 & .600 & .627 & .444 & .461 & .491 & 5.8 & \textbf{.667} & \textbf{.593} & \textbf{.593} & \textbf{.396} & .399 & \textbf{.415} & 7.0 \\
+\texttt{mo\_v1\_legacy} & .693 & .593 & .600 & .411 & .428 & \textbf{.506} & 17.0 & .647 & .493 & .507 & .319 & .352 & \textbf{.427} & 15.6 \\
+\texttt{mo\_wo\_f3} & .700 & .587 & .587 & .411 & .449 & .449 & 7.0 & .647 & .527 & .533 & .341 & .369 & .399 & 7.8 \\
+\texttt{exact\_pf\_k4\_knee} & .720 & .600 & .587 & .432 & \textbf{.480} & .499 & 20.0 & .653 & .513 & .500 & .335 & .354 & .414 & 18.6 \\
+\texttt{mo\_evoteam\_knee} & .720 & .600 & .587 & .432 & .472 & .499 & 19.6 & .653 & .513 & .500 & .335 & .354 & .414 & 18.5 \\
+\texttt{mo\_evoteam\_cov} & \textbf{.737} & \textbf{.620} & \textbf{.613} & \textbf{.457} & .464 & .464 & 1.0 & .667 & .520 & .500 & .347 & .350 & .350 & 1.0 \\
+\texttt{mo\_unified\_cv} & .693 & .567 & .567 & .393 & .424 & .497 & 19.4 & .640 & .520 & .513 & .333 & .356 & .423 & 22.8 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -264,41 +274,90 @@ Table~\ref{tab:main_m24} and Figure~\ref{fig:pareto} report the primary non-over
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig3_convergence_scaling.pdf}
-    \caption{(a) Anytime train 2D hypervolume vs.\ unique candidate evaluations (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc{Random-Pareto}. (b) Cardinality-matched fair 3-point test $\mathrm{HV}_3$ under non-overlapping 5-fold CV.}
+    \caption{(a) Anytime train 2D hypervolume vs.\ unique candidate evaluations on non-enumerable $M{=}48$ (Split 0): NSGA-II converges strictly faster and higher than matched-budget \textsc{Random-Pareto} on both FP16 backbones. (b) Cardinality-matched fair 3-point test $\mathrm{HV}_3$ under non-overlapping 5-fold CV ($M{=}48$).}
     \label{fig:convergence}
 \end{figure*}
 
-\subsection{Zero-Shot Transfer, Non-Transductive Calibration, and Pending Extensions}
-Figure~\ref{fig:transfer}(a) summarizes zero-shot cross-model transfer ($N{=}150$ target tasks, exact Wilson 95\% CIs). \MO{} (\texttt{SQD}) transfers robustly in both directions: LLaDA$\to$Dream achieves $0.607/0.533$ ($95\%$ Vote CI $[0.454, 0.611]$, beating \texttt{antithetic} $p{=}0.0201$, \texttt{topk} $0.467$, \OSE{}-$K4$ $0.467$), and Dream$\to$LLaDA achieves $0.733/0.593$ ($[0.513, 0.669]$, beating \OSE{}-$K4$ $0.493$, $p{=}0.0315$). Critically, applying strictly non-transductive \texttt{Z-Vote} using source-train confidence statistics degrades LLaDA$\to$Dream from $0.533{\to}0.433$ ($-10.0\,\mathrm{pp}$), confirming that equal-weight plurality voting with raw tie-breaks is far safer under cross-architecture distribution shift.
+\begin{table*}[t]
+\centering
+\caption{Summary of \textbf{non-enumerable $M{=}48$ FP16} scaling ($K{=}4$, $K{=}8$) and complete \textbf{6-pair Leave-One-Domain-Out (LODO)} transfer ($\mathrm{Pass}/\mathrm{Vote}$).}
+\label{tab:m48_and_lodo}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c | c c c c c c@{}}
+\toprule
+& \multicolumn{6}{c|}{\textbf{LLaDA-8B FP16 ($M{=}48$)}} & \multicolumn{6}{c}{\textbf{Dream-7B FP16 ($M{=}48$)}} \\
+\textbf{Setting / Subset} & \textbf{MO-Knee} & \textbf{MO-Unif.} & \textbf{Rand-PF} & \textbf{$k$-DPP} & \textbf{GDiv} & \textbf{OSE} & \textbf{MO-Knee} & \textbf{MO-Unif.} & \textbf{Rand-PF} & \textbf{$k$-DPP} & \textbf{GDiv} & \textbf{OSE} \\
+\midrule
+$K{=}4$ ($\mathrm{P}/\mathrm{V}$, $\mathrm{HV}_3$) & .727/.591 (.443) & .720/\textbf{.613} (.462) & .693/.593 (\textbf{.486}) & \textbf{.767}/.573 (.443) & .720/.560 (.405) & .700/.533 (.381) & .637/.475 (.316) & .640/.467 (.321) & .660/.507 (.348) & .667/\textbf{.527} (\textbf{.355}) & \textbf{.680}/.493 (.337) & .587/.467 (.279) \\
+$K{=}8$ ($\mathrm{P}/\mathrm{V}$, $\mathrm{HV}_3$) & .780/.602 (.507) & --- & .767/.620 (.506) & .793/\textbf{.640} (\textbf{.514}) & \textbf{.800}/.620 (.501) & .747/.553 (.415) & .753/.511 (.400) & --- & .713/\textbf{.527} (\textbf{.416}) & .700/\textbf{.527} (.369) & \textbf{.767}/.520 (.401) & .693/.480 (.335) \\
+\midrule
+LODO: Sudoku & \textbf{.860}/\textbf{.800} & --- & --- & .620/.580 & .320/.320 & .700/.560 & .880/.840 & --- & --- & .880/.840 & \textbf{.900}/\textbf{.860} & .840/.820 \\
+LODO: CD-3 & .500/.420 & --- & --- & .580/.420 & .440/.340 & \textbf{.680}/\textbf{.500} & .240/.160 & --- & --- & .280/.180 & .300/\textbf{.180} & \textbf{.500}/.160 \\
+LODO: GSM8K & .640/\textbf{.540} & --- & --- & .640/.520 & \textbf{.700}/.480 & .680/\textbf{.540} & .520/\textbf{.460} & --- & --- & .580/.440 & \textbf{.640}/.440 & .560/.440 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Untouched Confirmatory Set, Transfer, and Precision Audit}
+Table~\ref{tab:conf_and_prec} and Figure~\ref{fig:transfer} present our strictest external-validity checks:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]\sloppy
+    \item \textbf{Untouched confirmatory set ($N{=}150$/model, $0\%$ overlap, $M{=}48$ FP16):} Dev-to-confirmatory policy rank correlation is $\rho{=}0.952$ (LLaDA, $p{=}2.9{\times}10^{-25}$) and $0.943$ (Dream, $p{=}1.1{\times}10^{-23}$). Table~\ref{tab:conf_and_prec}(a) reports both raw McNemar $p_{\mathrm{raw}}$ and Holm--Bonferroni-adjusted $p_{\mathrm{Holm}}$ ($m{=}8$ baselines per model--metric family). \MO{} outperforms \OSE{}-$K4$ on both metrics on both backbones at nominal significance ($p_{\mathrm{raw}}{=}0.0090$--$0.0470$; LLaDA Vote borderline $p_{\mathrm{Holm}}{=}0.072$, others $p_{\mathrm{Holm}}{=}0.153$--$0.246$), achieves \textbf{Holm-significant} $\mathrm{Pass}@4$ wins over \texttt{topk\_indiv} (LLaDA, $p_{\mathrm{Holm}}{=}0.0019$) and \texttt{antithetic} (Dream, $p_{\mathrm{Holm}}{=}0.0418$), leads Dream $\mathrm{Pass}@4$ ($0.720$, beating \OSE{}-Tuned $p_{\mathrm{raw}}{=}0.0192$), and ties $k$-DPP, \textsc{GDiv}, \textsc{ReMDM}-$K4$, and \textsc{EB-Sampler}-$K4$.
+    \item \textbf{Zero-shot cross-model transfer ($M{=}48$ FP16):} LLaDA$\to$Dream hits $.660/.507$ (beating \texttt{topk} $p{=}.013$, \texttt{antithetic} $p{=}.006$, \textsc{EB-Sampler} $p{=}.029$ on Pass; \OSE{}-Tuned $p{=}.039$ on Vote). Dream$\to$LLaDA reaches \textbf{\#1 $\mathrm{Vote}@4$ ($.600$)} (vs.\ $k$-DPP $.540$, \textsc{GDiv} $.547$, \OSE{}-$K4$ $.533$).
+    \item \textbf{FP16 vs.\ 4-bit NF4 audit ($M{=}24$, $N{=}150$/model):} Table~\ref{tab:conf_and_prec}(b) reports exact binary-correctness agreement ($\text{mean}(C_{\text{FP16}}{=}C_{\text{NF4}})$) and exact Spearman $p$-values: LLaDA $\rho{=}0.9405$ ($p{=}8.65{\times}10^{-12}$), Dream $\rho{=}0.8541$ ($p{=}1.10{\times}10^{-7}$). FP16 lifts Dream accuracy ($+3.5\,\mathrm{pp}$, $+9.3\,\mathrm{pp}$ Sudoku) and preserves the \texttt{center\_out}$\cdot$\texttt{margin}$\cdot$\texttt{t0} inversion ($0.800/0.000$ FP16 vs.\ $0.780/0.000$ NF4).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{(a) Untouched confirmatory FP16 set ($M{=}48$, $N{=}150$/model; exact McNemar $p_{\mathrm{raw}}$ / $p_{\mathrm{Holm}}$, $m{=}8$ family). (b) FP16 vs.\ 4-bit NF4 audit ($M{=}24$, $N{=}150$ shared tasks/model).}
+\label{tab:conf_and_prec}
+\scriptsize
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}l c c | c c@{}}
+\toprule
+\multicolumn{5}{c}{\textbf{(a) Untouched Confirmatory Set: Score ($p_{\mathrm{raw}}$ / $p_{\mathrm{Holm}}$ vs.\ \MO{})}} \\
+\textbf{Method} & \textbf{LLaDA P@4} & \textbf{LLaDA V@4} & \textbf{Dream P@4} & \textbf{Dream V@4} \\
+\midrule
+\texttt{ose\_k4} ($\tau{=}.35$) & .693 (.036/.246) & .553 (.009/.072) & .633 (.047/.235) & .460 (.019/.153) \\
+\texttt{ose\_tuned\_k4} & .727 (.144/.717) & .647 (.839/1.0) & .633 (.019/.134) & .547 (1.0/1.0) \\
+\texttt{remdm\_k4} & .753 (.664/1.0) & .647 (.832/1.0) & .673 (.210/.630) & .547 (1.0/1.0) \\
+\texttt{eb\_sampler\_k4} & .767 (1.0/1.0) & .640 (.678/1.0) & .667 (.152/.606) & \textbf{.580} (.383/1.0) \\
+\texttt{topk\_indiv} & .687 (\textbf{.0002/.002}) & .633 (.344/1.0) & .653 (.021/.134) & \textbf{.580} (.332/1.0) \\
+\texttt{antithetic} & .713 (.035/.246) & .613 (.119/.829) & .613 (\textbf{.005/.042}) & .487 (.064/.445) \\
+\texttt{greedy\_submod} & \textbf{.773} (1.0/1.0) & \textbf{.680} (.508/1.0) & .707 (.832/1.0) & .560 (.824/1.0) \\
+\texttt{dpp} & \textbf{.773} (1.0/1.0) & \textbf{.680} (.508/1.0) & .713 (1.0/1.0) & .540 (1.0/1.0) \\
+\textbf{\MO{}} & \textbf{.773} (---) & .660 (---) & \textbf{.720} (---) & .547 (---) \\
+\midrule
+\multicolumn{5}{c}{\textbf{(b) FP16 vs.\ 4-Bit NF4 Audit ($M{=}24$, $N{=}150$ Shared Tasks)}} \\
+\textbf{Model} & \textbf{NF4 / FP16} & \textbf{Inv.\ NF4/FP16} & \textbf{Spearman $\rho$ ($p$)} & \textbf{Exact Agree} \\
+\midrule
+LLaDA-8B & .406 / .418 & .050 / .061 & \textbf{.941} ($8.7{\times}10^{-12}$) & .857 \\
+Dream-7B & .272 / .307 & .160 / .142 & \textbf{.854} ($1.1{\times}10^{-7}$) & .783 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig4_transfer_confirmatory.pdf}
-    \caption{(a) Zero-shot cross-model transfer $\mathrm{Vote}@4$ with exact 95\% Wilson CIs ($N{=}150$ unique target tasks). (b) Untouched confirmatory test set (\pending{150 brand-new disjoint prompts/model}).}
+    \caption{(a) Zero-shot cross-model transfer $\mathrm{Vote}@4$ ($M{=}48$ FP16, exact 95\% Wilson CIs, $N{=}150$ unique target tasks). (b) Untouched confirmatory test set ($N{=}150$ disjoint unseen prompts/model, $M{=}48$ FP16) including \OSE{}-Tuned, \textsc{ReMDM}-$K4$, and \textsc{EB-Sampler}-$K4$.}
     \label{fig:transfer}
 \end{figure*}
 
 \paragraph{Amortized NFE Break-Even.}
-Stage-1 extraction requires $N_{\mathrm{tr}}{\times}M$ offline trajectories ($120{\times}24{=}2{,}880$ per 5-fold split, or $150{\times}24{=}3{,}600$ for cross-model deployment). At $\mathrm{ECM}_{\mathrm{Vote}}{>}3.0\times$ ($>8$ saved trajectories per query relative to \OSE{}-$K12$), offline calibration breaks even after $N^*\!\le\!360$--$450$ test queries in-model---and has \emph{zero} target-model offline cost under zero-shot cross-model transfer.
-
-\paragraph{Active GPU Extensions in Progress.}
-To resolve all remaining external-validity and non-enumerability checks prior to camera-ready submission, two parallel GPU pipelines are executing:
-\begin{enumerate}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-    \item \pending{\textbf{Non-enumerable $M{=}48$ bank} ($\binom{48}{4}{=}194{,}580$; \mbox{$\binom{48}{8}{\approx}3.77{\times}10^8$}) with \textbf{\OSE{}-Tuned} ($\tau\in\{.10,.20,.35,.50\}$), \textbf{ReMDM-$K4$}, and \textbf{EB-Sampler-$K4$} at matched ${\le}K{\times}T$ NFE.}
-    \item \pending{\textbf{8-bit INT8 precision-robustness audit} ($N{=}45$ shared tasks/model) quantifying NF4 vs.\ INT8 rank correlation ($\rho$) and invalid-rate shifts.}
-    \item \pending{\textbf{Untouched confirmatory test set} ($N{=}150$ strictly disjoint unseen prompts/model, $0\%$ overlap with dev).}
-\end{enumerate}
+Stage-1 costs $N_{\mathrm{tr}}{\times}M$ offline trajectories ($2{,}880$ for $M{=}24$, $N_{\mathrm{tr}}{=}120$; $7{,}200$ for $M{=}48$, $N_{\mathrm{tr}}{=}150$). On Dream $M{=}24$ ($\mathrm{ECM}_{\mathrm{Vote}}{=}2.81\times$, $+7.24$ saved trajectories/query vs.\ \OSE{}), break-even is ${\approx}398$ test queries (vs.\ ${\approx}947$ on LLaDA $M{=}24$ at $\mathrm{ECM}_{\mathrm{Vote}}{=}1.76\times$), and \emph{zero} target-model offline cost under cross-model transfer.
 
 % ==========================================================================
 \section{Discussion and Limitations}
 \label{sec:limitations}
 
-We summarize key boundaries candidly: (1) Current completed numbers use 4-bit NF4 quantization; the 8-bit INT8 audit is running and native BF16 verification remains planned when BF16 hardware is available. (2) At $M{=}24, K{=}4$, exhaustive enumeration is tractable; our $M{=}48$ pipeline directly tests the non-enumerable regime. (3) On $N{=}150$ unique tasks, single-point differences vs.\ $k$-DPP and \textsc{Greedy-Submod} are statistically indistinguishable; the cleanest advantage lies in joint $\mathrm{HV}_3$ on Dream, exact Pareto recovery at $9.5\times$ speedup, and consistent dominance over \OSE{}. (4) On \textsc{Countdown-3}, default low-temperature policies trail \OSE{} in $\mathrm{Vote}@4$; our $M{=}48$ bank adds $\tau{=}0.40$ policies to test whether broader exploration closes this gap. (5) Our \textsc{MaskCross} negative result covers disagreement-remasking on $4{\times}4$ Sudoku and Countdown-3; alternative structured crossover operators remain future work.
+We summarize six candid boundaries: (1) \textbf{Incremental value of NSGA-II vs.\ simpler selectors:} Single-point in-model differences vs.\ $k$-DPP / \textsc{GDiv} are statistically indistinguishable at $N{=}150$, and matched-budget \texttt{random\_pareto} / \texttt{mo\_wo\_f3} surpass \MO{} Knee on $\mathrm{HV}_3$ in $3/4$ CV settings. Thus our best-supported claim is that \emph{offline selection of heterogeneous unmasking policies} reliably outperforms fixed-temperature \OSE{}, \texttt{topk\_indiv}, and \texttt{antithetic}, while \MO{} supplies flexible multi-objective fronts and strong transfer (e.g., Dream$\to$LLaDA Vote $+6.0\,\mathrm{pp}$, LLaDA LODO Sudoku $+24.0\,\mathrm{pp}$ vs.\ $k$-DPP). (2) \textbf{Multiple testing:} Most confirmatory wins over \OSE{}-$K4$ are nominal ($p_{\mathrm{raw}}{\le}.047$) rather than Holm-surviving ($m{=}8$); larger $N$ is needed for high-power separation vs.\ \textsc{ReMDM} and \textsc{EB-Sampler}. (3) \textbf{Finite-sample overfitting at $M{=}48$:} Dream $M{=}48$ drops from $N_{\mathrm{tr}}{=}150$ confirmatory ($.720/.547$) to $N_{\mathrm{tr}}{=}120$ CV ($.637/.475$), motivating archive pruning/regularization. (4) \textbf{Domain adaptation:} \textsc{Countdown-3} favors higher $\tau$ under LODO. (5) \textbf{Test-time caching \& stochasticity:} Main runs evaluate teams on cached extraction seeds; fresh multi-seed online rollouts and block-diffusion models (e.g., LLaDA2.0) remain future work. (6) \textbf{\textsc{MaskCross} precision:} Only the negative token-crossover pilot used 4-bit NF4.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We introduced \MO{}, a decoupled evolutionary machine learning framework that evolves transferable teams of factorized unmasking order policies for frozen dLLMs. Grounded by empirical characterization of order sensitivity, cross-architecture inversions, wrong-answer voting collisions, and a controlled \textsc{MaskCross} negative result, \MO{} combines normalized submodular $\widetilde{\mathrm{SoftPass}}@K$, tie-unbiased $\mathrm{SmoothVote}@K$, and PSD spectral quality--diversity (with a wrong-answer collision plurality bound). Under strictly non-overlapping 5-fold CV, it recovers exact Pareto fronts at $9.5\times$ fewer evaluations, achieves large statistically significant verifier-free gains over \OSE{}, and transfers zero-shot between LLaDA-8B and Dream-7B at matched test-time NFE.
+We introduced \MO{}, decoupling GPU-once extraction of factorized unmasking-order policy banks from CPU-side multi-objective team selection for frozen dLLMs. Across $45{,}600$ unquantized FP16 rollouts, a $300$-task FP16-vs-NF4 audit, and $115$ \textsc{MaskCross} wrong-parent pairs, we characterize order sensitivity, cross-architecture inversions, \OSE{} temperature inversion, and wrong-answer collisions, accompanied by normalized submodular $\widetilde{\mathrm{SoftPass}}@K$, tie-unbiased $\mathrm{SmoothVote}@K$, and an exact multi-class collision bound (Thm.~\ref{thm:plurality}). \MO{} recovers near-exact Pareto fronts at $8.2\times$--$8.9\times$ fewer evaluations, outperforms fixed-temperature \OSE{}-$K4$ on both metrics across both models on an untouched confirmatory test set ($p_{\mathrm{raw}}{\le}0.047$; Holm-significant vs.\ \texttt{topk\_indiv} and \texttt{antithetic}), matches strong modern dLLM baselines (\textsc{ReMDM}, \textsc{EB-Sampler}, \OSE{}-Tuned), and transfers zero-shot between LLaDA-8B and Dream-7B.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}

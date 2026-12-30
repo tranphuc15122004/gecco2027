@@ -1,0 +1,73 @@
+{
+  "model": "/workspace/storage-shared/nlp/users/phuctd8/models/LLaDA-8B-Instruct",
+  "model_tag": "llada",
+  "dtype": "fp16",
+  "domain": "sudoku_hard",
+  "split_tag": "dev",
+  "gen_len": 64,
+  "gen_steps": 20,
+  "ose_temp": 0.35,
+  "n_tasks": 4,
+  "nan_count": 0,
+  "default_acc": 0.75,
+  "default_extract_rate": 1.0,
+  "pert_acc": 0.5,
+  "pert_extract_rate": 0.75,
+  "mean_latency_ms": 6301.92,
+  "peak_vram_gib": 15.19,
+  "wall_clock_seconds": 233.976,
+  "hardware": {
+    "timestamp_utc": "2026-12-29T17:56:55.701811+00:00",
+    "python_version": "3.12.3",
+    "cpu_count": 224,
+    "git_sha": "nogit",
+    "torch_version": "2.15.0+cu132",
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpu_name": "NVIDIA B200",
+    "gpu_vram_gib": 178.35,
+    "bf16_supported": true
+  },
+  "previews": [
+    {
+      "task_id": "sudoku_hard_0000",
+      "gold": null,
+      "default_ok": true,
+      "default_ans": "4231312424131342",
+      "default_tail": "4 2 3 1\n3 1 2 4\n2 4 1 3\n1 3 4 2",
+      "pert_ok": false,
+      "pert_ans": "__INVALID__",
+      "pert_tail": "4 2 3 1\n3 1 2 4\n2 4 1 3"
+    },
+    {
+      "task_id": "sudoku_hard_0001",
+      "gold": null,
+      "default_ok": true,
+      "default_ans": "1342423131242413",
+      "default_tail": "1 3 4 2\n4 2 3 1\n3 1 2 4\n2 4 1 3",
+      "pert_ok": true,
+      "pert_ans": "1342423131242413",
+      "pert_tail": "1 3 4 2 \n4 2 3 1\n3 1 2 4\n2 4 1 3"
+    },
+    {
+      "task_id": "sudoku_hard_0002",
+      "gold": null,
+      "default_ok": false,
+      "default_ans": "2134324143121423",
+      "default_tail": "2 1 3 4\n3 2 4 1\n4 3 1 2\n1 4 2 3",
+      "pert_ok": false,
+      "pert_ans": "2134324143121423",
+      "pert_tail": "2 1 3 4\n3 2 4 1\n4 3 1 2\n1 4 2 3"
+    },
+    {
+      "task_id": "sudoku_hard_0003",
+      "gold": null,
+      "default_ok": true,
+      "default_ans": "2314142331424231",
+      "default_tail": "2 3 1 4\n1 4 2 3\n3 1 4 2\n4 2 3 1",
+      "pert_ok": true,
+      "pert_ans": "2314142341323241",
+      "pert_tail": "2 3 1 4\n1 4 2 3\n4 1 3 2\n3 2 4 1"
+    }
+  ]
+}
