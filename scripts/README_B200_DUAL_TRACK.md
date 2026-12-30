@@ -51,12 +51,14 @@ Kết quả tự đóng gói tại:
 
 ### 3.1. Setup 1 lần duy nhất (`jepa_b200_venv`, không đụng `diffu_venv`)
 
-*(Bật `HTTP_PROXY`/`HTTPS_PROXY` nếu server cần proxy để tải GitHub/OSF/dinov2. Nếu đã tự tải `outputs.zip` từ OSF `bmw48`, truyền thêm `OUTPUTS_ZIP=/duong_dan/outputs.zip`.)*
-
-```bash
-cd /workspace/storage-shared/nlp/users/phuctd8/temp/gecco2027-main
-bash scripts/setup_b200_twin_qd_env.sh
-```
+- **Nếu server B200 không truy cập trực tiếp được GitHub/OSF (offline):**
+  Upload file `dist/twin_qd_pusht_offline_assets.tar.gz` (~400 MB, gồm sẵn `third_party/dino_wm`, `pusht/model_latest.pth`, và `dinov2_vits14` hub cache) từ máy local lên `/workspace/storage-shared/nlp/users/phuctd8/temp/gecco2027-main/`, giải nén rồi chạy setup 100% offline:
+  ```bash
+  cd /workspace/storage-shared/nlp/users/phuctd8/temp/gecco2027-main
+  tar -xzf twin_qd_pusht_offline_assets.tar.gz -C .
+  bash scripts/setup_b200_twin_qd_env.sh
+  ```
+- **Nếu server có proxy ra mạng:** bật `HTTP_PROXY`/`HTTPS_PROXY` trước khi chạy `setup_b200_twin_qd_env.sh` (có thể truyền thêm `OUTPUTS_ZIP=/duong_dan/outputs.zip` nếu đã tải sẵn từ OSF `bmw48`).
 
 ### 3.2. Chạy song song 5 worker (`4` thuật toán discovery + `Set A` train/eval `R_twin`)
 

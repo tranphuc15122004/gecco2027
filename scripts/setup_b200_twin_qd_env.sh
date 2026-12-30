@@ -19,6 +19,11 @@ JEPA_VENV="${JEPA_VENV:-/workspace/storage-shared/nlp/users/phuctd8/temp/jepa_b2
 OUTPUTS_ZIP="${OUTPUTS_ZIP:-}"
 DINO_WM_DIR="${DINO_WM_DIR:-${REPO_DIR}/third_party/dino_wm}"
 CKPT_BASE="${REPO_DIR}/data_cache/dino_wm/checkpoints"
+LOCAL_TORCH_HOME="${REPO_DIR}/data_cache/dino_wm/torch_home"
+
+if [[ -d "${LOCAL_TORCH_HOME}/hub/facebookresearch_dinov2_main" ]]; then
+    export TORCH_HOME="${LOCAL_TORCH_HOME}"
+fi
 
 echo "================================================================="
 echo "[TWIN-QD B200 SETUP] Started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -73,7 +78,14 @@ PY
 if [[ ! -d "${DINO_WM_DIR}/env/pusht" ]]; then
     echo "[SETUP] Cloning gaoyuezhou/dino_wm -> ${DINO_WM_DIR}..."
     mkdir -p "$(dirname "${DINO_WM_DIR}")"
-    git clone --depth 1 https://github.com/gaoyuezhou/dino_wm.git "${DINO_WM_DIR}"
+    if ! git clone --depth 1 https://github.com/gaoyuezhou/dino_wm.git "${DINO_WM_DIR}"; then
+        echo "" >&2
+        echo "[ERROR] Cannot reach github.com to clone dino_wm." >&2
+        echo "  Offline fix: upload twin_qd_pusht_offline_assets.tar.gz to ${REPO_DIR} and run:" >&2
+        echo "    tar -xzf twin_qd_pusht_offline_assets.tar.gz -C ${REPO_DIR}" >&2
+        echo "  then re-run: bash scripts/setup_b200_twin_qd_env.sh" >&2
+        exit 4
+    fi
 else
     echo "[SETUP] Reusing existing ${DINO_WM_DIR}"
 fi
@@ -134,9 +146,19 @@ test -f "${CKPT_BASE}/outputs/pusht/checkpoints/model_latest.pth"
 test -f "${CKPT_BASE}/outputs/pusht/hydra.yaml"
 echo "[SETUP] Push-T checkpoint OK: ${CKPT_BASE}/outputs/pusht/checkpoints/model_latest.pth"
 
-# Pre-fetch dinov2_vits14 sequentially so parallel workers never race
-echo "[SETUP] Pre-fetching facebookresearch/dinov2 (dinov2_vits14)..."
-"${PY}" -c 'import torch; torch.hub.load("facebookresearch/dinov2", "dinov2_vits14", pretrained=True); print("[DINOV2 OK]")'
+# Pre-fetch dinov2_vits14 sequentially so parallel workers never race (offline-safe if cached!)
+if [[ -d "${LOCAL_TORCH_HOME}/hub/facebookresearch_dinov2_main" && -f "${LOCAL_TORCH_HOME}/hub/checkpoints/dinov2_vits14_pretrain.pth" ]]; then
+    echo "[SETUP] Offline dinov2_vits14 cache found at ${LOCAL_TORCH_HOME}/hub — verifying locally..."
+    TORCH_HOME="${LOCAL_TORCH_HOME}" "${PY}" -c '
+import torch
+d = torch.hub.get_dir()
+torch.hub.load(f"{d}/facebookresearch_dinov2_main", "dinov2_vits14", source="local", pretrained=True)
+print("[DINOV2 LOCAL OK]")
+'
+else
+    echo "[SETUP] Pre-fetching facebookresearch/dinov2 (dinov2_vits14)..."
+    "${PY}" -c 'import torch; torch.hub.load("facebookresearch/dinov2", "dinov2_vits14", pretrained=True); print("[DINOV2 OK]")'
+fi
 
 echo "[SETUP] Running Push-T unit & parity verification..."
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \

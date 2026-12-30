@@ -31,6 +31,11 @@ OUT_DIR="${REPO_DIR}/output/twin_qd"
 LOG_DIR="${OUT_DIR}/logs_${REPORT_PREFIX}"
 DINO_WM_DIR="${DINO_WM_DIR:-${REPO_DIR}/third_party/dino_wm}"
 DINO_WM_CKPT_ROOT="${DINO_WM_CKPT_ROOT:-${REPO_DIR}/data_cache/dino_wm/checkpoints/outputs}"
+LOCAL_TORCH_HOME="${REPO_DIR}/data_cache/dino_wm/torch_home"
+
+if [[ -d "${LOCAL_TORCH_HOME}/hub/facebookresearch_dinov2_main" ]]; then
+    export TORCH_HOME="${LOCAL_TORCH_HOME}"
+fi
 
 if [[ ! -x "${JEPA_VENV}/bin/python3" ]]; then
     echo "[ERROR] JEPA_VENV not found at ${JEPA_VENV}. Run scripts/setup_b200_twin_qd_env.sh first." >&2

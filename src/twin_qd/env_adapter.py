@@ -80,7 +80,29 @@ def _load_dino_wm_model(model_subdir: str, device: torch.device) -> tuple[torch.
         if k in payload:
             parts[k] = payload[k].to(device)
     if "encoder" not in parts:
-        parts["encoder"] = hydra.utils.instantiate(cfg.encoder).to(device)
+        orig_hub_load = torch.hub.load
+        prev_hub_dir = torch.hub.get_dir()
+
+        def _offline_aware_hub_load(repo_or_dir: str, *args: Any, **kwargs: Any):
+            if repo_or_dir == "facebookresearch/dinov2":
+                candidates = [
+                    Path(torch.hub.get_dir()) / "facebookresearch_dinov2_main",
+                    REPO_ROOT / "data_cache" / "dino_wm" / "torch_home" / "hub" / "facebookresearch_dinov2_main",
+                    Path.home() / ".cache" / "torch" / "hub" / "facebookresearch_dinov2_main",
+                ]
+                for local_dir in candidates:
+                    if local_dir.is_dir() and (local_dir / "hubconf.py").is_file():
+                        torch.hub.set_dir(str(local_dir.parent))
+                        kwargs["source"] = "local"
+                        return orig_hub_load(str(local_dir), *args, **kwargs)
+            return orig_hub_load(repo_or_dir, *args, **kwargs)
+
+        torch.hub.load = _offline_aware_hub_load
+        try:
+            parts["encoder"] = hydra.utils.instantiate(cfg.encoder).to(device)
+        finally:
+            torch.hub.load = orig_hub_load
+            torch.hub.set_dir(prev_hub_dir)
     if "predictor" not in parts:
         raise ValueError(f"Predictor missing from {ckpt_path}")
     if getattr(cfg, "has_decoder", False) and "decoder" not in parts:
