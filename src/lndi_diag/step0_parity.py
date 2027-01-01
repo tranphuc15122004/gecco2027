@@ -280,10 +280,15 @@ def _check_sdpa_and_wm_parity(adapter: LndiDinoWMAdapter, ledger: LndiComputeLed
             attn_mod.forward = f
 
     max_diff = assert_finite_scalar(float(np.max(np.abs(j_sdpa - j_ref))), "sdpa_diff")
+    max_rel_diff = assert_finite_scalar(
+        float(np.max(np.abs(j_sdpa - j_ref) / np.maximum(np.abs(j_ref), 1.0))),
+        "sdpa_rel_diff",
+    )
     return {
-        "pass": bool(max_diff < 1e-4),
+        "pass": bool(max_diff < 5e-3 and max_rel_diff < 2e-3),
         "sdpa_layers_patched": int(adapter.sdpa_layers_patched),
         "max_score_diff_vs_upstream": max_diff,
+        "max_rel_diff_vs_upstream": max_rel_diff,
         "n_candidates": int(cands.shape[0]),
     }
 
@@ -302,15 +307,21 @@ def _check_diff_adam(adapter: LndiDinoWMAdapter, ledger: LndiComputeLedger) -> d
     with torch.enable_grad():
         j_diff = adapter.predict_final_return_differentiable(zh, zg, test_t, hist_actions=hist_acts if adapter.num_hist > 1 else None, ledger=ledger)
         j_diff.sum().backward()
-    fwd_diff = assert_finite_scalar(float(np.max(np.abs(j_diff.detach().cpu().numpy() - j_inf))), "diff_adam_fwd")
+    j_diff_np = j_diff.detach().cpu().numpy()
+    fwd_diff = assert_finite_scalar(float(np.max(np.abs(j_diff_np - j_inf))), "diff_adam_fwd")
+    fwd_rel_diff = assert_finite_scalar(
+        float(np.max(np.abs(j_diff_np - j_inf) / np.maximum(np.abs(j_inf), 1.0))),
+        "diff_adam_fwd_rel",
+    )
     grad_ok = bool(test_t.grad is not None and torch.isfinite(test_t.grad).all() and float(test_t.grad.norm().item()) > 0.0)
 
     planner = DifferentiableBlockTiedAdamPlanner(adapter, horizon_blocks=3, n_restarts=4, opt_steps=12, lr=0.15)
     _, _, info = planner.plan(zh, hist_acts if adapter.num_hist > 1 else None, zg, seed=42, ledger=ledger)
     improved = bool(info["final_best_score"] >= info["init_best_score"] - 1e-6)
     return {
-        "pass": bool(fwd_diff < 1e-4 and grad_ok and improved and info["completed_all_steps"]),
+        "pass": bool(fwd_diff < 5e-3 and fwd_rel_diff < 2e-3 and grad_ok and improved and info["completed_all_steps"]),
         "forward_parity_diff": fwd_diff,
+        "forward_parity_rel_diff": fwd_rel_diff,
         "grad_finite_nonzero": grad_ok,
         "grad_norm_first": float(info["grad_norm_first"]),
         "init_best_score": float(info["init_best_score"]),

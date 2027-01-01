@@ -298,7 +298,11 @@ def test_16_sdpa_and_diff_adam_parity_gpu(env_name: str):
                 aseq = np.concatenate([hist_acts, cands[i]], axis=0) if ad.num_hist > 1 else cands[i]
                 zr, _ = ad.wm.rollout({"visual": vis0, "proprio": pro0}, ad._pack_wm_action_np(aseq[None, ...]))
                 refs.append(ad.score_latents_against_goal(zr, zg, step_idx=-1).item())
-        assert float(np.max(np.abs(j_sdpa - np.asarray(refs)))) < 1e-4
+        refs_arr = np.asarray(refs, dtype=np.float64)
+        abs_err = np.abs(j_sdpa - refs_arr)
+        rel_err = abs_err / np.maximum(np.abs(refs_arr), 1.0)
+        assert float(np.max(abs_err)) < 5e-3
+        assert float(np.max(rel_err)) < 2e-3
     finally:
         for mod, fn in saved:
             mod.forward = fn

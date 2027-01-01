@@ -1,5 +1,5 @@
 {
-  "code_fingerprint": "b5fd708dccc127b9046460a5",
+  "code_fingerprint": "cfbf1945f41d4b71d2124ca9",
   "smoke": false,
   "split_governance": {
     "pass": true,
@@ -50,15 +50,17 @@
         "pass": true,
         "sdpa_layers_patched": 6,
         "max_score_diff_vs_upstream": 1.9073486328125e-06,
+        "max_rel_diff_vs_upstream": 4.667690213335614e-07,
         "n_candidates": 12
       },
       "differentiable_adam": {
         "pass": true,
         "forward_parity_diff": 0.0,
+        "forward_parity_rel_diff": 0.0,
         "grad_finite_nonzero": true,
         "grad_norm_first": 6.396610736846924,
         "init_best_score": -6.602027893066406,
-        "final_best_score": -1.8461823463439941,
+        "final_best_score": -1.8461819887161255,
         "completed_all_steps": true
       },
       "trajectory_restore_parity": {
@@ -142,24 +144,24 @@
       },
       "vram_profile": {
         "pred_b32_h3": {
-          "peak_alloc_mib": 686.21,
-          "peak_reserved_mib": 736.0
+          "peak_alloc_mib": 687.17,
+          "peak_reserved_mib": 928.0
         },
         "pred_b64_h3": {
-          "peak_alloc_mib": 1183.21,
-          "peak_reserved_mib": 1234.0
+          "peak_alloc_mib": 1185.18,
+          "peak_reserved_mib": 1626.0
         },
         "pred_b130_h3": {
-          "peak_alloc_mib": 2208.26,
-          "peak_reserved_mib": 2454.0
+          "peak_alloc_mib": 2210.03,
+          "peak_reserved_mib": 3080.0
         },
         "pred_b64_h5": {
-          "peak_alloc_mib": 1221.88,
-          "peak_reserved_mib": 1294.0
+          "peak_alloc_mib": 1223.85,
+          "peak_reserved_mib": 1626.0
         },
         "diff_adam_r8_h3": {
-          "peak_alloc_mib": 2574.08,
-          "peak_reserved_mib": 2640.0
+          "peak_alloc_mib": 2593.86,
+          "peak_reserved_mib": 2746.0
         }
       },
       "pass": true,
@@ -180,15 +182,17 @@
         "pass": true,
         "sdpa_layers_patched": 6,
         "max_score_diff_vs_upstream": 3.5762786865234375e-07,
+        "max_rel_diff_vs_upstream": 1.994851156175833e-07,
         "n_candidates": 12
       },
       "differentiable_adam": {
         "pass": true,
         "forward_parity_diff": 0.0,
+        "forward_parity_rel_diff": 0.0,
         "grad_finite_nonzero": true,
         "grad_norm_first": 2.076521158218384,
         "init_best_score": -1.0768862962722778,
-        "final_best_score": -0.24712568521499634,
+        "final_best_score": -0.24712565541267395,
         "completed_all_steps": true
       },
       "trajectory_restore_parity": {
@@ -322,24 +326,24 @@
       },
       "vram_profile": {
         "pred_b32_h3": {
-          "peak_alloc_mib": 412.05,
-          "peak_reserved_mib": 434.0
+          "peak_alloc_mib": 415.78,
+          "peak_reserved_mib": 570.0
         },
         "pred_b64_h3": {
-          "peak_alloc_mib": 597.05,
-          "peak_reserved_mib": 614.0
+          "peak_alloc_mib": 603.62,
+          "peak_reserved_mib": 730.0
         },
         "pred_b130_h3": {
-          "peak_alloc_mib": 978.61,
-          "peak_reserved_mib": 1036.0
+          "peak_alloc_mib": 983.9,
+          "peak_reserved_mib": 1216.0
         },
         "pred_b64_h5": {
-          "peak_alloc_mib": 635.72,
-          "peak_reserved_mib": 694.0
+          "peak_alloc_mib": 641.28,
+          "peak_reserved_mib": 940.0
         },
         "diff_adam_r8_h3": {
-          "peak_alloc_mib": 1021.12,
-          "peak_reserved_mib": 1060.0
+          "peak_alloc_mib": 1029.39,
+          "peak_reserved_mib": 1154.0
         }
       },
       "pass": true,
@@ -364,13 +368,13 @@
     "vit_encodes": 18,
     "predictor_transitions": 2512,
     "predictor_backward_passes": 128,
-    "init_wall_clock_sec": 1.7819,
-    "wall_clock_sec": 39.9728,
-    "worker_wall_clock_sec": 39.9728,
-    "peak_vram_mib": 1021.12,
-    "peak_vram_alloc_mib": 1021.12,
-    "peak_vram_reserved_mib": 1060.0,
-    "host_rss_mib": 1590.39,
+    "init_wall_clock_sec": 1.6852,
+    "wall_clock_sec": 37.4048,
+    "worker_wall_clock_sec": 37.4048,
+    "peak_vram_mib": 1029.39,
+    "peak_vram_alloc_mib": 1029.39,
+    "peak_vram_reserved_mib": 1154.0,
+    "host_rss_mib": 1577.83,
     "warnings": []
   }
 }

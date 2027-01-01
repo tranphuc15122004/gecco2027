@@ -1,10 +1,10 @@
 # LNDI Step 0 — Prerequisite Validation & Code Parity Report
 
 - **Overall Verdict:** `PASS` (`smoke=False`)
-- **Code Fingerprint:** `b5fd708dccc127b9046460a5`
+- **Code Fingerprint:** `cfbf1945f41d4b71d2124ca9`
 - **Active Environments:** `['pusht', 'wall']`
 - **PointMaze Gate:** `DROPPED_UNSUPPORTED_DEPS_MISSING`
-- **Wall Clock:** `39.97s` | **Peak Alloc VRAM:** `1021.1 MiB` | **Host RSS:** `1590.4 MiB`
+- **Wall Clock:** `37.40s` | **Peak Alloc VRAM:** `1029.4 MiB` | **Host RSS:** `1577.8 MiB`
 
 | Env | Pass | Free-Space Physics | SDPA vs Ref | Diff Adam | 100-Traj `snap` / `pfx` | Prefix Replay | Decoder |
 |---|---|---|---|---|---|---|---|

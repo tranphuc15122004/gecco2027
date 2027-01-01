@@ -32,6 +32,6 @@ done
 echo "[PACK] Creating ${ARCHIVE} (excluding .git and __pycache__)..."
 tar --exclude='.git' --exclude='__pycache__' --exclude='*.pyc' -czf "${TMP_ARCH}" "${ITEMS[@]}"
 mv -f "${TMP_ARCH}" "${ARCHIVE}"
-sha256sum "${ARCHIVE}" > "${ARCHIVE}.sha256"
+(cd "${REPO_DIR}/dist" && sha256sum "$(basename "${ARCHIVE}")" > "$(basename "${ARCHIVE}").sha256")
 echo "[DONE] Packed ${ARCHIVE} ($(du -h "${ARCHIVE}" | cut -f1))"
 cat "${ARCHIVE}.sha256"
