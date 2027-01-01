@@ -1,5 +1,5 @@
 {
-  "code_fingerprint": "cfbf1945f41d4b71d2124ca9",
+  "code_fingerprint": "0c334ece4476dad7115ce424",
   "smoke": false,
   "split_governance": {
     "pass": true,
@@ -59,8 +59,8 @@
         "forward_parity_rel_diff": 0.0,
         "grad_finite_nonzero": true,
         "grad_norm_first": 6.396610736846924,
-        "init_best_score": -6.602027893066406,
-        "final_best_score": -1.8461819887161255,
+        "init_best_score": -6.6020283699035645,
+        "final_best_score": -1.8461823463439941,
         "completed_all_steps": true
       },
       "trajectory_restore_parity": {
@@ -192,7 +192,7 @@
         "grad_finite_nonzero": true,
         "grad_norm_first": 2.076521158218384,
         "init_best_score": -1.0768862962722778,
-        "final_best_score": -0.24712565541267395,
+        "final_best_score": -0.24711982905864716,
         "completed_all_steps": true
       },
       "trajectory_restore_parity": {
@@ -366,15 +366,15 @@
     "resets_restores": 804,
     "prefix_replays": 206,
     "vit_encodes": 18,
-    "predictor_transitions": 2512,
+    "predictor_transitions": 2524,
     "predictor_backward_passes": 128,
-    "init_wall_clock_sec": 1.6852,
-    "wall_clock_sec": 37.4048,
-    "worker_wall_clock_sec": 37.4048,
+    "init_wall_clock_sec": 1.6722,
+    "wall_clock_sec": 36.8547,
+    "worker_wall_clock_sec": 36.8547,
     "peak_vram_mib": 1029.39,
     "peak_vram_alloc_mib": 1029.39,
     "peak_vram_reserved_mib": 1154.0,
-    "host_rss_mib": 1577.83,
+    "host_rss_mib": 1574.46,
     "warnings": []
   }
 }

@@ -188,7 +188,7 @@ class DifferentiableBlockTiedAdamPlanner:
         u_raw = torch.tensor(init_raw, device=self.adapter.device, dtype=torch.float32, requires_grad=True)
         opt = torch.optim.Adam([u_raw], lr=self.lr)
 
-        init_score = None
+        init_best_act_np: np.ndarray | None = None
         grad_norm_first = 0.0
         n_finite_grads = 0
         best_score = -1e30
@@ -205,8 +205,10 @@ class DifferentiableBlockTiedAdamPlanner:
                 loss.backward()
             if ledger is not None:
                 ledger.add(predictor_backward_passes=self.n_restarts)
+            cur_top_i = int(torch.argmax(scores).item())
+            cur_top_s = float(scores[cur_top_i].item())
             if step_i == 0:
-                init_score = float(scores.max().item())
+                init_best_act_np = acts[cur_top_i].detach().cpu().numpy().astype(np.float32)
             if u_raw.grad is not None and torch.isfinite(u_raw.grad).all():
                 n_finite_grads += 1
                 gn = float(u_raw.grad.norm().item())
@@ -214,24 +216,35 @@ class DifferentiableBlockTiedAdamPlanner:
                     grad_norm_first = gn
             else:
                 break
-            cur_top_i = int(torch.argmax(scores).item())
-            cur_top_s = float(scores[cur_top_i].item())
             if cur_top_s > best_score:
                 best_score = cur_top_s
                 best_act_np = acts[cur_top_i].detach().cpu().numpy().astype(np.float32)
             opt.step()
 
         completed_all = bool(n_finite_grads == self.opt_steps)
-        # Re-evaluate winning plan via inference path for exact parity.
-        final_eval, _ = self.adapter.predict_final_return_batch(
-            z_hist, z_goal, best_act_np[None, ...], hist_actions=hist_actions, ledger=ledger
+        if init_best_act_np is None:
+            init_best_act_np = best_act_np.copy()
+        # Re-evaluate init & winning plans via the SAME inference path for exact monotonic parity.
+        init_eval, _ = self.adapter.predict_final_return_batch(
+            z_hist, z_goal, init_best_act_np[None, ...], hist_actions=hist_actions, ledger=ledger
         )
+        init_score_inf = float(init_eval[0])
+        if np.array_equal(best_act_np, init_best_act_np):
+            final_score_inf = init_score_inf
+        else:
+            final_eval, _ = self.adapter.predict_final_return_batch(
+                z_hist, z_goal, best_act_np[None, ...], hist_actions=hist_actions, ledger=ledger
+            )
+            final_score_inf = float(final_eval[0])
+            if final_score_inf < init_score_inf:
+                best_act_np = init_best_act_np
+                final_score_inf = init_score_inf
         return (
             best_act_np,
-            float(final_eval[0]),
+            final_score_inf,
             {
-                "init_best_score": init_score,
-                "final_best_score": float(final_eval[0]),
+                "init_best_score": init_score_inf,
+                "final_best_score": final_score_inf,
                 "grad_norm_first": float(grad_norm_first),
                 "n_finite_grad_steps": int(n_finite_grads),
                 "opt_steps": int(self.opt_steps),
