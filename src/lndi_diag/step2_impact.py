@@ -50,8 +50,10 @@ from lndi_diag.stats import (
     evaluate_2eta_bridge,
     goal_clustered_bootstrap_ci,
     goal_clustered_sign_flip_test,
+    match_controls_and_estimate_excess,
     mcnemar_exact_test,
     paired_clustered_diff_ci,
+    ratio_of_aggregates_bootstrap_ci,
 )
 
 
@@ -61,17 +63,35 @@ def _step2_dir(out_dir: Path) -> Path:
     return d
 
 
-def _check_gate1(out_dir: Path, allow_ungated: bool, smoke: bool) -> None:
+def _check_gate1(
+    out_dir: Path,
+    env_name: str,
+    allow_ungated: bool,
+    allow_proximity_qualified: bool,
+    smoke: bool,
+) -> str:
+    """Strict Gate 1 check returning explicit qualification tier (Plan v2.1)."""
     if allow_ungated and smoke:
-        return
+        return "SMOKE"
     if allow_ungated and not smoke:
         raise RuntimeError("--allow-ungated is restricted strictly to --smoke mode (P0-24).")
     p = Path(out_dir) / "step1" / "step1_report.json"
     if not p.exists():
-        raise RuntimeError("Step 2 requires Step 1 Gate 1 PASS report.")
-    verdict = json.loads(p.read_text(encoding="utf-8")).get("gate1_verdict")
-    if verdict != "PASS":
-        raise RuntimeError(f"Step 2 blocked: Gate 1 verdict is {verdict!r} (expected 'PASS').")
+        raise RuntimeError("Step 2 requires Step 1 Gate 1 report.")
+    rep = json.loads(p.read_text(encoding="utf-8"))
+    verdict = rep.get("gate1_verdict")
+    if verdict == "PASS":
+        return "FULL_PASS"
+    if allow_proximity_qualified:
+        es = rep.get("envs", {}).get(env_name, {})
+        if bool(es.get("step2_proximity_qualified", False)) and bool(es.get("integrity_ok", False)):
+            return str(es.get("qualification_tier", "PROXIMITY_RISK_UNIDENTIFIED_EXCESS"))
+        raise RuntimeError(
+            f"Step 2 blocked for {env_name}: env_verdict={es.get('env_verdict')!r}, "
+            f"step2_proximity_qualified={es.get('step2_proximity_qualified')!r}, "
+            f"integrity_ok={es.get('integrity_ok')!r}."
+        )
+    raise RuntimeError(f"Step 2 blocked: Gate 1 verdict is {verdict!r} (expected 'PASS').")
 
 
 def _load_prefix_replay_flag(out_dir: Path, env_name: str) -> bool:
@@ -237,12 +257,16 @@ def run_step2a_regret(
     n_first: int = 32,
     n_cont: int = 32,
     allow_ungated: bool = False,
+    allow_proximity_qualified: bool = False,
     smoke: bool = False,
     vit_batch_size: int = 128,
     pred_batch_size: int = 256,
 ) -> dict[str, Any]:
-    """Step 2A: Pure-CPU (load_wm=False!) exact grouped-first-block regret + nested 2x convergence."""
-    _check_gate1(out_dir, allow_ungated=allow_ungated, smoke=smoke)
+    """Step 2A: Pure-CPU exact grouped-first-block regret with rematched confirmed controls + stratified 2x conv."""
+    qual_tier = _check_gate1(
+        out_dir, env_name, allow_ungated=allow_ungated,
+        allow_proximity_qualified=allow_proximity_qualified, smoke=smoke,
+    )
     s1_dir = Path(out_dir) / "step1"
     s2_dir = _step2_dir(out_dir)
     shard_dir = s2_dir / f"regret_shards_{env_name}"
@@ -253,28 +277,64 @@ def run_step2a_regret(
     collect = json.loads((s1_dir / f"step1_collect_{env_name}.json").read_text(encoding="utf-8"))["records"]
     prim = [r for r in labeled if r["stratum"] == "primary"]
 
-    # ALL confirmed near reversals (NO 120 truncation, P0-11!).
-    near_rev = [r for r in prim if r["is_p5_in"] and r["confirmed_reversal"]]
+    # Primary cohort: ALL confirmed d_obs-near reversals (Plan v2.1!).
+    near_rev = [
+        r for r in prim
+        if r.get("is_p5_obs", False) and r.get("confirmed_near_rev_obs", r.get("confirmed_reversal", False))
+    ]
     if not near_rev and smoke:
         near_rev = [r for r in prim if r["is_physical_reversal"]][:4]
-    # Reuse matched controls from Step 1 report if available; otherwise matched non-near non-reversals.
-    s1_rep_p = s1_dir / "step1_report.json"
-    matched_ctrl_ids: set[int] = set()
-    if s1_rep_p.exists():
-        me = json.loads(s1_rep_p.read_text(encoding="utf-8")).get("envs", {}).get(env_name, {}).get("matched_excess_wm_failure", {})
-        for _, cid in me.get("matched_pair_ids", []):
-            matched_ctrl_ids.add(int(cid))
-    ctrl_pool = [r for r in prim if int(r["pair_id"]) in matched_ctrl_ids]
-    if not ctrl_pool and smoke:
-        ctrl_pool = [r for r in prim if not r["is_p5_in"] and not r["confirmed_reversal"]][: max(2, len(near_rev))]
+    near_rev_ids = {int(r["pair_id"]) for r in near_rev}
 
-    selected = [{"kind": "near_rev", "pair": p} for p in near_rev] + [{"kind": "ctrl", "pair": p} for p in ctrl_pool]
-    # Seeded random 25% convergence subset drawn AFTER cohort construction (P0-11)!
+    # Rematch physically confirmed non-near reversals explicitly (never borrow stale nominal controls or duplicate near_rev!).
+    ctrl_cand = [
+        r for r in prim
+        if int(r["pair_id"]) not in near_rev_ids
+        and (not r.get("is_p5_obs", False))
+        and r.get("confirmed_phys", r.get("confirmed_reversal", False))
+    ]
+    match_res = match_controls_and_estimate_excess(
+        treated=near_rev,
+        controls=ctrl_cand,
+        value_key="wm_ranking_failure_strict",
+        exact_keys=("layout_regime", "horizon_blocks", "actual_collision_either"),
+        cont_keys=("phys_sep", "min_m", "progress_mean"),
+        calipers=(0.5, 0.5, 0.5),
+        standardize_calipers=True,
+        min_matched=(1 if smoke else 10),
+        min_goals=(1 if smoke else 5),
+        n_boot=200,
+        seed=201,
+    )
+    pair_by_id = {int(r["pair_id"]): r for r in prim}
+    partner_of_near: dict[int, int] = {}
+    partner_of_ctrl: dict[int, int] = {}
+    ctrl_pool: list[dict[str, Any]] = []
+    seen_ctrl: set[int] = set()
+    for tid, cid in match_res.get("matched_pair_ids", []):
+        partner_of_near[int(tid)] = int(cid)
+        partner_of_ctrl[int(cid)] = int(tid)
+        if int(cid) not in seen_ctrl and int(cid) in pair_by_id:
+            seen_ctrl.add(int(cid))
+            ctrl_pool.append(pair_by_id[int(cid)])
+    if not ctrl_pool and smoke:
+        ctrl_pool = [
+            r for r in prim
+            if int(r["pair_id"]) not in near_rev_ids
+            and (not r.get("is_p5_obs", False))
+            and not r.get("confirmed_reversal", False)
+        ][: max(2, len(near_rev))]
+
+    # Stratify 25% nested 2x convergence check separately across near_rev and ctrl!
     rng_sub = np.random.default_rng(22027 + (1 if env_name == "pusht" else 2))
-    n_conv = max(1, int(math.ceil(0.25 * len(selected)))) if selected else 0
-    conv_set = set(int(i) for i in rng_sub.choice(len(selected), size=n_conv, replace=False)) if n_conv > 0 else set()
-    for idx, it in enumerate(selected):
-        it["do_conv_2x"] = (idx in conv_set)
+    selected: list[dict[str, Any]] = []
+    for kind, lst in (("near_rev", near_rev), ("ctrl", ctrl_pool)):
+        n_c = max(1, int(math.ceil(0.25 * len(lst)))) if lst else 0
+        c_set = set(int(i) for i in rng_sub.choice(len(lst), size=n_c, replace=False)) if n_c > 0 else set()
+        for idx, p in enumerate(lst):
+            pid = int(p["pair_id"])
+            partner_id = partner_of_near.get(pid) if kind == "near_rev" else partner_of_ctrl.get(pid)
+            selected.append({"kind": kind, "pair": p, "do_conv_2x": (idx in c_set), "matched_partner_id": partner_id})
 
     my_items = [it for idx, it in enumerate(selected) if idx % int(num_shards) == int(shard_id)]
     use_prefix_replay = _load_prefix_replay_flag(out_dir, env_name)
@@ -297,12 +357,13 @@ def run_step2a_regret(
             out_items.append({
                 "kind": it["kind"],
                 "pair_id": pid,
+                "matched_partner_id": it["matched_partner_id"],
                 "work_id": str(p.get("work_id", f"p{pid}")),
                 "goal_id": int(p["goal_id"]),
                 "idx1": int(p["idx1"]),
                 "idx2": int(p["idx2"]),
                 "horizon_blocks": int(p.get("horizon_blocks", adapter.block_horizon)),
-                "persistent_lndi": bool(p["persistent_lndi"]),
+                "persistent_lndi": bool(p.get("persistent_lndi_obs", p.get("persistent_lndi", False))),
                 "do_conv_2x": bool(it["do_conv_2x"]),
                 "regret": res,
             })
@@ -310,9 +371,15 @@ def run_step2a_regret(
     ledger.stop_timer(sync_cuda=False)
     stem = f"shard_{shard_id:03d}"
     payload = {
-        "env_name": env_name, "experiment_fingerprint": code_fp,
-        "shard_id": int(shard_id), "num_shards": int(num_shards),
-        "items": out_items, "ledger": ledger.to_dict(),
+        "env_name": env_name,
+        "experiment_fingerprint": code_fp,
+        "qualification_tier": qual_tier,
+        "shard_id": int(shard_id),
+        "num_shards": int(num_shards),
+        "step2a_match_support_ok": bool(match_res["common_support_ok"]),
+        "step2a_n_matched_controls": int(match_res["n_matched"]),
+        "items": out_items,
+        "ledger": ledger.to_dict(),
     }
     atomic_publish_bundle(
         marker_path=shard_dir / f".{stem}.done.json",
@@ -336,13 +403,17 @@ def run_step2b_fork(
     horizon_blocks: int = 3,
     override_candidates: int = 32,
     allow_ungated: bool = False,
+    allow_proximity_qualified: bool = False,
     smoke: bool = False,
     require_cuda: bool = False,
     vit_batch_size: int = 128,
     pred_batch_size: int = 256,
 ) -> dict[str, Any]:
-    """Step 2B: ISOLATED baseline episodes + verified prefix replay + CRN + matched Arm 4 (P0-01, P0-14)."""
-    _check_gate1(out_dir, allow_ungated=allow_ungated, smoke=smoke)
+    """Step 2B: ISOLATED baseline episodes + verified prefix replay + d_obs exposure + CRN + matched Arm 4."""
+    qual_tier = _check_gate1(
+        out_dir, env_name, allow_ungated=allow_ungated,
+        allow_proximity_qualified=allow_proximity_qualified, smoke=smoke,
+    )
     s1_dir = Path(out_dir) / "step1"
     s2_dir = _step2_dir(out_dir)
     shard_dir = s2_dir / f"fork_shards_{env_name}"
@@ -350,7 +421,7 @@ def run_step2b_fork(
     code_fp = compute_code_fingerprint(REPO_ROOT)
 
     calib = json.loads((s1_dir / f"step1_calib_{env_name}.json").read_text(encoding="utf-8"))
-    tau_p5_in = float(calib["d_in_p5"])
+    tau_p5_obs = float(calib["d_obs_p5"])
     goal_seeds = allocate_goal_seeds("B_int", n_goals_int, env_name=env_name)
     my_goals = [gs for idx, gs in enumerate(goal_seeds) if idx % int(num_shards) == int(shard_id)]
 
@@ -458,7 +529,7 @@ def run_step2b_fork(
                     "iou": float(adapter.compute_secondary_iou(fst, goal_state)),
                 })
 
-            # 2. Screen exposure prospectively across saved time-aligned opportunities (ZERO outcome inspection!).
+            # 2. Screen d_obs proximity exposure prospectively (Plan v2.1: exact parity with compute_proximity_metrics!).
             exposed_first: dict[int, dict[str, Any]] = {}
             exposed_any_at_t: dict[int, set[int]] = {t: set() for t in diag_blocks}
             for t in diag_blocks:
@@ -470,12 +541,8 @@ def run_step2b_fork(
                         dp = (oa["zp"] - ob["zp"]).reshape(-1).astype(np.float64)
                         rv = math.sqrt(max(0.0, float(np.mean(dv * dv))))
                         rp = math.sqrt(max(0.0, float(np.mean(dp * dp))))
-                        ra = 0.0
-                        if adapter.num_hist > 1:
-                            da = (oa["ha_emb"] - ob["ha_emb"]).reshape(-1).astype(np.float64)
-                            ra = math.sqrt(max(0.0, float(np.mean(da * da))))
-                        d_in = math.sqrt(rv * rv + adapter.retrieval_alpha_proprio * rp * rp + adapter.retrieval_alpha_action * ra * ra)
-                        if d_in <= tau_p5_in:
+                        d_obs = math.sqrt(rv * rv + adapter.retrieval_alpha_proprio * rp * rp)
+                        if d_obs <= tau_p5_obs:
                             exposed_any_at_t[t].add(oa["ep_idx"])
                             exposed_any_at_t[t].add(ob["ep_idx"])
                             exposed_first.setdefault(oa["ep_idx"], oa)
@@ -514,9 +581,11 @@ def run_step2b_fork(
                     n_unmatched_arm4 += 1
 
                 fork_records.append({
+                    "fork_id": f"{env_name}_g{gs}_e{ei}_t{t_star}",
                     "goal_id": int(gs),
                     "ep_idx": int(ei),
                     "fork_block_t": t_star,
+                    "exposure_type": "proximity_exposure_d_obs_p5",
                     "arm1_cem1x": arm1,
                     "arm2_cem4x": arm2,
                     "arm3_sim_override": arm3,
@@ -529,12 +598,18 @@ def run_step2b_fork(
     ledger.stop_timer()
     stem = f"shard_{shard_id:03d}"
     payload = {
-        "env_name": env_name, "experiment_fingerprint": code_fp,
-        "shard_id": int(shard_id), "num_shards": int(num_shards),
+        "env_name": env_name,
+        "experiment_fingerprint": code_fp,
+        "qualification_tier": qual_tier,
+        "exposure_type": "proximity_exposure_d_obs_p5",
+        "goal_seeds_used": sorted(int(g) for g in my_goals),
+        "shard_id": int(shard_id),
+        "num_shards": int(num_shards),
         "n_screened_episodes": int(n_screened_eps),
         "n_forked_episodes": len(fork_records),
         "n_unmatched_arm4": int(n_unmatched_arm4),
-        "forks": fork_records, "ledger": ledger.to_dict(),
+        "forks": fork_records,
+        "ledger": ledger.to_dict(),
     }
     atomic_publish_bundle(
         marker_path=shard_dir / f".{stem}.done.json",
@@ -542,6 +617,35 @@ def run_step2b_fork(
         manifest_meta={"env_name": env_name, "experiment_fingerprint": code_fp, "shard_id": shard_id, "num_shards": num_shards, "n_forks": len(fork_records)},
     )
     return {k: v for k, v in payload.items() if k != "forks"}
+
+
+def _goal_balanced_select(items: list[dict[str, Any]], max_items: int, seed: int = 22091) -> list[dict[str, Any]]:
+    """Seeded goal-balanced round-robin selection so Step 2C never truncates in shard order."""
+    if len(items) <= int(max_items):
+        return list(items)
+    rng = np.random.default_rng(int(seed))
+    by_goal: dict[int, list[dict[str, Any]]] = {}
+    for it in items:
+        by_goal.setdefault(int(it["goal_id"]), []).append(it)
+    g_keys = sorted(by_goal.keys())
+    rng.shuffle(g_keys)
+    for g in g_keys:
+        rng.shuffle(by_goal[g])
+    picked: list[dict[str, Any]] = []
+    pos = 0
+    while len(picked) < int(max_items):
+        added = False
+        for g in g_keys:
+            lst = by_goal[g]
+            if pos < len(lst):
+                picked.append(lst[pos])
+                added = True
+                if len(picked) >= int(max_items):
+                    break
+        if not added:
+            break
+        pos += 1
+    return picked
 
 
 def run_step2c_planners(
@@ -555,13 +659,17 @@ def run_step2c_planners(
     max_pairs: int = 40,
     n_cont_eval: int = 16,
     allow_ungated: bool = False,
+    allow_proximity_qualified: bool = False,
     smoke: bool = False,
     require_cuda: bool = False,
     vit_batch_size: int = 128,
     pred_batch_size: int = 256,
 ) -> dict[str, Any]:
-    """Step 2C: TRUE closed-loop first-block realized regret V_i - Q_i(b_pi) (unclamped!) + 2*eta bridge (P0-12/13)."""
-    _check_gate1(out_dir, allow_ungated=allow_ungated, smoke=smoke)
+    """Step 2C: TRUE closed-loop first-block realized regret over symmetric common bank + 2*eta bridge."""
+    qual_tier = _check_gate1(
+        out_dir, env_name, allow_ungated=allow_ungated,
+        allow_proximity_qualified=allow_proximity_qualified, smoke=smoke,
+    )
     s1_dir = Path(out_dir) / "step1"
     s2_dir = _step2_dir(out_dir)
     reg_dir = s2_dir / f"regret_shards_{env_name}"
@@ -569,23 +677,23 @@ def run_step2c_planners(
     out_dir_2c.mkdir(parents=True, exist_ok=True)
     code_fp = compute_code_fingerprint(REPO_ROOT)
 
-    reg_items: list[dict[str, Any]] = []
-    for mk in sorted(reg_dir.glob(".shard_*.done.json")):
-        stem = mk.name[1:].replace(".done.json", "")
-        ok, reason, _ = verify_bundle_marker(mk, expected_fingerprint=(None if smoke else code_fp), required_files=[f"{stem}.json"])
-        if not ok:
-            raise RuntimeError(f"Invalid Step 2A shard {mk}: {reason}")
-        reg_items.extend(json.loads((reg_dir / f"{stem}.json").read_text(encoding="utf-8")).get("items", []))
+    reg_items, _, _ = _load_committed_shards(reg_dir, "items", smoke, code_fp, id_key="pair_id")
 
     collect_stem = f"step1_collect_{env_name}"
     records = json.loads((s1_dir / f"{collect_stem}.json").read_text(encoding="utf-8"))["records"]
     zv_all = np.load(s1_dir / f"{collect_stem}_zv.npy", mmap_mode="r")
     zp_all = np.load(s1_dir / f"{collect_stem}_zp.npy", mmap_mode="r")
 
-    severe = [it for it in reg_items if it["kind"] == "near_rev" and it["regret"]["r_first"] >= 0.08]
+    def _effective_rf(it: dict[str, Any]) -> float:
+        conv = it["regret"].get("convergence_2x")
+        if conv and conv.get("r_first_2x") is not None:
+            return float(conv["r_first_2x"])
+        return float(it["regret"]["r_first"])
+
+    severe = [it for it in reg_items if it["kind"] == "near_rev" and _effective_rf(it) >= 0.08]
     if not severe and smoke:
-        severe = sorted(reg_items, key=lambda it: -it["regret"]["r_first"])
-    severe = severe[: int(max_pairs)]
+        severe = sorted(reg_items, key=lambda it: -_effective_rf(it))
+    severe = _goal_balanced_select(severe, max_items=int(max_pairs), seed=22091 + (1 if env_name == "pusht" else 2))
     my_items = [it for idx, it in enumerate(severe) if idx % int(num_shards) == int(shard_id)]
     use_prefix_replay = _load_prefix_replay_flag(out_dir, env_name)
 
@@ -617,14 +725,15 @@ def run_step2c_planners(
                 goal_z_cache[gid] = adapter.encode_obs_batch([[g_obs]], ledger=ledger)
             zg = goal_z_cache[gid]
 
-            v1_ref = float(it["regret"]["v1_hat"])
-            v2_ref = float(it["regret"]["v2_hat"])
+            v1_ref = float(it["regret"].get("v1_hat_2x", it["regret"]["v1_hat"]))
+            v2_ref = float(it["regret"].get("v2_hat_2x", it["regret"]["v2_hat"]))
             rng_c = np.random.default_rng(pid * 97 + 13)
             cont_bank = rng_c.uniform(adapter.action_low, adapter.action_high, size=(n_cont_eval, rem_h, adapter.action_dim)).astype(np.float32)
 
-            # Collect ALL planner-selected plans/first blocks first so we augment shared V_i symmetrically!
+            # 1. Run ALL planners on both sides to gather ALL candidate plans & first blocks first.
             chosen: dict[tuple[str, int, int], dict[str, Any]] = {}
-            all_bank_plans = []
+            all_bank_plans: list[np.ndarray] = []
+            unique_first_blocks: dict[tuple[float, ...], np.ndarray] = {}
             incomplete_adam = 0
 
             for side_idx, rec in ((1, r1), (2, r2)):
@@ -633,13 +742,8 @@ def run_step2c_planners(
                     "proprio": torch.from_numpy(np.asarray(zp_all[int(rec["global_idx"])], dtype=np.float32)).unsqueeze(0).to(adapter.device),
                 }
                 ha = np.asarray(rec["hist_actions"], dtype=np.float32) if adapter.num_hist > 1 else None
-                init_s = deserialize_snap(rec["init_snap"])
-                st_s = deserialize_snap(rec["state_snap"])
-                pfx = np.asarray(rec["prefix_actions"], dtype=np.float32)
-
                 for pname, pl in planners.items():
                     for sd in range(int(n_seeds)):
-                        # Same optimizer seed across both sides for shared-menu comparability (P1-08)!
                         pseed = pid * 1009 + sd * 13
                         if pname == "diff_adam":
                             plan_act, wm_sc, info = pl.plan(zh, ha, zg, seed=pseed, ledger=ledger)
@@ -647,34 +751,55 @@ def run_step2c_planners(
                                 incomplete_adam += 1
                         else:
                             plan_act, wm_sc, _, _ = pl.plan(zh, ha, zg, seed=pseed, ledger=ledger)
-                        # Open-loop utility
-                        ol_res = adapter.rollout_blocks_fast(
-                            init_s, plan_act, prefix_actions=pfx, use_prefix_replay=use_prefix_replay,
-                            state_snap=st_s, render_mode="none", ledger=ledger,
-                        )
-                        j_ol = float(adapter.compute_primary_utility(ol_res["final_state"], goal_state))
-                        # True closed-loop Q_i(b_pi) under common continuation bank!
-                        q_best = j_ol
-                        fb = plan_act[0:1]
-                        for ci in range(cont_bank.shape[0]):
-                            seq = np.concatenate([fb, cont_bank[ci]], axis=0)
-                            cr = adapter.rollout_blocks_fast(
-                                init_s, seq, prefix_actions=pfx, use_prefix_replay=use_prefix_replay,
-                                state_snap=st_s, render_mode="none", ledger=ledger,
-                            )
-                            u = float(adapter.compute_primary_utility(cr["final_state"], goal_state))
-                            if u > q_best:
-                                q_best = u
+                        plan_np = np.asarray(plan_act, dtype=np.float32).reshape(hb, adapter.action_dim)
+                        fb_key = _block_key(plan_np[0])
+                        unique_first_blocks.setdefault(fb_key, plan_np[0].copy())
                         chosen[(pname, side_idx, sd)] = {
                             "side": side_idx, "seed": sd, "wm_score": float(wm_sc),
-                            "open_loop_utility": j_ol, "q_first_block": q_best,
-                            "plan_act": plan_act,
+                            "plan_act": plan_np, "fb_key": fb_key,
                         }
-                        all_bank_plans.append(plan_act)
-                        if side_idx == 1:
-                            v1_ref = max(v1_ref, q_best)
-                        else:
-                            v2_ref = max(v2_ref, q_best)
+                        all_bank_plans.append(plan_np)
+
+            # 2. Evaluate deduplicated COMMON full-plan + (first_block x cont_bank) library symmetrically on BOTH sides!
+            init1, st1, pfx1 = deserialize_snap(r1["init_snap"]), deserialize_snap(r1["state_snap"]), np.asarray(r1["prefix_actions"], dtype=np.float32)
+            init2, st2, pfx2 = deserialize_snap(r2["init_snap"]), deserialize_snap(r2["state_snap"]), np.asarray(r2["prefix_actions"], dtype=np.float32)
+
+            plan_cache: dict[tuple[float, ...], tuple[float, float]] = {}
+            q_by_fb_s1: dict[tuple[float, ...], float] = {k: -1e9 for k in unique_first_blocks}
+            q_by_fb_s2: dict[tuple[float, ...], float] = {k: -1e9 for k in unique_first_blocks}
+
+            def _eval_both(seq: np.ndarray) -> tuple[float, float]:
+                sk = _block_key(seq)
+                if sk in plan_cache:
+                    return plan_cache[sk]
+                o1 = adapter.rollout_blocks_fast(init1, seq, prefix_actions=pfx1, use_prefix_replay=use_prefix_replay, state_snap=st1, render_mode="none", ledger=ledger)
+                o2 = adapter.rollout_blocks_fast(init2, seq, prefix_actions=pfx2, use_prefix_replay=use_prefix_replay, state_snap=st2, render_mode="none", ledger=ledger)
+                val = (
+                    float(adapter.compute_primary_utility(o1["final_state"], goal_state)),
+                    float(adapter.compute_primary_utility(o2["final_state"], goal_state)),
+                )
+                plan_cache[sk] = val
+                return val
+
+            # Full chosen plans on both sides.
+            for pseq in all_bank_plans:
+                j1, j2 = _eval_both(pseq)
+                fk = _block_key(pseq[0])
+                q_by_fb_s1[fk] = max(q_by_fb_s1[fk], j1)
+                q_by_fb_s2[fk] = max(q_by_fb_s2[fk], j2)
+                v1_ref = max(v1_ref, j1)
+                v2_ref = max(v2_ref, j2)
+
+            # Shared continuation bank paired with EVERY unique planner first block on BOTH sides.
+            for fk, fb_arr in unique_first_blocks.items():
+                fb_2d = fb_arr.reshape(1, adapter.action_dim)
+                for ci in range(cont_bank.shape[0]):
+                    seq = np.concatenate([fb_2d, cont_bank[ci]], axis=0)
+                    j1, j2 = _eval_both(seq)
+                    q_by_fb_s1[fk] = max(q_by_fb_s1[fk], j1)
+                    q_by_fb_s2[fk] = max(q_by_fb_s2[fk], j2)
+                    v1_ref = max(v1_ref, j1)
+                    v2_ref = max(v2_ref, j2)
 
             # Evaluate 2*eta bridge across unique planner-discovered plans!
             bridge_res = None
@@ -690,17 +815,19 @@ def run_step2c_planners(
 
             by_planner: dict[str, list[dict[str, Any]]] = {k: [] for k in planners}
             for (pname, side_idx, sd), rec_p in chosen.items():
+                j1_ol, j2_ol = plan_cache[_block_key(rec_p["plan_act"])]
+                j_ol = j1_ol if side_idx == 1 else j2_ol
+                q_fb = q_by_fb_s1[rec_p["fb_key"]] if side_idx == 1 else q_by_fb_s2[rec_p["fb_key"]]
                 v_use = v1_ref if side_idx == 1 else v2_ref
-                # UNCLAMPED true closed-loop first-block realized regret (P0-12)!
-                reg_fb = float(v_use - rec_p["q_first_block"])
+                reg_fb = float(v_use - q_fb)
                 if reg_fb < -1e-9:
-                    raise AssertionError(f"Negative realized regret after menu augmentation: {reg_fb}")
+                    raise AssertionError(f"Negative realized regret after symmetric menu augmentation: {reg_fb}")
                 by_planner[pname].append({
                     "side": side_idx,
                     "seed": sd,
                     "wm_score": rec_p["wm_score"],
-                    "open_loop_utility": rec_p["open_loop_utility"],
-                    "q_first_block": rec_p["q_first_block"],
+                    "open_loop_utility": j_ol,
+                    "q_first_block": q_fb,
                     "realized_regret": reg_fb,
                 })
 
@@ -711,6 +838,7 @@ def run_step2c_planners(
                 "r_shared": float(it["regret"]["r_shared"]),
                 "v1_augmented": float(v1_ref),
                 "v2_augmented": float(v2_ref),
+                "n_unique_first_blocks_common": int(len(unique_first_blocks)),
                 "incomplete_adam_runs": int(incomplete_adam),
                 "bridge_2eta": bridge_res,
                 "planners": by_planner,
@@ -722,9 +850,13 @@ def run_step2c_planners(
     ledger.stop_timer()
     stem = f"shard_{shard_id:03d}"
     payload = {
-        "env_name": env_name, "experiment_fingerprint": code_fp,
-        "shard_id": int(shard_id), "num_shards": int(num_shards),
-        "results": results, "ledger": ledger.to_dict(),
+        "env_name": env_name,
+        "experiment_fingerprint": code_fp,
+        "qualification_tier": qual_tier,
+        "shard_id": int(shard_id),
+        "num_shards": int(num_shards),
+        "results": results,
+        "ledger": ledger.to_dict(),
     }
     atomic_publish_bundle(
         marker_path=out_dir_2c / f".{stem}.done.json",
@@ -734,33 +866,64 @@ def run_step2c_planners(
     return {k: v for k, v in payload.items() if k != "results"}
 
 
-def _load_committed_shards(shard_dir: Path, list_key: str, smoke: bool, code_fp: str) -> tuple[list[dict[str, Any]], int, LndiComputeLedger]:
+def _load_committed_shards(
+    shard_dir: Path,
+    list_key: str,
+    smoke: bool,
+    code_fp: str,
+    id_key: str | None = None,
+) -> tuple[list[dict[str, Any]], int, LndiComputeLedger]:
     markers = sorted(shard_dir.glob(".shard_*.done.json"))
     if not markers:
         return [], 0, LndiComputeLedger()
     out: list[dict[str, Any]] = []
     ledger = LndiComputeLedger()
+    expected_ns: int | None = None
+    seen_sids: set[int] = set()
+    seen_ids: set[Any] = set()
     for mk in markers:
         stem = mk.name[1:].replace(".done.json", "")
-        ok, reason, _ = verify_bundle_marker(mk, expected_fingerprint=(None if smoke else code_fp), required_files=[f"{stem}.json"])
+        ok, reason, meta = verify_bundle_marker(mk, expected_fingerprint=(None if smoke else code_fp), required_files=[f"{stem}.json"])
         if not ok:
             raise RuntimeError(f"Invalid shard {mk}: {reason}")
+        if meta.get("num_shards") is not None:
+            ns = int(meta["num_shards"])
+            if expected_ns is None:
+                expected_ns = ns
+            elif expected_ns != ns:
+                raise RuntimeError(f"Inconsistent num_shards in {shard_dir}: {expected_ns} vs {ns}")
+        if meta.get("shard_id") is not None:
+            seen_sids.add(int(meta["shard_id"]))
         d = json.loads((shard_dir / f"{stem}.json").read_text(encoding="utf-8"))
-        out.extend(d.get(list_key, []))
+        for item in d.get(list_key, []):
+            if id_key is not None and id_key in item:
+                iv = item[id_key]
+                if iv in seen_ids:
+                    raise RuntimeError(f"Duplicate {id_key}={iv!r} in {shard_dir}")
+                seen_ids.add(iv)
+            out.append(item)
         if "ledger" in d:
             ledger.merge(LndiComputeLedger.from_dict(d["ledger"]), parallel=True)
+    if expected_ns is not None and len(seen_sids) != expected_ns:
+        raise RuntimeError(f"Missing shards in {shard_dir}: got {sorted(seen_sids)}, expected {expected_ns}")
     return out, len(markers), ledger
 
 
 def run_step2_aggregate(envs: list[str], out_dir: Path, n_boot: int = 2000, smoke: bool = False) -> dict[str, Any]:
     clean_envs = validate_env_list(envs)
     s2_dir = _step2_dir(out_dir)
+    s1_rep_p = Path(out_dir) / "step1" / "step1_report.json"
+    s1_rep = json.loads(s1_rep_p.read_text(encoding="utf-8")) if s1_rep_p.exists() else {}
     code_fp = compute_code_fingerprint(REPO_ROOT)
     env_summaries: dict[str, Any] = {}
 
     for e in clean_envs:
-        reg_items, _, l_2a = _load_committed_shards(s2_dir / f"regret_shards_{e}", "items", smoke, code_fp)
+        qual_tier = s1_rep.get("envs", {}).get(e, {}).get("qualification_tier", "UNKNOWN")
+        reg_items, _, l_2a = _load_committed_shards(s2_dir / f"regret_shards_{e}", "items", smoke, code_fp, id_key="pair_id")
         near_items = [it for it in reg_items if it["kind"] == "near_rev"]
+        ctrl_items = [it for it in reg_items if it["kind"] == "ctrl"]
+        ctrl_by_id = {int(it["pair_id"]): it for it in ctrl_items if "pair_id" in it}
+
         r_first_vals = [float(it["regret"]["r_first"]) for it in near_items]
         r_shared_vals = [float(it["regret"]["r_shared"]) for it in near_items]
         inv_ok = bool(reg_items) and all(
@@ -773,10 +936,36 @@ def run_step2_aggregate(envs: list[str], out_dir: Path, n_boot: int = 2000, smok
         med_conv_rs = float(np.median(conv_rs)) if conv_rs else None
         conv_pass = bool(med_conv_rf is not None and med_conv_rf < 0.02 and med_conv_rs is not None and med_conv_rs < 0.02)
 
-        forks, _, l_2b = _load_committed_shards(s2_dir / f"fork_shards_{e}", "forks", smoke, code_fp)
+        # Matched near_rev minus ctrl regret contrast (Plan v2.1).
+        grp_reg_diff: dict[int, list[float]] = {}
+        n_matched_reg = 0
+        for it in near_items:
+            cid = it.get("matched_partner_id")
+            if cid is not None and int(cid) in ctrl_by_id:
+                c_it = ctrl_by_id[int(cid)]
+                grp_reg_diff.setdefault(int(it["goal_id"]), []).append(
+                    float(it["regret"]["r_first"]) - float(c_it["regret"]["r_first"])
+                )
+                n_matched_reg += 1
+        matched_reg_ci = paired_clustered_diff_ci(grp_reg_diff, n_boot=n_boot, seed=10, equal_goal_weight=False)
+        s2a_ctrl_ok = bool(n_matched_reg >= (1 if smoke else 10) and matched_reg_ci["n_groups"] >= (1 if smoke else 5))
+
+        fork_dir = s2_dir / f"fork_shards_{e}"
+        forks, _, l_2b = _load_committed_shards(fork_dir, "forks", smoke, code_fp, id_key="fork_id")
+        fork_goals_used: set[int] = set()
+        for mk in sorted(fork_dir.glob(".shard_*.done.json")):
+            stem = mk.name[1:].replace(".done.json", "")
+            d_fk = json.loads((fork_dir / f"{stem}.json").read_text(encoding="utf-8"))
+            fork_goals_used.update(int(g) for g in d_fk.get("goal_seeds_used", []))
+        for fk in forks:
+            fork_goals_used.add(int(fk["goal_id"]))
+
         grp_du: dict[int, list[float]] = {}
         grp_ds: dict[int, list[float]] = {}
+        grp_a2_ds: dict[int, list[float]] = {}
         grp_a4_ds: dict[int, list[float]] = {}
+        grp_spec_ds: dict[int, list[float]] = {}
+        arm4_partners: set[tuple[int, int]] = set()
         b_only = a_only = rescue_cnt = harm_cnt = 0
         for fk in forks:
             gid = int(fk["goal_id"])
@@ -785,6 +974,9 @@ def run_step2_aggregate(envs: list[str], out_dir: Path, n_boot: int = 2000, smok
             du = float(fk["arm3_sim_override"]["utility"] - fk["arm1_cem1x"]["utility"])
             grp_du.setdefault(gid, []).append(du)
             grp_ds.setdefault(gid, []).append(float(s3 - s1))
+            if fk.get("arm2_cem4x"):
+                s2 = int(fk["arm2_cem4x"]["success"])
+                grp_a2_ds.setdefault(gid, []).append(float(s2 - s1))
             if s3 == 1 and s1 == 0:
                 b_only += 1
                 rescue_cnt += 1
@@ -793,19 +985,31 @@ def run_step2_aggregate(envs: list[str], out_dir: Path, n_boot: int = 2000, smok
                 harm_cnt += 1
             if fk.get("arm4_non_lndi_ctrl"):
                 a4 = fk["arm4_non_lndi_ctrl"]
-                grp_a4_ds.setdefault(gid, []).append(float(int(a4["override"]["success"]) - int(a4["baseline"]["success"])))
+                a4_ds = float(int(a4["override"]["success"]) - int(a4["baseline"]["success"]))
+                grp_a4_ds.setdefault(gid, []).append(a4_ds)
+                grp_spec_ds.setdefault(gid, []).append(float(s3 - s1) - a4_ds)
+                arm4_partners.add((gid, int(a4["partner_ep_idx"])))
 
-        delta_u_ci = paired_clustered_diff_ci(grp_du, n_boot=n_boot, seed=11)
-        delta_s_ci = paired_clustered_diff_ci(grp_ds, n_boot=n_boot, seed=12)
-        arm4_ds_ci = paired_clustered_diff_ci(grp_a4_ds, n_boot=n_boot, seed=13)
-        sf_s = goal_clustered_sign_flip_test(grp_ds, n_perm=min(4000, max(500, n_boot * 2)), seed=14)
+        delta_u_ci = paired_clustered_diff_ci(grp_du, n_boot=n_boot, seed=11, equal_goal_weight=False)
+        delta_s_ci = paired_clustered_diff_ci(grp_ds, n_boot=n_boot, seed=12, equal_goal_weight=False)
+        arm2_ds_ci = paired_clustered_diff_ci(grp_a2_ds, n_boot=n_boot, seed=15, equal_goal_weight=False)
+        arm4_ds_ci = paired_clustered_diff_ci(grp_a4_ds, n_boot=n_boot, seed=13, equal_goal_weight=False)
+        spec_ds_ci = paired_clustered_diff_ci(grp_spec_ds, n_boot=n_boot, seed=16, equal_goal_weight=False)
+        sf_s = goal_clustered_sign_flip_test(grp_ds, n_perm=min(4000, max(500, n_boot * 2)), seed=14, equal_goal_weight=False)
+        sf_spec = goal_clustered_sign_flip_test(grp_spec_ds, n_perm=min(4000, max(500, n_boot * 2)), seed=17, equal_goal_weight=False)
         mcn_s = mcnemar_exact_test(b_only, a_only)
+        n_a4_matched = sum(len(v) for v in grp_a4_ds.values())
+        arm4_cov = float(n_a4_matched / len(forks)) if forks else 0.0
         power_ok = bool(len(forks) >= 235)
+        arm4_support_ok = bool(n_a4_matched >= (1 if smoke else 20) and arm4_cov >= (0.10 if smoke else 0.50) and spec_ds_ci["n_groups"] >= (1 if smoke else 10))
 
-        p_res, _, l_2c = _load_committed_shards(s2_dir / f"planners_shards_{e}", "results", smoke, code_fp)
+        p_res, _, l_2c = _load_committed_shards(s2_dir / f"planners_shards_{e}", "results", smoke, code_fp, id_key="pair_id")
         pnames = ["cem_1x", "cem_4x", "cmaes_wm", "diff_adam"]
         planner_means = {}
-        rel_red = {}
+        abs_red = {}
+        ratio_red = {}
+        total_incomplete_adam = sum(int(pr.get("incomplete_adam_runs", 0)) for pr in p_res)
+
         for pn in pnames:
             g_map: dict[int, list[float]] = {}
             for pr in p_res:
@@ -814,85 +1018,131 @@ def run_step2_aggregate(envs: list[str], out_dir: Path, n_boot: int = 2000, smok
                     g_map.setdefault(int(pr["goal_id"]), []).append(float(np.mean(vals)))
             planner_means[pn] = goal_clustered_bootstrap_ci(g_map, stat_fn=np.mean, n_boot=n_boot, seed=41)
             if pn != "cem_1x":
-                g_r: dict[int, list[float]] = {}
+                g_num: dict[int, list[float]] = {}
+                g_den: dict[int, list[float]] = {}
+                g_abs: dict[int, list[float]] = {}
                 for pr in p_res:
                     bv = [x["realized_regret"] for x in pr["planners"].get("cem_1x", [])]
                     av = [x["realized_regret"] for x in pr["planners"].get(pn, [])]
                     if bv and av:
                         mb, ma = float(np.mean(bv)), float(np.mean(av))
-                        if mb > 1e-6:
-                            g_r.setdefault(int(pr["goal_id"]), []).append((mb - ma) / mb)
-                rel_red[pn] = goal_clustered_bootstrap_ci(g_r, stat_fn=np.mean, n_boot=n_boot, seed=51)
+                        gid_p = int(pr["goal_id"])
+                        g_den.setdefault(gid_p, []).append(mb)
+                        g_num.setdefault(gid_p, []).append(ma)
+                        g_abs.setdefault(gid_p, []).append(mb - ma)
+                abs_red[pn] = paired_clustered_diff_ci(g_abs, n_boot=n_boot, seed=50, equal_goal_weight=False)
+                ratio_red[pn] = ratio_of_aggregates_bootstrap_ci(g_num, g_den, n_boot=n_boot, seed=51)
 
         bridge_violations = sum(1 for pr in p_res if pr.get("bridge_2eta") and pr["bridge_2eta"].get("violation", False))
-        # FAIL-CLOSED stronger-search check (P0-15: missing/NaN CI MUST FAIL!).
-        stronger_ok = bool(p_res) and all(
-            (rel_red[pn]["ci_valid"] and rel_red[pn]["ci_high"] is not None and rel_red[pn]["ci_high"] < 0.20)
+        # FAIL-CLOSED stronger-search check using unbiased ratio-of-aggregates CI + zero incomplete Adam!
+        min_p_goals = 1 if smoke else 10
+        stronger_ok = bool(p_res) and total_incomplete_adam == 0 and all(
+            (ratio_red[pn]["ci_valid"] and ratio_red[pn]["n_groups"] >= min_p_goals and ratio_red[pn]["ci_high"] is not None and ratio_red[pn]["ci_high"] < 0.20)
             for pn in ("cem_4x", "cmaes_wm", "diff_adam")
         )
         med_rf = float(np.median(r_first_vals)) if r_first_vals else None
         med_rs = float(np.median(r_shared_vals)) if r_shared_vals else None
         rf_ok = bool(med_rf is not None and med_rf >= 0.08)
-        # Primary episode outcome = BENCHMARK SUCCESS (P0-15)!
         int_ok = bool(delta_s_ci["ci_valid"] and delta_s_ci["ci_low"] is not None and delta_s_ci["ci_low"] > 0.0)
-        goal_support_ok = bool(delta_s_ci["n_groups"] >= 10)
-        env_pass = bool(inv_ok and conv_pass and rf_ok and power_ok and goal_support_ok and int_ok and stronger_ok and bridge_violations == 0)
+        specificity_ok = bool(arm4_support_ok and spec_ds_ci["ci_valid"] and spec_ds_ci["ci_low"] is not None and spec_ds_ci["ci_low"] > 0.0)
+        goal_support_ok = bool(delta_s_ci["n_groups"] >= (1 if smoke else 10))
+        env_pass = bool(inv_ok and conv_pass and rf_ok and power_ok and goal_support_ok and int_ok and specificity_ok and stronger_ok and bridge_violations == 0)
+
+        if smoke:
+            env_verdict = "SMOKE_NON_SCIENTIFIC"
+        elif (not inv_ok) or bridge_violations > 0:
+            env_verdict = "INCONCLUSIVE"
+        elif not conv_pass:
+            env_verdict = "CONVERGENCE_FAIL"
+        elif not power_ok or not goal_support_ok:
+            env_verdict = "UNDERPOWERED"
+        elif env_pass:
+            env_verdict = "PASS"
+        elif rf_ok and int_ok and stronger_ok and not arm4_support_ok:
+            env_verdict = "INSUFFICIENT_CONTROL_SUPPORT"
+        else:
+            env_verdict = "PIVOT"
 
         env_summaries[e] = {
+            "qualification_tier": qual_tier,
             "n_near_rev_pairs": len(near_items),
             "n_regret_pairs_total": len(reg_items),
+            "n_matched_regret_pairs": n_matched_reg,
+            "step2a_control_support_ok": s2a_ctrl_ok,
             "nested_invariant_ok": inv_ok,
             "median_r_first": med_rf,
             "median_r_shared": med_rs,
+            "matched_regret_contrast_near_minus_ctrl": matched_reg_ci,
             "convergence_2x_delta_r_first": med_conv_rf,
             "convergence_2x_delta_r_shared": med_conv_rs,
             "convergence_2x_pass": conv_pass,
             "n_forked_episodes": len(forks),
+            "goal_seeds_used": sorted(fork_goals_used),
             "power_ok_ge_235": power_ok,
             "rescue_rate": float(rescue_cnt / len(forks)) if forks else None,
             "harm_rate": float(harm_cnt / len(forks)) if forks else None,
             "fork_delta_success_arm3_minus_arm1": delta_s_ci,
+            "fork_delta_success_arm2_minus_arm1": arm2_ds_ci,
             "fork_delta_utility_arm3_minus_arm1": delta_u_ci,
             "fork_arm4_non_lndi_delta_success": arm4_ds_ci,
+            "fork_delta_specific_success": spec_ds_ci,
+            "arm4_coverage_rate": arm4_cov,
+            "n_unique_arm4_partners": len(arm4_partners),
+            "arm4_support_ok": arm4_support_ok,
+            "specificity_ok": specificity_ok,
             "fork_sign_flip_success": sf_s,
+            "fork_sign_flip_specific_success": sf_spec,
             "fork_mcnemar_success": mcn_s,
             "n_planner_pairs": len(p_res),
+            "total_incomplete_adam_runs": int(total_incomplete_adam),
             "planner_realized_regret": planner_means,
-            "relative_regret_reduction_vs_cem1x": rel_red,
+            "abs_regret_reduction_vs_cem1x": abs_red,
+            "relative_regret_reduction_vs_cem1x": ratio_red,
             "stronger_search_bounded_ok": stronger_ok,
             "bridge_2eta_violations": int(bridge_violations),
+            "env_verdict": env_verdict,
             "env_gate2_pass": env_pass,
+            "step3_eligible": bool(env_verdict in ("PASS", "INSUFFICIENT_CONTROL_SUPPORT") and inv_ok and conv_pass and bridge_violations == 0),
             "ledgers": {"step2a": l_2a.to_dict(), "step2b": l_2b.to_dict(), "step2c": l_2c.to_dict()},
         }
 
+    verdicts = [v["env_verdict"] for v in env_summaries.values()]
     n_pass = sum(1 for v in env_summaries.values() if v["env_gate2_pass"])
     if smoke:
         verdict = "SMOKE_NON_SCIENTIFIC"
     elif any(not v["nested_invariant_ok"] or v["bridge_2eta_violations"] > 0 for v in env_summaries.values()):
         verdict = "INCONCLUSIVE"
-    elif len(clean_envs) >= 2 and n_pass >= 2:
+    elif len(clean_envs) >= 2 and n_pass == len(clean_envs):
         verdict = "PASS"
-    elif any(not v["power_ok_ge_235"] for v in env_summaries.values()):
+    elif len(clean_envs) == 1 and n_pass == 1:
+        verdict = "SINGLE_ENV_PASS"
+    elif any(vd == "CONVERGENCE_FAIL" for vd in verdicts):
+        verdict = "CONVERGENCE_FAIL"
+    elif all(vd in ("PASS", "INSUFFICIENT_CONTROL_SUPPORT") for vd in verdicts) and any(vd == "INSUFFICIENT_CONTROL_SUPPORT" for vd in verdicts):
+        verdict = "INSUFFICIENT_CONTROL_SUPPORT"
+    elif any(vd == "UNDERPOWERED" for vd in verdicts):
         verdict = "UNDERPOWERED"
     else:
         verdict = "PIVOT"
 
-    report = {"gate2_verdict": verdict, "smoke": bool(smoke), "n_envs_passed": int(n_pass), "envs": env_summaries}
+    report = {"plan_version": "v2.1", "gate2_verdict": verdict, "smoke": bool(smoke), "n_envs_passed": int(n_pass), "envs": env_summaries}
     atomic_write_json(s2_dir / "step2_report.json", report, indent=2)
     lines = [
-        "# LNDI Step 2 — Operational Impact Report (Gate 2)",
+        "# LNDI Step 2 — Operational Impact Report (Gate 2, Plan v2.1)",
         "",
         f"- **Gate 2 Verdict:** **`{verdict}`** (`smoke={smoke}`)",
         "",
-        "| Env | Med `R_first` | Conv OK | Fork `N` | ΔSucc (A3−A1) [95% CI] | Rescue/Harm | Stronger OK | Pass |",
-        "|---|---:|---|---:|---|---|---|---|",
+        "| Env | Verdict | Tier | Med `R_first` | Conv OK | Fork `N` | ΔSucc (A3−A1) [95% CI] | ΔSpecific [95% CI] | Arm4 Cov | Stronger OK |",
+        "|---|---|---|---:|---|---:|---|---|---:|---|",
     ]
     for e, es in env_summaries.items():
         ds = es["fork_delta_success_arm3_minus_arm1"]
+        sp = es["fork_delta_specific_success"]
         lines.append(
-            f"| `{e}` | {es['median_r_first']} | `{es['convergence_2x_pass']}` | {es['n_forked_episodes']} | "
-            f"{ds['estimate']} [{ds['ci_low']}, {ds['ci_high']}] | {es['rescue_rate']}/{es['harm_rate']} | "
-            f"`{es['stronger_search_bounded_ok']}` | `{es['env_gate2_pass']}` |"
+            f"| `{e}` | `{es['env_verdict']}` | `{es['qualification_tier']}` | {es['median_r_first']} | `{es['convergence_2x_pass']}` | {es['n_forked_episodes']} | "
+            f"{ds['estimate']} [{ds['ci_low']}, {ds['ci_high']}] | "
+            f"{sp['estimate']} [{sp['ci_low']}, {sp['ci_high']}] | "
+            f"{es['arm4_coverage_rate']:.2f} | `{es['stronger_search_bounded_ok']}` |"
         )
     atomic_write_text(s2_dir / "step2_report.md", "\n".join(lines) + "\n")
     return report

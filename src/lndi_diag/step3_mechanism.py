@@ -43,12 +43,15 @@ from lndi_diag.manifest import (
     verify_bundle_marker,
     verify_manifest_set_c_locked,
 )
+from lndi_diag.perturbation import confirm_pair_local_perturbations
 from lndi_diag.planners import RateMatchedCEMPlanner, propose_physical_cmaes_plans
 from lndi_diag.splits import allocate_goal_seeds
 from lndi_diag.stats import (
     classify_wm_ranking,
     goal_clustered_bootstrap_ci,
     goal_clustered_sign_flip_test,
+    holm_bonferroni_adjust,
+    is_wm_ranking_failure_strict,
     mcnemar_exact_test,
     select_best_physical_reversal,
 )
@@ -60,19 +63,36 @@ def _step3_dir(out_dir: Path) -> Path:
     return d
 
 
-def _check_gates_1_2(out_dir: Path, allow_ungated: bool, smoke: bool) -> None:
+def _check_gates_1_2(
+    out_dir: Path,
+    env_name: str,
+    allow_ungated: bool,
+    allow_proximity_qualified: bool,
+    smoke: bool,
+) -> str:
     if allow_ungated and smoke:
-        return
+        return "SMOKE"
     if allow_ungated and not smoke:
         raise RuntimeError("--allow-ungated is restricted strictly to --smoke mode (P0-24).")
     p1 = Path(out_dir) / "step1" / "step1_report.json"
     p2 = Path(out_dir) / "step2" / "step2_report.json"
     if not p1.exists() or not p2.exists():
-        raise RuntimeError("Step 3 requires Gate 1 & Gate 2 PASS reports.")
-    v1 = json.loads(p1.read_text(encoding="utf-8")).get("gate1_verdict")
-    v2 = json.loads(p2.read_text(encoding="utf-8")).get("gate2_verdict")
-    if v1 != "PASS" or v2 != "PASS":
-        raise RuntimeError(f"Step 3 blocked: Gate1={v1!r}, Gate2={v2!r}.")
+        raise RuntimeError("Step 3 requires Gate 1 & Gate 2 reports.")
+    r1 = json.loads(p1.read_text(encoding="utf-8"))
+    r2 = json.loads(p2.read_text(encoding="utf-8"))
+    v1, v2 = r1.get("gate1_verdict"), r2.get("gate2_verdict")
+    if v1 == "PASS" and v2 == "PASS":
+        return "FULL_PASS"
+    if allow_proximity_qualified:
+        e1 = r1.get("envs", {}).get(env_name, {})
+        e2 = r2.get("envs", {}).get(env_name, {})
+        if bool(e1.get("step2_proximity_qualified", False)) and bool(e2.get("step3_eligible", False)):
+            return str(e1.get("qualification_tier", "PROXIMITY_RISK_UNIDENTIFIED_EXCESS"))
+        raise RuntimeError(
+            f"Step 3 blocked for {env_name}: g1_qual={e1.get('step2_proximity_qualified')!r}, "
+            f"g2_verdict={e2.get('env_verdict')!r}, step3_eligible={e2.get('step3_eligible')!r}."
+        )
+    raise RuntimeError(f"Step 3 blocked: Gate1={v1!r}, Gate2={v2!r}.")
 
 
 def _resize_rgb_u8(visual: np.ndarray, size: int = 64) -> np.ndarray:
@@ -112,13 +132,17 @@ def run_step3a_enrich(
     delta_k: int = 3,
     rgb_size: int = 64,
     allow_ungated: bool = False,
+    allow_proximity_qualified: bool = False,
     smoke: bool = False,
     require_cuda: bool = False,
     vit_batch_size: int = 128,
     pred_batch_size: int = 256,
 ) -> dict[str, Any]:
-    """Step 3A: Confirmed enrichment cohort in B_enrich (incl. WM-correct reversals, NO pre-fold cross leak!)."""
-    _check_gates_1_2(out_dir, allow_ungated=allow_ungated, smoke=smoke)
+    """Step 3A: 4-cohort goal-balanced enrichment using shared local-perturbation helper (Plan v2.1)."""
+    qual_tier = _check_gates_1_2(
+        out_dir, env_name, allow_ungated=allow_ungated,
+        allow_proximity_qualified=allow_proximity_qualified, smoke=smoke,
+    )
     s1_dir = Path(out_dir) / "step1"
     s3_dir = _step3_dir(out_dir)
     shard_dir = s3_dir / f"enrich_shards_{env_name}"
@@ -128,17 +152,43 @@ def run_step3a_enrich(
     calib = json.loads((s1_dir / f"step1_calib_{env_name}.json").read_text(encoding="utf-8"))
     eps_pred = float(calib["eps_pred"])
     gamma_phys = float(calib["gamma_phys"])
+    tau_p5_obs = float(calib["d_obs_p5"])
+    tau_p10_obs = float(calib["d_obs_p10"])
+    tau_p5_in = float(calib["d_in_p5"])
+    pert_sigma_frac = float(calib.get("pert_sigma_frac", 0.015))
+    pert_mode = str(calib.get("pert_mode", "last_block"))
 
-    shard_rev_cap = max(1, int(math.ceil(target_rev / float(num_shards))))
-    shard_ctrl_cap = max(1, int(math.ceil(target_ctrl / float(num_shards))))
+    # Four explicit cohorts: near_rev_wm_fail, near_rev_wm_ok, far_rev_phys, non_rev_ctrl.
+    rev_per_cohort = max(1, int(math.ceil(target_rev / (3.0 * float(num_shards)))))
+    ctrl_cap = max(1, int(math.ceil(target_ctrl / float(num_shards))))
+    cohort_caps = {
+        "near_rev_wm_fail": rev_per_cohort,
+        "near_rev_wm_ok": rev_per_cohort,
+        "far_rev_phys": rev_per_cohort,
+        "non_rev_ctrl": ctrl_cap,
+    }
+    cohort_counts = {k: 0 for k in cohort_caps}
+
     goal_seeds = allocate_goal_seeds("B_enrich", n_goals_max, env_name=env_name)
     my_goals = [gs for idx, gs in enumerate(goal_seeds) if idx % int(num_shards) == int(shard_id)]
+    per_goal_cap = {
+        k: (max(2, int(math.ceil(v / max(1.0, len(my_goals) * 0.5)))) if my_goals else v)
+        for k, v in cohort_caps.items()
+    }
 
     cma_starts = 1 if smoke else 2
     cma_pop = 4 if smoke else 8
     cma_gens = 2 if smoke else 4
     reps_per_batch = 4 if smoke else 20
     min_pass = 3 if smoke else 16
+
+    screening_stats = {
+        "n_pairs_screened": 0,
+        "n_nom_rev": 0,
+        "n_dropped_unconfirmed": 0,
+        "n_dropped_quota_or_goal_cap": 0,
+        "cohort_pair_counts": cohort_counts,
+    }
 
     ledger = LndiComputeLedger()
     ledger.start_timer()
@@ -147,8 +197,6 @@ def run_step3a_enrich(
     t2_rgb_list, t2_pro_list, t2_act_list = [], [], []
     t3_rgb_list, t3_pro_list, t3_act_list = [], [], []
     t4_list, g_list, u_list, v_list = [], [], [], []
-    n_rev = 0
-    n_ctrl = 0
 
     if my_goals:
         adapter = LndiDinoWMAdapter(
@@ -162,8 +210,9 @@ def run_step3a_enrich(
         ext_len = adapter.num_hist + int(delta_k)
 
         for gs in my_goals:
-            if n_rev >= shard_rev_cap and n_ctrl >= shard_ctrl_cap:
+            if all(cohort_counts[k] >= cohort_caps[k] for k in cohort_caps):
                 break
+            g_cohort_cnt = {k: 0 for k in cohort_caps}
             grp = adapter.sample_shared_goal_group(gs, n_episodes=n_eps, layout_regime="in_dist", ledger=ledger)
             zg = adapter.encode_obs_batch([[grp["goal_obs"]]], ledger=ledger)
             goal_state = grp["goal_state"]
@@ -190,6 +239,7 @@ def run_step3a_enrich(
                             "state_snap": sess.current_snap(),
                             "prefix_actions": sess.prefix_actions_array().copy(),
                             "hist_actions": h_acts.copy(),
+                            "cur_state": sess.state_history[-1].copy(),
                             "actual_collision": bool(any(c > 0 for c in sess.contact_history[-adapter.num_hist :])),
                             "full_state": sess.full_state_history[-1].copy(),
                             "zv": zv_np,
@@ -207,14 +257,41 @@ def run_step3a_enrich(
                 ep_snaps.append(ep_data)
 
             for t in diag_blocks:
-                if n_rev >= shard_rev_cap and n_ctrl >= shard_ctrl_cap:
+                if all(cohort_counts[k] >= cohort_caps[k] for k in cohort_caps):
                     break
                 cands_t = [ep_snaps[e][t] for e in range(len(ep_snaps)) if t in ep_snaps[e]]
                 for a in range(len(cands_t)):
                     for b in range(a + 1, len(cands_t)):
-                        if n_rev >= shard_rev_cap and n_ctrl >= shard_ctrl_cap:
+                        if all(cohort_counts[k] >= cohort_caps[k] for k in cohort_caps):
                             break
                         d1, d2 = cands_t[a], cands_t[b]
+                        screening_stats["n_pairs_screened"] += 1
+
+                        # Compute proximity metrics upfront (exact parity with Step 1).
+                        dv = (d1["zv"] - d2["zv"]).reshape(-1).astype(np.float64)
+                        dp = (d1["zp"] - d2["zp"]).reshape(-1).astype(np.float64)
+                        d_vis = math.sqrt(max(0.0, float(np.mean(dv * dv))))
+                        d_pro = math.sqrt(max(0.0, float(np.mean(dp * dp))))
+                        d_obs = math.sqrt(d_vis * d_vis + adapter.retrieval_alpha_proprio * d_pro * d_pro)
+                        d_act = 0.0
+                        if adapter.num_hist > 1:
+                            da = (d1["ha_emb"] - d2["ha_emb"]).reshape(-1).astype(np.float64)
+                            d_act = math.sqrt(max(0.0, float(np.mean(da * da))))
+                        d_in = math.sqrt(d_obs * d_obs + adapter.retrieval_alpha_action * d_act * d_act)
+                        is_p5_obs = bool(d_obs <= tau_p5_obs)
+                        # Early skip BEFORE expensive CMA-ES/rollouts when no reachable cohort has remaining quota (15-20x speedup!).
+                        if is_p5_obs:
+                            reachable = ("near_rev_wm_fail", "near_rev_wm_ok", "non_rev_ctrl")
+                        else:
+                            reachable = ("far_rev_phys", "non_rev_ctrl")
+                        if not any(
+                            cohort_counts[c] < cohort_caps[c] and g_cohort_cnt[c] < per_goal_cap[c]
+                            for c in reachable
+                        ):
+                            screening_stats["n_dropped_quota_or_goal_cap"] += 1
+                            continue
+                        phys_sep = float(adapter.physical_state_distance(d1["cur_state"], d2["cur_state"]))
+
                         p1, _ = propose_physical_cmaes_plans(
                             adapter, d1["init_snap"], d1["prefix_actions"], d1["state_snap"], goal_state,
                             horizon_blocks=adapter.block_horizon, n_starts=cma_starts, popsize=cma_pop, maxiter=cma_gens,
@@ -228,47 +305,56 @@ def run_step3a_enrich(
                         pool = np.concatenate([p1, p2, d1["cem_plan"][None, ...], d2["cem_plan"][None, ...]], axis=0)
                         j1_p = np.array([adapter.compute_primary_utility(adapter.rollout_blocks_fast(d1["init_snap"], sq, prefix_actions=d1["prefix_actions"], use_prefix_replay=True, render_mode="none", ledger=ledger)["final_state"], goal_state) for sq in pool], dtype=np.float64)
                         j2_p = np.array([adapter.compute_primary_utility(adapter.rollout_blocks_fast(d2["init_snap"], sq, prefix_actions=d2["prefix_actions"], use_prefix_replay=True, render_mode="none", ledger=ledger)["final_state"], goal_state) for sq in pool], dtype=np.float64)
-                        # Exact reversal selector (P0-05)!
                         iu, iv, m1, m2 = select_best_physical_reversal(j1_p, j2_p)
                         is_rev_nom = bool(min(m1, m2) >= gamma_phys)
-                        if is_rev_nom and n_rev >= shard_rev_cap:
-                            continue
-                        if (not is_rev_nom) and n_ctrl >= shard_ctrl_cap:
-                            continue
+                        if is_rev_nom:
+                            screening_stats["n_nom_rev"] += 1
                         u_seq, v_seq = pool[iu], pool[iv]
 
-                        # REAL 2-batch perturbation confirmation for reversals (P0-16)!
-                        confirmed_rev = False
-                        if is_rev_nom:
-                            span = adapter.action_high - adapter.action_low
-                            sig = 0.08 * span
-                            batch_ok = True
-                            for bi in range(2):
-                                prng = np.random.default_rng(gs * 1009 + a * 31 + b * 17 + t + bi * 7919)
-                                pass_b = 0
-                                for _ in range(reps_per_batch):
-                                    pp1 = np.clip(d1["prefix_actions"] + prng.normal(0.0, sig, size=d1["prefix_actions"].shape), adapter.action_low, adapter.action_high).astype(np.float32) if d1["prefix_actions"].size > 0 else d1["prefix_actions"]
-                                    pp2 = np.clip(d2["prefix_actions"] + prng.normal(0.0, sig, size=d2["prefix_actions"].shape), adapter.action_low, adapter.action_high).astype(np.float32) if d2["prefix_actions"].size > 0 else d2["prefix_actions"]
-                                    ju1 = adapter.compute_primary_utility(adapter.rollout_blocks_fast(d1["init_snap"], u_seq, prefix_actions=pp1, use_prefix_replay=True, render_mode="none", ledger=ledger)["final_state"], goal_state)
-                                    jv1 = adapter.compute_primary_utility(adapter.rollout_blocks_fast(d1["init_snap"], v_seq, prefix_actions=pp1, use_prefix_replay=True, render_mode="none", ledger=ledger)["final_state"], goal_state)
-                                    ju2 = adapter.compute_primary_utility(adapter.rollout_blocks_fast(d2["init_snap"], u_seq, prefix_actions=pp2, use_prefix_replay=True, render_mode="none", ledger=ledger)["final_state"], goal_state)
-                                    jv2 = adapter.compute_primary_utility(adapter.rollout_blocks_fast(d2["init_snap"], v_seq, prefix_actions=pp2, use_prefix_replay=True, render_mode="none", ledger=ledger)["final_state"], goal_state)
-                                    if min(ju1 - jv1, jv2 - ju2) >= gamma_phys:
-                                        pass_b += 1
-                                if pass_b < min_pass:
-                                    batch_ok = False
-                                    break
-                            confirmed_rev = batch_ok
-                            if not confirmed_rev:
-                                continue
-
-                        # Evaluate WM scores (keeping BOTH WM-failed AND WM-correctly-discriminated reversals, P0-07!).
+                        # Evaluate WM scores upfront to check exact cohort & goal cap BEFORE expensive replay.
                         z1_t = {"visual": torch.from_numpy(d1["zv"]).unsqueeze(0).to(adapter.device), "proprio": torch.from_numpy(d1["zp"]).unsqueeze(0).to(adapter.device)}
                         z2_t = {"visual": torch.from_numpy(d2["zv"]).unsqueeze(0).to(adapter.device), "proprio": torch.from_numpy(d2["zp"]).unsqueeze(0).to(adapter.device)}
                         s1_wm, _ = adapter.predict_final_return_batch(z1_t, zg, np.stack([u_seq, v_seq], axis=0), hist_actions=d1["hist_actions"] if adapter.num_hist > 1 else None, ledger=ledger)
                         s2_wm, _ = adapter.predict_final_return_batch(z2_t, zg, np.stack([u_seq, v_seq], axis=0), hist_actions=d2["hist_actions"] if adapter.num_hist > 1 else None, ledger=ledger)
                         wm_cat = classify_wm_ranking(float(s1_wm[0] - s1_wm[1]), float(s2_wm[1] - s2_wm[0]), eps_pred)
+                        wm_fail_s = is_wm_ranking_failure_strict(wm_cat)
 
+                        if not is_rev_nom:
+                            cohort = "non_rev_ctrl"
+                        elif is_p5_obs and wm_fail_s:
+                            cohort = "near_rev_wm_fail"
+                        elif is_p5_obs and not wm_fail_s:
+                            cohort = "near_rev_wm_ok"
+                        else:
+                            cohort = "far_rev_phys"
+
+                        if cohort_counts[cohort] >= cohort_caps[cohort] or g_cohort_cnt[cohort] >= per_goal_cap[cohort]:
+                            screening_stats["n_dropped_quota_or_goal_cap"] += 1
+                            continue
+
+                        # Shared local last-block perturbation confirmation (Plan v2.1!).
+                        confirmed_rev = False
+                        confirmed_near_obs = False
+                        if is_rev_nom:
+                            rep_info = confirm_pair_local_perturbations(
+                                adapter=adapter, r1=d1, r2=d2, u_plan=u_seq, v_plan=v_seq,
+                                goal_state=goal_state, zg=zg,
+                                tau_p5_obs=tau_p5_obs, tau_p10_obs=tau_p10_obs, tau_p5_in=tau_p5_in,
+                                gamma_phys=gamma_phys, eps_pred=eps_pred,
+                                pert_sigma_frac=pert_sigma_frac, pert_mode=pert_mode,
+                                n_batches=2, reps_per_batch=reps_per_batch, min_pass_per_batch=min_pass,
+                                use_prefix_replay=True, seed=gs * 1009 + a * 31 + b * 17 + t, ledger=ledger,
+                            )
+                            confirmed_rev = bool(rep_info["confirmed_phys"])
+                            confirmed_near_obs = bool(rep_info["confirmed_near_rev_obs"])
+                            if is_p5_obs and not (confirmed_rev and confirmed_near_obs):
+                                screening_stats["n_dropped_unconfirmed"] += 1
+                                continue
+                            if (not is_p5_obs) and not confirmed_rev:
+                                screening_stats["n_dropped_unconfirmed"] += 1
+                                continue
+
+                        pair_id_str = f"{env_name}_enr_g{gs}_t{t}_e{d1['ep_idx']}_e{d2['ep_idx']}"
                         emitted_this_pair = 0
                         for s_idx, (dd, j_u, j_v, jh_u, jh_v) in enumerate((
                             (d1, float(j1_p[iu]), float(j1_p[iv]), float(s1_wm[0]), float(s1_wm[1])),
@@ -297,7 +383,9 @@ def run_step3a_enrich(
                                 j_phys_p = [j_v, j_u]
 
                             items_meta.append({
-                                "item_id": f"{dd['ep_id']}_t{t}_s{s_idx}_i{len(items_meta)}",
+                                "item_id": f"{pair_id_str}_s{s_idx}",
+                                "pair_id": pair_id_str,
+                                "cohort": cohort,
                                 "goal_id": int(gs),
                                 "ep_id": dd["ep_id"],
                                 "ep_idx": int(dd["ep_idx"]),
@@ -306,6 +394,14 @@ def run_step3a_enrich(
                                 "actual_collision": bool(dd["actual_collision"]),
                                 "side": int(s_idx + 1),
                                 "is_reversal": bool(confirmed_rev),
+                                "is_p5_obs": is_p5_obs,
+                                "confirmed_near_rev_obs": bool(is_p5_obs and confirmed_near_obs),
+                                "d_obs": float(d_obs),
+                                "d_in": float(d_in),
+                                "d_vis": float(d_vis),
+                                "d_pro": float(d_pro),
+                                "phys_sep": phys_sep,
+                                "min_m": float(min(m1, m2)),
                                 "wm_category": wm_cat,
                                 "flipped": flip,
                                 "label": int(y_lbl),
@@ -333,23 +429,30 @@ def run_step3a_enrich(
                             emitted_this_pair += 1
 
                         if emitted_this_pair > 0:
-                            if confirmed_rev:
-                                n_rev += 1
-                            else:
-                                n_ctrl += 1
+                            cohort_counts[cohort] += 1
+                            g_cohort_cnt[cohort] += 1
         del adapter
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
     ledger.stop_timer()
     stem = f"shard_{shard_id:03d}"
+    n_rev_tot = cohort_counts["near_rev_wm_fail"] + cohort_counts["near_rev_wm_ok"] + cohort_counts["far_rev_phys"]
     meta = {
-        "env_name": env_name, "experiment_fingerprint": code_fp,
-        "shard_id": int(shard_id), "num_shards": int(num_shards),
-        "n_rev_pairs": int(n_rev), "n_ctrl_pairs": int(n_ctrl),
-        "n_probe_items": len(items_meta), "delta_k": int(delta_k),
+        "env_name": env_name,
+        "experiment_fingerprint": code_fp,
+        "qualification_tier": qual_tier,
+        "shard_id": int(shard_id),
+        "num_shards": int(num_shards),
+        "n_rev_pairs": int(n_rev_tot),
+        "n_ctrl_pairs": int(cohort_counts["non_rev_ctrl"]),
+        "cohort_pair_counts": cohort_counts,
+        "screening_stats": screening_stats,
+        "n_probe_items": len(items_meta),
+        "delta_k": int(delta_k),
         "goal_seeds_used": sorted({int(it["goal_id"]) for it in items_meta}),
-        "items": items_meta, "ledger": ledger.to_dict(),
+        "items": items_meta,
+        "ledger": ledger.to_dict(),
     }
     writers = [(shard_dir / f"{stem}.json", lambda p: atomic_write_json(p, meta, indent=None))]
     if items_meta:
@@ -614,10 +717,14 @@ def run_step3b_probes(
     epochs_vec: int = 30,
     epochs_spatial: int = 25,
     allow_ungated: bool = False,
+    allow_proximity_qualified: bool = False,
     smoke: bool = False,
 ) -> dict[str, Any]:
-    """Step 3B: Leak-free goal-grouped CV with shared-scaler raw antisymmetry & matched-capacity probes."""
-    _check_gates_1_2(out_dir, allow_ungated=allow_ungated, smoke=smoke)
+    """Step 3B: Nested factorial modality probes + raw antisymmetry + Holm-Bonferroni + pair-level accuracy."""
+    qual_tier = _check_gates_1_2(
+        out_dir, env_name, allow_ungated=allow_ungated,
+        allow_proximity_qualified=allow_proximity_qualified, smoke=smoke,
+    )
     s3_dir = _step3_dir(out_dir)
     shard_dir = s3_dir / f"enrich_shards_{env_name}"
     code_fp = compute_code_fingerprint(REPO_ROOT)
@@ -626,32 +733,56 @@ def run_step3b_probes(
     if not markers:
         raise FileNotFoundError(f"No committed Step 3A shards in {shard_dir}")
     items: list[dict[str, Any]] = []
+    seen_item_ids: set[str] = set()
+    seen_sids: set[int] = set()
+    expected_ns: int | None = None
     arr_parts: dict[str, list[np.ndarray]] = {}
     delta_k = 3
     for mk in markers:
         stem = mk.name[1:].replace(".done.json", "")
-        ok, reason, _ = verify_bundle_marker(mk, expected_fingerprint=(None if smoke else code_fp), required_files=[f"{stem}.json"])
+        ok, reason, meta = verify_bundle_marker(mk, expected_fingerprint=(None if smoke else code_fp), required_files=[f"{stem}.json"])
         if not ok:
             raise RuntimeError(f"Invalid Step 3A shard {mk}: {reason}")
+        if meta.get("num_shards") is not None:
+            ns = int(meta["num_shards"])
+            if expected_ns is None:
+                expected_ns = ns
+            elif expected_ns != ns:
+                raise RuntimeError("Inconsistent num_shards in Step 3A shards")
+        if meta.get("shard_id") is not None:
+            seen_sids.add(int(meta["shard_id"]))
         d = json.loads((shard_dir / f"{stem}.json").read_text(encoding="utf-8"))
         delta_k = int(d.get("delta_k", 3))
         if not d["items"]:
             continue
-        items.extend(d["items"])
+        for it in d["items"]:
+            iid = str(it["item_id"])
+            if iid in seen_item_ids:
+                raise RuntimeError(f"Duplicate item_id in Step 3A shards: {iid}")
+            seen_item_ids.add(iid)
+            items.append(it)
         for k in ("t0", "t1_grid", "t1_pool", "t1_pro", "t1_ha", "t2_rgb", "t2_pro", "t2_act", "t3_rgb", "t3_pro", "t3_act", "t4", "g", "u", "v"):
             arr_parts.setdefault(k, []).append(np.load(shard_dir / f"{stem}_{k}.npy", mmap_mode="r"))
 
+    if expected_ns is not None and len(seen_sids) != expected_ns:
+        raise RuntimeError(f"Missing Step 3A shards: got {sorted(seen_sids)}, expected {expected_ns}")
+
     n_items = len(items)
     uniq_goals = sorted({int(it["goal_id"]) for it in items})
-    if len(uniq_goals) < 2:
-        raise RuntimeError(f"Step 3B requires >= 2 unique goals for grouped CV, got {len(uniq_goals)}")
     n_rev_items = sum(1 for it in items if it["is_reversal"])
     n_ctrl_items = n_items - n_rev_items
-    if (not smoke) and (len(uniq_goals) < 20 or n_rev_items < 200 or n_ctrl_items < 200):
+    uniq_rev_pairs = sorted({str(it.get("pair_id", it["item_id"])) for it in items if it["is_reversal"]})
+    if len(uniq_goals) < 2 or ((not smoke) and (len(uniq_goals) < 20 or len(uniq_rev_pairs) < 50 or n_ctrl_items < 100)):
         res = {
-            "env_name": env_name, "status": "UNDERPOWERED",
-            "n_probe_items": n_items, "n_unique_goals": len(uniq_goals),
-            "n_reversal_items": n_rev_items, "n_ctrl_items": n_ctrl_items,
+            "env_name": env_name,
+            "qualification_tier": qual_tier,
+            "status": "UNDERPOWERED",
+            "n_probe_items": n_items,
+            "n_unique_goals": len(uniq_goals),
+            "n_unique_rev_pairs": len(uniq_rev_pairs),
+            "n_reversal_items": n_rev_items,
+            "n_ctrl_items": n_ctrl_items,
+            "goal_seeds_used": uniq_goals,
             "mechanism_assignment": "underpowered",
         }
         atomic_write_json(s3_dir / f"step3_report_{env_name}.json", res, indent=2)
@@ -664,7 +795,12 @@ def run_step3b_probes(
     k_folds = max(2, min(int(n_folds), len(uniq_goals)))
 
     dev = torch.device(device if (device.startswith("cuda") and torch.cuda.is_available()) else "cpu")
-    tiers = ["leakage_gu", "T0_wm_score", "T1_grid", "T1_pooled", "T2_rgb", "T3_real", "T3_repeat", "T3_shuf", "T3_cross", "T4_full_state"]
+    tiers = [
+        "leakage_gu", "T0_wm_score",
+        "M0_ha_only", "M1_z_pro", "M2_z_vis", "T1_grid", "T1_pooled",
+        "M4_raw_pro", "M5_raw_vis", "M6_raw_vp_zha",
+        "T2_rgb", "T3_real", "T3_repeat", "T3_shuf", "T3_cross", "T4_full_state",
+    ]
     oof_preds = {t: np.full(n_items, -1, dtype=np.int64) for t in tiers}
     eval_counts = {t: np.zeros(n_items, dtype=np.int64) for t in tiers}
     swap_errs: list[float] = []
@@ -672,11 +808,20 @@ def run_step3b_probes(
     donor_leaks = 0
 
     x_zero = np.zeros((n_items, 1), dtype=np.float32)
+    ha_dim = int(data["t1_ha"].shape[1])
+    t1_ha_safe = data["t1_ha"] if ha_dim > 0 else x_zero
+    t2_act_safe = data["t2_act"] if data["t2_act"].shape[1] > 0 else np.zeros((n_items, 0), dtype=np.float32)
+
     t1_grid_flat = data["t1_grid"].reshape(n_items, -1, data["t1_grid"].shape[-2], data["t1_grid"].shape[-1])
-    t1_ex = np.concatenate([data["t1_pro"], data["t1_ha"]], axis=-1)
+    t1_ex = np.concatenate([data["t1_pro"], t1_ha_safe], axis=-1) if ha_dim > 0 else data["t1_pro"]
     t1_pooled_x = np.concatenate([data["t1_pool"], t1_ex], axis=-1)
+    m1_z_pro_x = np.concatenate([data["t1_pro"], t1_ha_safe], axis=-1) if ha_dim > 0 else data["t1_pro"]
+    m2_z_vis_ex = t1_ha_safe
+    m4_raw_pro_ex = np.concatenate([data["t2_pro"], t1_ha_safe], axis=-1) if ha_dim > 0 else data["t2_pro"]
+    m5_raw_vis_ex = np.concatenate([data["t1_pro"], t1_ha_safe], axis=-1) if ha_dim > 0 else data["t1_pro"]
+    m6_raw_vp_ex = np.concatenate([data["t2_pro"], t1_ha_safe], axis=-1) if ha_dim > 0 else data["t2_pro"]
     t2_rgb_flat = data["t2_rgb"].reshape(n_items, -1, data["t2_rgb"].shape[-2], data["t2_rgb"].shape[-1])
-    t2_ex = np.concatenate([data["t2_pro"], data["t2_act"]], axis=-1)
+    t2_ex = np.concatenate([data["t2_pro"], t2_act_safe], axis=-1) if t2_act_safe.shape[1] > 0 else data["t2_pro"]
 
     for fi in range(k_folds):
         te_goals = {g for gi, g in enumerate(uniq_goals) if gi % k_folds == fi}
@@ -690,38 +835,41 @@ def run_step3b_probes(
         eval_counts["T0_wm_score"][te_idx] += 1
 
         # Vector tiers (shared action scaler!)
-        for tn, xarr in (("leakage_gu", x_zero), ("T1_pooled", t1_pooled_x), ("T4_full_state", data["t4"])):
+        for tn, xarr, sd_off in (
+            ("leakage_gu", x_zero, 1),
+            ("M0_ha_only", t1_ha_safe, 2),
+            ("M1_z_pro", m1_z_pro_x, 3),
+            ("T1_pooled", t1_pooled_x, 4),
+            ("T4_full_state", data["t4"], 5),
+        ):
             pr, sw, sf = _train_eval_vector_probe_shared_scaler(
                 xarr[tr_idx], data["g"][tr_idx], data["u"][tr_idx], data["v"][tr_idx], y[tr_idx],
                 xarr[te_idx], data["g"][te_idx], data["u"][te_idx], data["v"][te_idx],
-                device=dev, epochs=epochs_vec, seed=fi * 31 + 1,
+                device=dev, epochs=epochs_vec, seed=fi * 31 + sd_off,
             )
             oof_preds[tn][te_idx] = pr
             eval_counts[tn][te_idx] += 1
             swap_errs.append(sw)
             self_errs.append(sf)
 
-        # T1 full spatial+temporal latent grid (matched-capacity Conv2d + head!)
-        pr, sw, sf = _train_eval_spatial_probe_shared_scaler(
-            t1_grid_flat[tr_idx], t1_ex[tr_idx], data["g"][tr_idx], data["u"][tr_idx], data["v"][tr_idx], y[tr_idx],
-            t1_grid_flat[te_idx], t1_ex[te_idx], data["g"][te_idx], data["u"][te_idx], data["v"][te_idx],
-            device=dev, epochs=epochs_spatial, seed=fi * 31 + 2, is_u8_rgb=False,
-        )
-        oof_preds["T1_grid"][te_idx] = pr
-        eval_counts["T1_grid"][te_idx] += 1
-        swap_errs.append(sw)
-        self_errs.append(sf)
-
-        # T2 raw RGB + proprio + k-1 actions
-        pr, sw, sf = _train_eval_spatial_probe_shared_scaler(
-            t2_rgb_flat[tr_idx], t2_ex[tr_idx], data["g"][tr_idx], data["u"][tr_idx], data["v"][tr_idx], y[tr_idx],
-            t2_rgb_flat[te_idx], t2_ex[te_idx], data["g"][te_idx], data["u"][te_idx], data["v"][te_idx],
-            device=dev, epochs=epochs_spatial, seed=fi * 31 + 3, is_u8_rgb=True,
-        )
-        oof_preds["T2_rgb"][te_idx] = pr
-        eval_counts["T2_rgb"][te_idx] += 1
-        swap_errs.append(sw)
-        self_errs.append(sf)
+        # Nested spatial modality probes (identical Conv2d+head capacity, shared scaler!)
+        for tn, g_arr, ex_arr, is_rgb, sd_off in (
+            ("M2_z_vis", t1_grid_flat, m2_z_vis_ex, False, 6),
+            ("T1_grid", t1_grid_flat, t1_ex, False, 7),
+            ("M4_raw_pro", t1_grid_flat, m4_raw_pro_ex, False, 8),
+            ("M5_raw_vis", t2_rgb_flat, m5_raw_vis_ex, True, 9),
+            ("M6_raw_vp_zha", t2_rgb_flat, m6_raw_vp_ex, True, 10),
+            ("T2_rgb", t2_rgb_flat, t2_ex, True, 11),
+        ):
+            pr, sw, sf = _train_eval_spatial_probe_shared_scaler(
+                g_arr[tr_idx], ex_arr[tr_idx], data["g"][tr_idx], data["u"][tr_idx], data["v"][tr_idx], y[tr_idx],
+                g_arr[te_idx], ex_arr[te_idx], data["g"][te_idx], data["u"][te_idx], data["v"][te_idx],
+                device=dev, epochs=epochs_spatial, seed=fi * 31 + sd_off, is_u8_rgb=is_rgb,
+            )
+            oof_preds[tn][te_idx] = pr
+            eval_counts[tn][te_idx] += 1
+            swap_errs.append(sw)
+            self_errs.append(sf)
 
         # T3 temporal controls built STRICTLY INSIDE train and test partitions (P0-18!)
         tr_ctrl, lk1 = _build_partition_temporal_controls(
@@ -743,7 +891,7 @@ def run_step3b_probes(
             pr, sw, sf = _train_eval_spatial_probe_shared_scaler(
                 r_tr_f, ex_tr_t3, data["g"][tr_idx], data["u"][tr_idx], data["v"][tr_idx], y[tr_idx],
                 r_te_f, ex_te_t3, data["g"][te_idx], data["u"][te_idx], data["v"][te_idx],
-                device=dev, epochs=epochs_spatial, seed=fi * 31 + 4, is_u8_rgb=True,
+                device=dev, epochs=epochs_spatial, seed=fi * 31 + 12, is_u8_rgb=True,
             )
             oof_preds[tname][te_idx] = pr
             eval_counts[tname][te_idx] += 1
@@ -767,6 +915,37 @@ def run_step3b_probes(
             gm.setdefault(int(g), []).append(float(correct[t][idx]))
         tier_stats[t] = goal_clustered_bootstrap_ci(gm, stat_fn=np.mean, n_boot=1000, seed=7)
 
+    # Cohort-stratified both-sides-correct reversal pair accuracy!
+    rev_pairs_map: dict[str, list[int]] = {}
+    for idx, it in enumerate(items):
+        if it.get("is_reversal", False):
+            rev_pairs_map.setdefault(str(it.get("pair_id", it["item_id"])), []).append(idx)
+    pair_both_correct: dict[str, dict[str, Any]] = {}
+    for t in tiers:
+        cohort_gm: dict[str, dict[int, list[float]]] = {
+            "all_revs": {},
+            "near_rev_all": {},
+            "near_rev_wm_fail": {},
+            "far_rev_phys": {},
+        }
+        for pid_s, idxs in rev_pairs_map.items():
+            if len(idxs) < 2:
+                continue
+            both_ok = float(all(correct[t][i] > 0.5 for i in idxs))
+            gid_p = int(items[idxs[0]]["goal_id"])
+            coh = str(items[idxs[0]].get("cohort", "all_revs"))
+            cohort_gm["all_revs"].setdefault(gid_p, []).append(both_ok)
+            if coh in ("near_rev_wm_fail", "near_rev_wm_ok"):
+                cohort_gm["near_rev_all"].setdefault(gid_p, []).append(both_ok)
+            if coh == "near_rev_wm_fail":
+                cohort_gm["near_rev_wm_fail"].setdefault(gid_p, []).append(both_ok)
+            if coh == "far_rev_phys":
+                cohort_gm["far_rev_phys"].setdefault(gid_p, []).append(both_ok)
+        pair_both_correct[t] = {
+            ck: goal_clustered_bootstrap_ci(gm, stat_fn=np.mean, n_boot=500, seed=13)
+            for ck, gm in cohort_gm.items()
+        }
+
     def _pair_stats(a_t: str, b_t: str) -> dict[str, Any]:
         ca = correct[a_t] > 0.5
         cb = correct[b_t] > 0.5
@@ -776,12 +955,20 @@ def run_step3b_probes(
         return {
             "mcnemar_descriptive": mcnemar_exact_test(int(np.sum(cb & ~ca)), int(np.sum(ca & ~cb))),
             "goal_clustered_diff_ci": goal_clustered_bootstrap_ci(gd, stat_fn=np.mean, n_boot=1000, seed=19),
-            "goal_clustered_sign_flip": goal_clustered_sign_flip_test(gd, n_perm=2000, seed=23),
+            "goal_clustered_sign_flip": goal_clustered_sign_flip_test(gd, n_perm=2000, seed=23, equal_goal_weight=False),
         }
 
     paired = {
         "T1_grid_vs_leakage": _pair_stats("leakage_gu", "T1_grid"),
         "T0_to_T1_grid": _pair_stats("T0_wm_score", "T1_grid"),
+        "M0_to_M1_z_pro": _pair_stats("M0_ha_only", "M1_z_pro"),
+        "M0_to_M2_z_vis": _pair_stats("M0_ha_only", "M2_z_vis"),
+        "M1_to_T1_add_z_vis": _pair_stats("M1_z_pro", "T1_grid"),
+        "M2_to_T1_add_z_pro": _pair_stats("M2_z_vis", "T1_grid"),
+        "T1_to_M4_raw_pro": _pair_stats("T1_grid", "M4_raw_pro"),
+        "T1_to_M5_raw_vis": _pair_stats("T1_grid", "M5_raw_vis"),
+        "T1_to_M6_raw_vp_zha": _pair_stats("T1_grid", "M6_raw_vp_zha"),
+        "M6_to_T2_raw_hist_act": _pair_stats("M6_raw_vp_zha", "T2_rgb"),
         "T1_grid_to_T2": _pair_stats("T1_grid", "T2_rgb"),
         "T2_to_T3_real": _pair_stats("T2_rgb", "T3_real"),
         "T3_real_vs_repeat": _pair_stats("T3_repeat", "T3_real"),
@@ -789,6 +976,22 @@ def run_step3b_probes(
         "T3_real_vs_cross": _pair_stats("T3_cross", "T3_real"),
         "T3_real_to_T4": _pair_stats("T3_real", "T4_full_state"),
     }
+
+    # Holm-Bonferroni correction across the predeclared modality & mechanism contrasts.
+    predeclared_p = {
+        k: paired[k]["goal_clustered_sign_flip"]["p_greater"]
+        for k in (
+            "T0_to_T1_grid",
+            "T1_to_M4_raw_pro",
+            "T1_to_M5_raw_vis",
+            "T1_to_M6_raw_vp_zha",
+            "M6_to_T2_raw_hist_act",
+            "T2_to_T3_real",
+        )
+    }
+    holm_p = holm_bonferroni_adjust(predeclared_p)
+    for k, adj_p in holm_p.items():
+        paired[k]["holm_adjusted_p_greater"] = adj_p
 
     # Complete 2x2 Mechanism-C contingency (incl. error cancellations, P1-04!).
     pok = np.array([bool(it["pred_correct"]) for it in items], dtype=bool)
@@ -802,34 +1005,59 @@ def run_step3b_probes(
         "realized_latent_ranking_accuracy": float(np.mean(rok)),
     }
 
-    def _beats_clustered(key: str) -> bool:
+    def _beats_clustered_holm(key: str) -> bool:
         ci = paired[key]["goal_clustered_diff_ci"]
-        return bool(ci["ci_valid"] and ci["ci_low"] is not None and ci["ci_low"] > 0.0)
+        adj_p = paired[key].get("holm_adjusted_p_greater")
+        ci_ok = bool(ci["ci_valid"] and ci["ci_low"] is not None and ci["ci_low"] > 0.0)
+        if adj_p is not None:
+            return bool(ci_ok and float(adj_p) < 0.05)
+        return ci_ok
 
+    # Cautious descriptive attribution tags (Plan v2.1: avoid overclaiming encoder loss from confounded deltas!).
     mechs = []
-    if _beats_clustered("T1_grid_vs_leakage") and _beats_clustered("T0_to_T1_grid"):
-        mechs.append("C_unused_latent_info")
-    if _beats_clustered("T1_grid_to_T2"):
-        mechs.append("A_encoder_info_loss")
-    if _beats_clustered("T2_to_T3_real") and _beats_clustered("T3_real_vs_repeat") and _beats_clustered("T3_real_vs_shuf") and _beats_clustered("T3_real_vs_cross"):
-        mechs.append("B_history_window_insufficiency")
+    if _beats_clustered_holm("T1_grid_vs_leakage") and _beats_clustered_holm("T0_to_T1_grid"):
+        mechs.append("unused_latent_info")
+    if _beats_clustered_holm("T1_to_M5_raw_vis"):
+        mechs.append("incremental_visual_decodability")
+    if _beats_clustered_holm("T1_to_M4_raw_pro"):
+        mechs.append("incremental_proprio_decodability")
+    if _beats_clustered_holm("T1_to_M6_raw_vp_zha"):
+        mechs.append("incremental_obs_decodability")
+    if _beats_clustered_holm("M6_to_T2_raw_hist_act"):
+        mechs.append("incremental_action_history_encoding")
+    if (
+        _beats_clustered_holm("T2_to_T3_real")
+        and _beats_clustered_holm("T3_real_vs_repeat")
+        and _beats_clustered_holm("T3_real_vs_shuf")
+        and _beats_clustered_holm("T3_real_vs_cross")
+    ):
+        mechs.append("extended_history_gain")
     mech_label = "unresolved" if not mechs else (mechs[0] if len(mechs) == 1 else "mixed:" + "+".join(mechs))
 
     res = {
         "env_name": env_name,
         "experiment_fingerprint": code_fp,
+        "qualification_tier": qual_tier,
         "status": "SMOKE_NON_SCIENTIFIC" if smoke else "COMPLETE",
+        "ha_dim": ha_dim,
         "n_probe_items": n_items,
         "n_unique_goals": len(uniq_goals),
+        "n_unique_rev_pairs": len(uniq_rev_pairs),
         "k_folds": int(k_folds),
         "n_reversal_items": n_rev_items,
         "n_wm_correct_reversal_items": int(sum(1 for it in items if it["is_reversal"] and it["pred_correct"])),
+        "cohort_item_counts": {
+            c: int(sum(1 for it in items if it.get("cohort") == c))
+            for c in ("near_rev_wm_fail", "near_rev_wm_ok", "far_rev_phys", "non_rev_ctrl")
+        },
         "cross_fold_donor_leaks": int(donor_leaks),
         "max_raw_antisymmetry_swap_error": float(max(swap_errs)),
         "max_raw_antisymmetry_self_error": float(max(self_errs)),
         "goal_seeds_used": uniq_goals,
         "tier_accuracies": tier_stats,
+        "pair_both_correct_accuracies": pair_both_correct,
         "paired_tests": paired,
+        "holm_adjusted_p_greater": holm_p,
         "mechanism_c_bridge": bridge,
         "mechanism_assignment": mech_label,
     }
@@ -837,39 +1065,52 @@ def run_step3b_probes(
     return res
 
 
+def _fmt_num(val: Any, spec: str = ".3f") -> str:
+    if val is None:
+        return "-"
+    try:
+        fv = float(val)
+    except (TypeError, ValueError):
+        return "-"
+    if not math.isfinite(fv):
+        return "-"
+    return format(fv, spec)
+
+
 def run_step3_aggregate(envs: list[str], out_dir: Path) -> dict[str, Any]:
     clean_envs = validate_env_list(envs)
     s3_dir = _step3_dir(out_dir)
     env_reps = {e: json.loads((s3_dir / f"step3_report_{e}.json").read_text(encoding="utf-8")) for e in clean_envs}
-    rep = {"envs": env_reps}
+    rep = {"plan_version": "v2.1", "envs": env_reps}
     atomic_write_json(s3_dir / "step3_report.json", rep, indent=2)
     lines = [
-        "# LNDI Step 3 — Mechanism Localization Report",
+        "# LNDI Step 3 — Mechanism Localization Report (Plan v2.1)",
         "",
-        "| Env | Status | Items | Goals | Mechanism | Swap Err | `(g,u)` | `T0` | `T1_grid` | `T2` | `T3_real` | `T4` |",
-        "|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Env | Status | Tier | RevPairs | Goals | Mechanism | Swap Err | `T0` | `M1_zp` | `M2_zv` | `T1_grid` | `M4_rp` | `M5_rv` | `T2_rgb` | `T3_real` | `T4` |",
+        "|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for e, er in env_reps.items():
         if er.get("status") == "UNDERPOWERED":
-            lines.append(f"| `{e}` | `UNDERPOWERED` | {er['n_probe_items']} | {er['n_unique_goals']} | `underpowered` | - | - | - | - | - | - | - |")
+            lines.append(f"| `{e}` | `UNDERPOWERED` | `{er.get('qualification_tier','?')}` | {er.get('n_unique_rev_pairs','-')} | {er['n_unique_goals']} | `underpowered` | - | - | - | - | - | - | - | - | - | - |")
             continue
-        ta = er["tier_accuracies"]
+        ta = er.get("tier_accuracies", {})
         lines.append(
-            f"| `{e}` | `{er['status']}` | {er['n_probe_items']} | {er['n_unique_goals']} | `{er['mechanism_assignment']}` | "
-            f"{er['max_raw_antisymmetry_swap_error']:.2e} | {ta['leakage_gu']['estimate']:.3f} | "
-            f"{ta['T0_wm_score']['estimate']:.3f} | {ta['T1_grid']['estimate']:.3f} | {ta['T2_rgb']['estimate']:.3f} | "
-            f"{ta['T3_real']['estimate']:.3f} | {ta['T4_full_state']['estimate']:.3f} |"
+            f"| `{e}` | `{er['status']}` | `{er.get('qualification_tier','?')}` | {er.get('n_unique_rev_pairs','-')} | {er['n_unique_goals']} | `{er['mechanism_assignment']}` | "
+            f"{_fmt_num(er.get('max_raw_antisymmetry_swap_error'), '.2e')} | {_fmt_num(ta.get('T0_wm_score', {}).get('estimate'))} | "
+            f"{_fmt_num(ta.get('M1_z_pro', {}).get('estimate'))} | {_fmt_num(ta.get('M2_z_vis', {}).get('estimate'))} | "
+            f"{_fmt_num(ta.get('T1_grid', {}).get('estimate'))} | {_fmt_num(ta.get('M4_raw_pro', {}).get('estimate'))} | {_fmt_num(ta.get('M5_raw_vis', {}).get('estimate'))} | "
+            f"{_fmt_num(ta.get('T2_rgb', {}).get('estimate'))} | {_fmt_num(ta.get('T3_real', {}).get('estimate'))} | {_fmt_num(ta.get('T4_full_state', {}).get('estimate'))} |"
         )
     atomic_write_text(s3_dir / "step3_report.md", "\n".join(lines) + "\n")
     return rep
 
 
 def generate_master_report(out_dir: Path, envs: list[str]) -> dict[str, Any]:
-    """Consolidate matching-fingerprint Steps 0-3 and certify Set C lock from actual recorded seeds (P2-08)."""
+    """Consolidate matching-fingerprint Steps 0-3 and certify Set C lock from actual recorded seeds (incl. Step 2B!)."""
     base = Path(out_dir)
     clean_envs = validate_env_list(envs)
     code_fp = compute_code_fingerprint(REPO_ROOT)
-    master: dict[str, Any] = {"envs": clean_envs, "code_fingerprint": code_fp}
+    master: dict[str, Any] = {"plan_version": "v2.1", "envs": clean_envs, "code_fingerprint": code_fp}
     all_seeds: list[int] = []
     stale_skipped: list[str] = []
 
@@ -891,6 +1132,9 @@ def generate_master_report(out_dir: Path, envs: list[str]) -> dict[str, Any]:
             for er in obj.get("envs", {}).values():
                 all_seeds.extend(er.get("calib", {}).get("goal_seeds", []))
                 all_seeds.extend(er.get("goal_seeds_used", []))
+        elif key == "step2":
+            for er in obj.get("envs", {}).values():
+                all_seeds.extend(er.get("goal_seeds_used", []))
         elif key == "step3":
             for er in obj.get("envs", {}).values():
                 all_seeds.extend(er.get("goal_seeds_used", []))
@@ -901,14 +1145,26 @@ def generate_master_report(out_dir: Path, envs: list[str]) -> dict[str, Any]:
     atomic_write_json(base / "prob_phase_master_report.json", master, indent=2)
 
     lines = [
-        "# LNDI Prob Phase — Master Diagnostic Summary",
+        "# LNDI Prob Phase — Master Diagnostic Summary (Plan v2.1)",
         "",
         f"- **Code Fingerprint:** `{code_fp}`",
         f"- **Step 0 Parity:** `{master.get('step0', {}).get('overall_pass', 'NOT_RUN')}`",
         f"- **Gate 1 (Prevalence):** `{master.get('step1', {}).get('gate1_verdict', 'NOT_RUN')}`",
         f"- **Gate 2 (Operational Impact):** `{master.get('step2', {}).get('gate2_verdict', 'NOT_RUN')}`",
-        f"- **Set C Lock Audit (from actual manifests):** `{set_c_audit['set_c_locked_verified']}` (`{set_c_audit['n_seeds_checked']}` seeds checked, `{set_c_audit['n_set_c_violations']}` violations)",
+        f"- **Set C Lock Audit (from actual manifests across Steps 1/2B/3):** `{set_c_audit['set_c_locked_verified']}` (`{set_c_audit['n_seeds_checked']}` seeds checked, `{set_c_audit['n_set_c_violations']}` violations)",
     ]
+    if "step1" in master:
+        lines.append("")
+        lines.append("| Env | Gate 1 Verdict | Qualification Tier | Gate 2 Verdict | Step 3 Mechanism |")
+        lines.append("|---|---|---|---|---|")
+        for e in clean_envs:
+            e1 = master.get("step1", {}).get("envs", {}).get(e, {})
+            e2 = master.get("step2", {}).get("envs", {}).get(e, {})
+            e3 = master.get("step3", {}).get("envs", {}).get(e, {})
+            lines.append(
+                f"| `{e}` | `{e1.get('env_verdict', 'NOT_RUN')}` | `{e1.get('qualification_tier', 'N/A')}` | "
+                f"`{e2.get('env_verdict', 'NOT_RUN')}` | `{e3.get('mechanism_assignment', 'NOT_RUN')}` |"
+            )
     if stale_skipped:
         lines.append(f"- **Stale Reports Excluded:** `{stale_skipped}`")
     atomic_write_text(base / "prob_phase_master_report.md", "\n".join(lines) + "\n")

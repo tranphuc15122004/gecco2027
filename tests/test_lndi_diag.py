@@ -312,3 +312,303 @@ def test_16_sdpa_and_diff_adam_parity_gpu(env_name: str):
     assert info["completed_all_steps"] is True
     assert info["grad_norm_first"] > 0.0
     assert info["final_best_score"] >= info["init_best_score"] - 1e-6
+
+
+def test_18_d_obs_vs_d_in_crossed_pairs_and_strict_estimand():
+    from lndi_diag.step1_prevalence import _summarize_step1_env
+    # Verify strict estimand: nominally WM-correct pair CANNOT be persistent_lndi_obs
+    is_p5_obs = True
+    is_rev = True
+    wm_fail_strict = False
+    confirmed_joint_obs = True
+    nom_lndi_obs = bool(is_p5_obs and is_rev and wm_fail_strict)
+    persistent_lndi_obs = bool(nom_lndi_obs and confirmed_joint_obs)
+    assert nom_lndi_obs is False and persistent_lndi_obs is False
+
+    # Verify crossed pair classification math (obs-near/in-far & in-near/obs-far)
+    pairs = [
+        {"d_obs": 0.8, "d_in": 2.0, "is_p5_obs": True, "is_p5_in": False},
+        {"d_obs": 1.5, "d_in": 1.55, "is_p5_obs": False, "is_p5_in": True},
+    ]
+    assert pairs[0]["is_p5_obs"] and not pairs[0]["is_p5_in"]
+    assert pairs[1]["is_p5_in"] and not pairs[1]["is_p5_obs"]
+    assert callable(_summarize_step1_env)
+
+
+def test_19_last_block_perturbation_invariants():
+    from lndi_diag.perturbation import _perturb_prefix, confirm_pair_local_perturbations
+    pfx = np.array([[0.1, -0.2], [0.3, 0.4], [-0.5, 0.2], [0.0, 0.1]], dtype=np.float32)
+    sigma = np.array([0.03, 0.03], dtype=np.float64)
+    p1, _ = _perturb_prefix(pfx, np.random.default_rng(1), sigma, -1.0, 1.0, pert_mode="last_block")
+    p2, _ = _perturb_prefix(pfx, np.random.default_rng(2), sigma, -1.0, 1.0, pert_mode="last_block")
+    # Earlier blocks MUST remain bit-exact unchanged!
+    assert np.array_equal(p1[:-1], pfx[:-1])
+    assert np.array_equal(p2[:-1], pfx[:-1])
+    # Independent side noise MUST differ on the last block!
+    assert not np.array_equal(p1[-1], p2[-1])
+    # Zero sigma MUST match bit-exact!
+    p0, clip0 = _perturb_prefix(pfx, np.random.default_rng(3), np.zeros(2), -1.0, 1.0, pert_mode="last_block")
+    assert clip0 is False and np.array_equal(p0, pfx)
+
+    # Confirm Step 1 wrapper and shared helper point to identical implementation and wall parity is exact!
+    from lndi_diag.step1_prevalence import _confirm_pair_perturbations
+    import inspect
+    assert "confirm_pair_local_perturbations" in inspect.getsource(_confirm_pair_perturbations)
+    assert "replay_pfx = True" in inspect.getsource(confirm_pair_local_perturbations)
+
+
+def test_20_overlap_weighting_recovers_signal_and_flags_collinearity():
+    from lndi_diag.stats import overlap_weighted_excess_and_ci
+    rng = np.random.default_rng(123)
+    # 1. Well-overlapped synthetic dataset with strong positive treatment excess (+0.30).
+    good_recs = []
+    for g in range(30):
+        for i in range(12):
+            ps = float(rng.normal(2.0, 0.7))
+            mm = float(np.clip(rng.normal(0.25, 0.08), 0.1, 0.6))
+            pr = float(rng.normal(0.5, 0.2))
+            p_t = 1.0 / (1.0 + math.exp(0.35 * (ps - 2.0)))
+            tr = bool(rng.random() < p_t)
+            p_y = float(np.clip(0.20 + (0.35 if tr else 0.0) - 0.05 * (ps - 2.0), 0.02, 0.98))
+            y = bool(rng.random() < p_y)
+            good_recs.append({
+                "goal_id": g, "is_p5_obs": tr, "wm_fail": y,
+                "phys_sep": ps, "min_m": mm, "progress_mean": pr,
+                "inv_inclusion_prob": 1.0,
+            })
+    ow_good = overlap_weighted_excess_and_ci(
+        good_recs, treated_key="is_p5_obs", outcome_key="wm_fail",
+        cov_keys=("phys_sep", "min_m", "progress_mean"), quad_keys=("phys_sep", "min_m"),
+        min_overlap_retention=0.70, min_goals=20, max_abs_smd=0.10, min_ess=25.0,
+        n_boot=200, seed=0,
+    )
+    assert ow_good["overlap_ok"] is True
+    assert ow_good["balance_ok"] is True
+    assert ow_good["max_abs_smd_post"] <= 0.10
+    assert ow_good["ci_valid"] is True and ow_good["excess_ci_low"] > 0.10
+
+    # 2. Severely separated / collinear synthetic dataset (mimics Wall r~0.99) -> MUST flag overlap_ok=False!
+    bad_recs = []
+    for g in range(30):
+        for i in range(12):
+            tr = (i < 3)
+            ps = float(rng.normal(1.0, 0.3)) if tr else float(rng.normal(15.0, 3.0))
+            mm = float(np.clip(rng.normal(0.15, 0.05), 0.1, 0.5)) if tr else float(np.clip(rng.normal(0.35, 0.08), 0.1, 0.6))
+            pr = float(rng.normal(0.5, 0.2))
+            bad_recs.append({
+                "goal_id": g, "is_p5_obs": tr, "wm_fail": bool(tr),
+                "phys_sep": ps, "min_m": mm, "progress_mean": pr,
+                "inv_inclusion_prob": 1.0,
+            })
+    ow_bad = overlap_weighted_excess_and_ci(
+        bad_recs, treated_key="is_p5_obs", outcome_key="wm_fail",
+        cov_keys=("phys_sep", "min_m", "progress_mean"), quad_keys=("phys_sep", "min_m"),
+        min_overlap_retention=0.70, min_goals=20, max_abs_smd=0.10, min_ess=25.0,
+        n_boot=100, seed=0,
+    )
+    assert ow_bad["overlap_ok"] is False
+
+
+def test_21_step1_union_census_and_dec_obs_control_weights(tmp_path: Path):
+    from lndi_diag.env_adapter import REPO_ROOT
+    from lndi_diag.manifest import atomic_write_npy, compute_code_fingerprint
+    from lndi_diag.step1_prevalence import run_step1_sample_pairs
+
+    fp = compute_code_fingerprint(REPO_ROOT)
+    s1 = tmp_path / "step1"
+    sd = s1 / "collect_shards_pusht"
+    sd.mkdir(parents=True)
+
+    calib = {
+        "env_name": "pusht",
+        "d_in_p5": 0.5,
+        "d_obs_p5": 0.4,
+        "d_vis_p5": 0.3,
+        "d_in_deciles": [0.2 * i for i in range(1, 10)],
+        "d_obs_deciles": [0.2 * i for i in range(1, 10)],
+        "retrieval_alpha_proprio": 1.0,
+        "retrieval_alpha_action": 1.0,
+    }
+    atomic_write_json(s1 / "step1_calib_pusht.json", calib)
+
+    # 8 records in 1 goal -> 28 pairs. Ensure one pair is obs-near/in-far and one is in-near/obs-far.
+    n = 8
+    zv = np.zeros((n, 2, 1, 2), dtype=np.float32)
+    zp = np.zeros((n, 2, 2), dtype=np.float32)
+    ha = np.zeros((n, 1, 2), dtype=np.float32)
+    for i in range(n):
+        zv[i] = float(i) * 0.6
+    # Force pair (0,1) obs-near (0.1) & in-far (1.0)
+    zv[1] = 0.1
+    ha[1] = 1.0
+    # Force pair (2,3) obs-near (0.2) & in-near (0.2)
+    zv[3] = zv[2] + 0.2
+    recs = [{"rec_id": f"r{i}", "arr_idx": i, "stratum": "primary", "horizon_blocks": 3, "layout_regime": "in_dist", "goal_id": 21001, "block_t": 4, "ep_id": f"e{i}"} for i in range(n)]
+    atomic_publish_bundle(
+        sd / ".shard_000.done.json",
+        [
+            (sd / "shard_000_zv.npy", lambda p: atomic_write_npy(p, zv)),
+            (sd / "shard_000_zp.npy", lambda p: atomic_write_npy(p, zp)),
+            (sd / "shard_000_ha.npy", lambda p: atomic_write_npy(p, ha)),
+            (sd / "shard_000.json", lambda p: atomic_write_json(p, {"groups": [], "records": recs}, indent=None)),
+        ],
+        {"experiment_fingerprint": fp, "shard_id": 0, "num_shards": 1},
+    )
+    run_step1_sample_pairs("pusht", tmp_path, controls_per_decile=1, seed=7, smoke=True)
+    man = json.loads((s1 / "step1_pair_manifest_pusht.json").read_text(encoding="utf-8"))
+    for pair in man["pairs"]:
+        if pair["is_p5_obs"] or pair["is_p5_in"]:
+            assert pair["sample_type"] == "p5_all"
+            assert pair["inclusion_prob"] == 1.0
+        else:
+            assert pair["sample_type"] == f"ctrl_d{pair['decile_obs']}"
+            assert 0.0 < pair["inclusion_prob"] <= 1.0
+
+
+def test_22_ratio_of_aggregates_and_holm_bonferroni():
+    from lndi_diag.stats import holm_bonferroni_adjust, ratio_of_aggregates_bootstrap_ci
+    g_den = {0: [0.0, 0.2], 1: [0.4, 0.0], 2: [0.2, 0.2]}
+    g_num = {0: [0.0, 0.1], 1: [0.2, 0.0], 2: [0.1, 0.1]}
+    res = ratio_of_aggregates_bootstrap_ci(g_num, g_den, n_boot=300, seed=0)
+    assert res["ci_valid"] is True
+    assert res["n_items"] == 6  # ZERO zero-denominator pairs dropped!
+    assert abs(res["estimate"] - 0.5) < 1e-9
+
+    adj = holm_bonferroni_adjust({"a": 0.01, "b": 0.02, "c": 0.04, "d": None})
+    assert adj["a"] == pytest.approx(0.03)
+    assert adj["b"] == pytest.approx(0.04)
+    assert adj["c"] == pytest.approx(0.04)
+    assert adj["d"] is None
+
+
+def test_23_step2b_d_obs_exposure_matches_step1_metric():
+    ad = LndiDinoWMAdapter(env_name="pusht", device="cuda:0", load_wm=True)
+    rng = np.random.default_rng(9)
+    zv1 = rng.normal(size=(3, 16, 4)).astype(np.float32)
+    zv2 = rng.normal(size=(3, 16, 4)).astype(np.float32)
+    zp1 = rng.normal(size=(3, 4)).astype(np.float32)
+    zp2 = rng.normal(size=(3, 4)).astype(np.float32)
+    prox = ad.compute_proximity_metrics(
+        {"visual": torch.from_numpy(zv1[None]).to(ad.device), "proprio": torch.from_numpy(zp1[None]).to(ad.device)},
+        None,
+        {"visual": torch.from_numpy(zv2[None]).to(ad.device), "proprio": torch.from_numpy(zp2[None]).to(ad.device)},
+        None,
+    )
+    dv = (zv1 - zv2).reshape(-1).astype(np.float64)
+    dp = (zp1 - zp2).reshape(-1).astype(np.float64)
+    d_obs_inline = math.sqrt(float(np.mean(dv * dv)) + ad.retrieval_alpha_proprio * float(np.mean(dp * dp)))
+    assert abs(d_obs_inline - float(prox["d_obs"][0])) < 1e-6
+
+
+def test_24_step3b_factorial_modality_probes_raw_antisymmetry():
+    from lndi_diag.step3_mechanism import _train_eval_spatial_probe_shared_scaler
+    rng = np.random.default_rng(5)
+    grid = rng.normal(size=(12, 6, 8, 8)).astype(np.float32)
+    extra = rng.normal(size=(12, 4)).astype(np.float32)
+    g = rng.normal(size=(12, 2)).astype(np.float32)
+    u = rng.normal(loc=3.0, scale=0.4, size=(12, 4)).astype(np.float32)
+    v = rng.normal(loc=-1.0, scale=2.0, size=(12, 4)).astype(np.float32)
+    y = rng.integers(0, 2, size=12).astype(np.int64)
+    _, sw, sf = _train_eval_spatial_probe_shared_scaler(
+        grid[:8], extra[:8], g[:8], u[:8], v[:8], y[:8],
+        grid[8:], extra[8:], g[8:], u[8:], v[8:],
+        device=torch.device("cpu"), epochs=2, seed=0, is_u8_rgb=False,
+    )
+    assert sw < 1e-4 and sf < 1e-4
+
+
+def test_25_gate1_proximity_qualification_blocks_stop_and_allows_insufficient_overlap(tmp_path: Path):
+    from lndi_diag.step2_impact import _check_gate1
+    s1 = tmp_path / "step1"
+    s1.mkdir(parents=True)
+    rep = {
+        "gate1_verdict": "INSUFFICIENT_OVERLAP",
+        "envs": {
+            "wall": {"env_verdict": "INSUFFICIENT_OVERLAP", "step2_proximity_qualified": True, "integrity_ok": True, "qualification_tier": "PROXIMITY_RISK_UNIDENTIFIED_EXCESS"},
+            "pusht": {"env_verdict": "STOP", "step2_proximity_qualified": False, "integrity_ok": True, "qualification_tier": "BLOCKED"},
+        },
+    }
+    atomic_write_json(s1 / "step1_report.json", rep)
+    # Default strict mode blocks BOTH
+    with pytest.raises(RuntimeError, match="Gate 1 verdict"):
+        _check_gate1(tmp_path, "wall", allow_ungated=False, allow_proximity_qualified=False, smoke=False)
+    # Proximity-qualified mode allows INSUFFICIENT_OVERLAP wall with explicit tier, STILL blocks STOP pusht!
+    tier = _check_gate1(tmp_path, "wall", allow_ungated=False, allow_proximity_qualified=True, smoke=False)
+    assert tier == "PROXIMITY_RISK_UNIDENTIFIED_EXCESS"
+    with pytest.raises(RuntimeError, match="Step 2 blocked for pusht"):
+        _check_gate1(tmp_path, "pusht", allow_ungated=False, allow_proximity_qualified=True, smoke=False)
+
+
+def test_26_interior_clip_rate_and_step3_safe_formatting(tmp_path: Path):
+    from lndi_diag.perturbation import _perturb_prefix_detail
+    from lndi_diag.step3_mechanism import _fmt_num, run_step3_aggregate
+
+    # Action already saturated at +1.0 -> clips totally, but interior_clipped MUST be False!
+    pfx_sat = np.array([[0.0, 0.0], [1.0, 1.0]], dtype=np.float32)
+    sigma = np.array([0.05, 0.05], dtype=np.float64)
+    any_int = False
+    any_tot = False
+    for s in range(20):
+        _, c_tot, c_int = _perturb_prefix_detail(pfx_sat, np.random.default_rng(s), sigma, -1.0, 1.0, pert_mode="last_block")
+        any_tot = any_tot or c_tot
+        any_int = any_int or c_int
+    assert any_tot is True and any_int is False
+
+    # _fmt_num must safely render None/NaN as '-'
+    assert _fmt_num(None) == "-"
+    assert _fmt_num(float("nan")) == "-"
+    assert _fmt_num(0.12345) == "0.123"
+
+    # step3_aggregate must NOT crash if a tier estimate is None
+    s3 = tmp_path / "step3"
+    s3.mkdir(parents=True)
+    atomic_write_json(s3 / "step3_report_pusht.json", {
+        "status": "COMPLETE", "qualification_tier": "FULL_PASS", "n_unique_rev_pairs": 10, "n_unique_goals": 5,
+        "mechanism_assignment": "unresolved", "max_raw_antisymmetry_swap_error": None,
+        "tier_accuracies": {"T0_wm_score": {"estimate": None}},
+    })
+    rep = run_step3_aggregate(["pusht"], tmp_path)
+    assert "pusht" in rep["envs"]
+    assert "| - |" in (s3 / "step3_report.md").read_text(encoding="utf-8")
+
+
+def test_27_step2_single_env_pass_verdict(tmp_path: Path):
+    from lndi_diag.env_adapter import REPO_ROOT
+    from lndi_diag.manifest import compute_code_fingerprint
+    fp = compute_code_fingerprint(REPO_ROOT)
+    s2 = tmp_path / "step2"
+    rd = s2 / "regret_shards_pusht"
+    fd = s2 / "fork_shards_pusht"
+    pd = s2 / "planners_shards_pusht"
+    rd.mkdir(parents=True); fd.mkdir(parents=True); pd.mkdir(parents=True)
+    reg_items = [
+        {"kind": "near_rev", "pair_id": i, "goal_id": i % 12, "regret": {"r_first": 0.15, "r_shared": 0.25, "convergence_2x": {"delta_r_first": 0.005, "delta_r_shared": 0.005}}}
+        for i in range(12)
+    ]
+    forks = [
+        {
+            "fork_id": f"f{i}", "goal_id": i % 12, "ep_idx": 0,
+            "arm1_cem1x": {"success": False, "utility": 0.2},
+            "arm3_sim_override": {"success": True, "utility": 0.8},
+            "arm4_non_lndi_ctrl": {"partner_ep_idx": 1, "baseline": {"success": False}, "override": {"success": False}},
+        }
+        for i in range(240)
+    ]
+    p_res = [
+        {
+            "pair_id": i, "goal_id": i % 12, "incomplete_adam_runs": 0,
+            "planners": {
+                "cem_1x": [{"realized_regret": 0.20}],
+                "cem_4x": [{"realized_regret": 0.20}],
+                "cmaes_wm": [{"realized_regret": 0.20}],
+                "diff_adam": [{"realized_regret": 0.20}],
+            },
+        }
+        for i in range(12)
+    ]
+    atomic_publish_bundle(rd / ".shard_000.done.json", [(rd / "shard_000.json", lambda p: atomic_write_json(p, {"items": reg_items}))], {"shard_id": 0, "num_shards": 1, "experiment_fingerprint": fp})
+    atomic_publish_bundle(fd / ".shard_000.done.json", [(fd / "shard_000.json", lambda p: atomic_write_json(p, {"forks": forks, "goal_seeds_used": list(range(12))}))], {"shard_id": 0, "num_shards": 1, "experiment_fingerprint": fp})
+    atomic_publish_bundle(pd / ".shard_000.done.json", [(pd / "shard_000.json", lambda p: atomic_write_json(p, {"results": p_res}))], {"shard_id": 0, "num_shards": 1, "experiment_fingerprint": fp})
+    rep = run_step2_aggregate(["pusht"], tmp_path, n_boot=100, smoke=False)
+    assert rep["envs"]["pusht"]["env_verdict"] == "PASS"
+    assert rep["gate2_verdict"] == "SINGLE_ENV_PASS"

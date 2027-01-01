@@ -634,6 +634,7 @@ class LndiDinoWMAdapter:
         state_snap: dict[str, Any] | None = None,
         render_mode: str = "none",
         ledger: LndiComputeLedger | None = None,
+        track_clearance: bool = False,
     ) -> dict[str, Any]:
         if use_prefix_replay:
             self.load_state_fast(init_snap, ledger=ledger)
@@ -659,6 +660,11 @@ class LndiDinoWMAdapter:
         states_list: list[np.ndarray] = [self.get_current_obs_state().copy()]
         full_states_list: list[np.ndarray] = [self.get_full_sim_state().copy()]
         max_contacts_all = 0
+        min_clearance: float | None = (
+            float(self.compute_geometric_clearance(self.save_state()))
+            if track_clearance
+            else None
+        )
         if render_mode == "all":
             obs_list.append(self.render_current_obs(ledger=ledger, n_contacts=0))
 
@@ -674,6 +680,10 @@ class LndiDinoWMAdapter:
             last_blk_contacts = blk_contacts
             states_list.append(st.copy())
             full_states_list.append(self.get_full_sim_state(had_collision=(blk_contacts > 0)).copy())
+            if track_clearance and min_clearance is not None:
+                c_val = float(self.compute_geometric_clearance(self.save_state()))
+                if c_val < min_clearance:
+                    min_clearance = c_val
             if ledger is not None:
                 if render_mode == "all":
                     ledger.add(primitive_transitions=self.frameskip)
@@ -693,6 +703,8 @@ class LndiDinoWMAdapter:
             "final_full_state": full_states_list[-1],
             "exec_blocks": exec_blocks,
             "max_contacts": int(max_contacts_all),
+            "had_collision": bool(max_contacts_all > 0),
+            "min_clearance": min_clearance,
             "end_snap": self.save_state(),
         }
 
@@ -832,6 +844,41 @@ class LndiDinoWMAdapter:
                 + angle_diff_rad(float(a[4]), float(b[4])) / math.pi
             )
         return float(np.linalg.norm(a[:2] - b[:2]))
+
+    def physical_state_components(
+        self,
+        s1: np.ndarray,
+        s2: np.ndarray,
+        full1: np.ndarray | None = None,
+        full2: np.ndarray | None = None,
+        wall_x: float | None = None,
+    ) -> dict[str, Any]:
+        """Decomposed physical state differences for diagnostic sensitivity analyses."""
+        a = np.asarray(s1, dtype=np.float64)
+        b = np.asarray(s2, dtype=np.float64)
+        if self.env_name == "pusht":
+            vel_diff = 0.0
+            if full1 is not None and full2 is not None:
+                f1 = np.asarray(full1, dtype=np.float64)
+                f2 = np.asarray(full2, dtype=np.float64)
+                if f1.shape[0] >= 10 and f2.shape[0] >= 10:
+                    vel_diff = float(np.linalg.norm(f1[5:10] - f2[5:10])) / 100.0
+            return {
+                "phys_sep_agent": float(np.linalg.norm(a[:2] - b[:2])) / 100.0,
+                "phys_sep_block_pos": float(np.linalg.norm(a[2:4] - b[2:4])) / 100.0,
+                "phys_sep_block_angle": float(angle_diff_rad(float(a[4]), float(b[4])) / math.pi),
+                "phys_sep_vel": vel_diff,
+            }
+        same_side: bool | None = None
+        if wall_x is not None:
+            wx = float(wall_x)
+            same_side = bool((float(a[0]) - wx) * (float(b[0]) - wx) > 0.0)
+        return {
+            "phys_sep_agent": float(np.linalg.norm(a[:2] - b[:2])),
+            "phys_sep_dx": float(abs(float(a[0]) - float(b[0]))),
+            "phys_sep_dy": float(abs(float(a[1]) - float(b[1]))),
+            "same_side_of_wall": same_side,
+        }
 
     def _sample_valid_pusht_pose(
         self,
