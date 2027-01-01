@@ -1,0 +1,376 @@
+{
+  "code_fingerprint": "b5fd708dccc127b9046460a5",
+  "smoke": false,
+  "split_governance": {
+    "pass": true,
+    "disjoint_ranges": true,
+    "set_c_locked": true,
+    "cross_block_seed_overlap": 0,
+    "blocks": {
+      "B_cal": [
+        20000,
+        20999
+      ],
+      "B_prev": [
+        21000,
+        22999
+      ],
+      "B_int": [
+        23000,
+        25999
+      ],
+      "B_enrich": [
+        26000,
+        29999
+      ]
+    }
+  },
+  "pointmaze_gate": {
+    "status": "DROPPED_UNSUPPORTED_DEPS_MISSING",
+    "checks": {
+      "ckpt_present": true,
+      "dataset_present": false,
+      "deps_d4rl_mujoco": false
+    },
+    "reasons": [
+      "Missing PointMaze dataset files (states/actions/seq_lengths.pth) at /home/tuantb/gecco2027/data_cache/dino_wm/datasets/point_maze",
+      "Missing PointMaze simulator deps: ModuleNotFoundError: No module named 'd4rl'"
+    ],
+    "note": "Active release supports Push-T + Wall. Upstream conf/plan_point_maze.yaml sets alpha=0 on terminal proprio cost."
+  },
+  "envs": {
+    "pusht": {
+      "fast_physics_parity": {
+        "pass": true,
+        "n_trials_requested": 40,
+        "n_trials_free_space_compared": 40,
+        "max_state_diff": 0.0
+      },
+      "sdpa_and_wm_parity": {
+        "pass": true,
+        "sdpa_layers_patched": 6,
+        "max_score_diff_vs_upstream": 1.9073486328125e-06,
+        "n_candidates": 12
+      },
+      "differentiable_adam": {
+        "pass": true,
+        "forward_parity_diff": 0.0,
+        "grad_finite_nonzero": true,
+        "grad_norm_first": 6.396610736846924,
+        "init_best_score": -6.602027893066406,
+        "final_best_score": -1.8461823463439941,
+        "completed_all_steps": true
+      },
+      "trajectory_restore_parity": {
+        "pass": true,
+        "n_trajectories": 100,
+        "snapshot_restore_state_diff": {
+          "contact": {
+            "n": 39,
+            "max": 2.525726318359375,
+            "p95": 0.34210815429687746,
+            "mean": 0.1183925530849359
+          },
+          "no_contact": {
+            "n": 61,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "snapshot_restore_util_diff": {
+          "contact": {
+            "n": 39,
+            "max": 0.0022659231520626433,
+            "p95": 0.00021548974213543402,
+            "mean": 8.558740034633393e-05
+          },
+          "no_contact": {
+            "n": 61,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "prefix_replay_state_diff": {
+          "contact": {
+            "n": 39,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          },
+          "no_contact": {
+            "n": 61,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "prefix_replay_util_diff": {
+          "contact": {
+            "n": 39,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          },
+          "no_contact": {
+            "n": 61,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "recommend_prefix_replay": true,
+        "execution_policy": "continuous_mpc + prefix_replay_branching"
+      },
+      "pusht_objectives": {
+        "pass": true,
+        "succ_exact": true,
+        "succ_far": false,
+        "u_exact": 1.0,
+        "u_far": 0.3303055043114179,
+        "iou_exact": 1.0
+      },
+      "pusht_sampling_and_goals": {
+        "pass": true,
+        "n_goals_checked": 60,
+        "n_starts_checked": 480,
+        "n_overlapping_or_oob_starts": 0,
+        "n_goal_vel_mismatches": 0,
+        "n_goal_pos_mismatches": 0,
+        "render_env_isolated": true
+      },
+      "vram_profile": {
+        "pred_b32_h3": {
+          "peak_alloc_mib": 686.21,
+          "peak_reserved_mib": 736.0
+        },
+        "pred_b64_h3": {
+          "peak_alloc_mib": 1183.21,
+          "peak_reserved_mib": 1234.0
+        },
+        "pred_b130_h3": {
+          "peak_alloc_mib": 2208.26,
+          "peak_reserved_mib": 2454.0
+        },
+        "pred_b64_h5": {
+          "peak_alloc_mib": 1221.88,
+          "peak_reserved_mib": 1294.0
+        },
+        "diff_adam_r8_h3": {
+          "peak_alloc_mib": 2574.08,
+          "peak_reserved_mib": 2640.0
+        }
+      },
+      "pass": true,
+      "recommend_prefix_replay": true,
+      "num_hist": 3,
+      "frameskip": 5,
+      "vit_grid_note": "DINOv2-ViT-S/14 receives 196x196 -> 14x14 patch grid (P2)",
+      "decoder_loaded": false
+    },
+    "wall": {
+      "fast_physics_parity": {
+        "pass": true,
+        "n_trials_requested": 40,
+        "n_trials_free_space_compared": 23,
+        "max_state_diff": 0.0
+      },
+      "sdpa_and_wm_parity": {
+        "pass": true,
+        "sdpa_layers_patched": 6,
+        "max_score_diff_vs_upstream": 3.5762786865234375e-07,
+        "n_candidates": 12
+      },
+      "differentiable_adam": {
+        "pass": true,
+        "forward_parity_diff": 0.0,
+        "grad_finite_nonzero": true,
+        "grad_norm_first": 2.076521158218384,
+        "init_best_score": -1.0768862962722778,
+        "final_best_score": -0.24712568521499634,
+        "completed_all_steps": true
+      },
+      "trajectory_restore_parity": {
+        "pass": true,
+        "n_trajectories": 100,
+        "snapshot_restore_state_diff": {
+          "contact": {
+            "n": 92,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          },
+          "no_contact": {
+            "n": 8,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "snapshot_restore_util_diff": {
+          "contact": {
+            "n": 92,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          },
+          "no_contact": {
+            "n": 8,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "prefix_replay_state_diff": {
+          "contact": {
+            "n": 92,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          },
+          "no_contact": {
+            "n": 8,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "prefix_replay_util_diff": {
+          "contact": {
+            "n": 92,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          },
+          "no_contact": {
+            "n": 8,
+            "max": 0.0,
+            "p95": 0.0,
+            "mean": 0.0
+          }
+        },
+        "recommend_prefix_replay": false,
+        "execution_policy": "continuous_mpc + snapshot_or_prefix_branching"
+      },
+      "wall_geometry_and_stats": {
+        "pass": true,
+        "wall_physics_version": "parametric_v1",
+        "primary_layout": [
+          32,
+          30
+        ],
+        "door_space": 4,
+        "aperture_edge_valid": true,
+        "wall_img_mismatches": 0,
+        "stats_from_disk": true,
+        "parametric_repro_checks": {
+          "vertical_border": {
+            "expect_hit": true,
+            "got_hit": true,
+            "finite_ok": true,
+            "rebound": [
+              20.0,
+              59.5
+            ],
+            "pass": true
+          },
+          "doorway_edge_vertical": {
+            "expect_hit": true,
+            "got_hit": true,
+            "finite_ok": true,
+            "rebound": [
+              31.0,
+              33.5
+            ],
+            "pass": true
+          },
+          "doorway_boundary_start": {
+            "expect_hit": true,
+            "got_hit": true,
+            "finite_ok": true,
+            "rebound": [
+              32.0,
+              33.5
+            ],
+            "pass": true
+          },
+          "doorway_free_pass": {
+            "expect_hit": false,
+            "got_hit": false,
+            "finite_ok": true,
+            "rebound": null,
+            "pass": true
+          }
+        },
+        "action_mean": [
+          -0.005564616061747074,
+          0.013197818771004677
+        ],
+        "action_std": [
+          0.752332866191864,
+          0.7466897964477539
+        ],
+        "proprio_mean": [
+          31.894489288330078,
+          31.81402587890625
+        ],
+        "proprio_std": [
+          17.663522720336914,
+          17.27516746520996
+        ]
+      },
+      "vram_profile": {
+        "pred_b32_h3": {
+          "peak_alloc_mib": 412.05,
+          "peak_reserved_mib": 434.0
+        },
+        "pred_b64_h3": {
+          "peak_alloc_mib": 597.05,
+          "peak_reserved_mib": 614.0
+        },
+        "pred_b130_h3": {
+          "peak_alloc_mib": 978.61,
+          "peak_reserved_mib": 1036.0
+        },
+        "pred_b64_h5": {
+          "peak_alloc_mib": 635.72,
+          "peak_reserved_mib": 694.0
+        },
+        "diff_adam_r8_h3": {
+          "peak_alloc_mib": 1021.12,
+          "peak_reserved_mib": 1060.0
+        }
+      },
+      "pass": true,
+      "recommend_prefix_replay": false,
+      "num_hist": 1,
+      "frameskip": 5,
+      "vit_grid_note": "DINOv2-ViT-S/14 receives 196x196 -> 14x14 patch grid (P2)",
+      "decoder_loaded": false
+    }
+  },
+  "active_envs": [
+    "pusht",
+    "wall"
+  ],
+  "overall_pass": true,
+  "ledger": {
+    "primitive_transitions": 0,
+    "physics_only_transitions": 22605,
+    "render_calls": 102,
+    "resets_restores": 804,
+    "prefix_replays": 206,
+    "vit_encodes": 18,
+    "predictor_transitions": 2512,
+    "predictor_backward_passes": 128,
+    "init_wall_clock_sec": 1.7819,
+    "wall_clock_sec": 39.9728,
+    "worker_wall_clock_sec": 39.9728,
+    "peak_vram_mib": 1021.12,
+    "peak_vram_alloc_mib": 1021.12,
+    "peak_vram_reserved_mib": 1060.0,
+    "host_rss_mib": 1590.39,
+    "warnings": []
+  }
+}

@@ -1,4 +1,25 @@
-# Dual-Paper Research Suite — Master Index (`Alibi-GP` & `Twin-QD`)
+# Research Suite — Master Index (`Alibi-GP`, `Twin-QD` [Archived] & `LNDI` Diagnostic [Active])
+
+> **Updated:** `2027-01-01`
+> **Current Status Summary:** After B200 Go/No-Go runs on `2026-12-31` and a follow-up **Codex Astra 6.3 (`gpt-6.3-astra`) Problem-First Audit** on `2027-01-01`, the repo has **pivoted away from method-first `Twin-QD` and stopped `Alibi-GP`**. The sole active track is the **method-agnostic `LNDI` Problem-First Diagnostic (`Plan v2`)**.
+
+| Track | Target Venue | Status (`2027-01-01`) | Key Evidence | Next Authorized Step |
+|---|---|---|---|---|
+| **Paper 1: `Alibi-GP`** | GECCO 2027 (`Jan 18 / 25`) | **`HARD NO-GO` (STOPPED)** | `0/4` B200 FP16 configs passed Gate 1 (`I ≈ 0` or negative, `D_min` crosses `0`, zero transfer to `Dream-7B`) — `output/b200_alibi_mech_results.tar.gz` | None (archived) |
+| **Paper 2 (Method): `Twin-QD`** | NeurIPS / ICLR / ICML | **`PAUSED` (ARCHIVED)** | B200 `pilot_v3` failed Gate 1 (`3 < 20`), Gate 2 (`0.75× < 2.0×`), and Stage 2 (`Δ = -0.0085 [-0.02897, +0.01021]`) — `output/b200_twin_qd_results.tar.gz` | Keep paused until LNDI problem passes Steps 1–3 |
+| **Active: `LNDI` Problem-First Diagnostic (`Plan v2`)** | **ICML / NeurIPS / ICLR** *(weak pure-diagnostic fit for GECCO)* | **`PLAN REVISED` (Astra 6.3 Audit Addressed)** | Problem spec + literature review (`36` verified BibTeX entries) + Plan v2 closing all `P0.1–P0.7` & `P1.1–P1.6` | **Step 0** (`Wall` fix, `Push-T` parity, `PointMaze` gate) → **Step 1 (`50`-pair benchmark first)** |
+
+### Active `LNDI` Problem-First Documentation Pack (`docs/papers/paper2_lndi_diagnostic/`)
+| Document | Contents |
+|---|---|
+| [01_PROBLEM_SPEC_AND_LITERATURE_POSITIONING.md](file:///home/tuantb/gecco2027/docs/papers/paper2_lndi_diagnostic/01_PROBLEM_SPEC_AND_LITERATURE_POSITIONING.md) | Method-agnostic LNDI spec (*Preserved vs. Missing Information*), checkpoint weight findings (`Wall` full-rank `10×2`), 4-branch survey incl. `DBC`/`JEPA-Bisim`/`CureWM`/`Q-DIG`/`Q-DEG`/`GAME`/`SCALE`/`2609.05461`/`2609.39235`, formal definitions |
+| [02_DIAGNOSTIC_PLAN_V2.md](file:///home/tuantb/gecco2027/docs/papers/paper2_lndi_diagnostic/02_DIAGNOSTIC_PLAN_V2.md) | `P0/P1` closure traceability table + gated Steps `0 → 1 → 2 → 3` protocol, exact sample sizes, B200 compute estimates, and strict PASS/PIVOT/STOP rules |
+| [03_ASTRA63_AUDIT_20270101.md](file:///home/tuantb/gecco2027/docs/papers/paper2_lndi_diagnostic/03_ASTRA63_AUDIT_20270101.md) | Verbatim Codex Astra 6.3 (`gpt-6.3-astra`) read-only audit (`4.5/10` draft → `REVISE, then GO for Step 1 only`) |
+| [references_verified.bib](file:///home/tuantb/gecco2027/docs/papers/paper2_lndi_diagnostic/references_verified.bib) | `36` verified BibTeX entries (`export.arxiv.org` checked `2026-12-29` and `2027-01-01`; `0` fabricated IDs) |
+
+---
+
+# Historical Record — Dual-Paper Suite (`2026-12-29`, Pre-B200 Runs)
 
 > **Date:** `2026-12-29`
 > **Supervised By:** **`Astra 6.3` (`gpt-6.3-astra` via `codex`)** — 2 full independent supervisory rounds (**R1 Full Audit** + **R2 Final Sign-Off Verification**, followed by surgical patch closing all R2 residual items!).
